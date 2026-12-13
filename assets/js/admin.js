@@ -9,7 +9,7 @@
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const slug = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const KEY = 'b180.adm';
-  let host, ctx, pass = '', content = null, tab = 'p', dirty = false, q = '', qc = '', openId = null, stats = null;
+  let host, ctx, pass = '', content = null, tab = 'p', dirty = false, q = '', qc = '', openId = null, stats = null, inbox = null;
 
   async function api(action, extra = {}) {
     const r = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': pass }, body: JSON.stringify({ action, ...extra }) });
@@ -50,11 +50,12 @@
 
   /* ---------- Hoofdscherm ---------- */
   function render() {
-    const tabs = [['p', 'Producten', 'cart'], ['w', 'WK-uitslagen', 'trophy'], ['s', 'Statistieken', 'chart']];
+    const tabs = [['p', 'Producten', 'cart'], ['w', 'WK-uitslagen', 'trophy'], ['m', 'Berichten', 'mail'], ['s', 'Statistieken', 'chart']];
     host.innerHTML = `<div class="adm-top"><h1>Beheer</h1><div class="adm-act"><button class="btn btn-gold" id="admSave" ${dirty ? '' : 'disabled'}>${dirty ? 'Opslaan en live zetten' : 'Alles is opgeslagen'}</button><button class="btn btn-line btn-sm" data-adm="logout">Uitloggen</button></div></div>
       <div class="subnav scrollx adm-tabs">${tabs.map(([k, l, ic]) => `<a href="#" data-keep data-adm="tab" data-t="${k}" class="${tab === k ? 'on' : ''}">${I(ic)}${l}</a>`).join('')}</div>
-      <div id="admBody">${tab === 'p' ? productsView() : tab === 'w' ? wkView() : statsView()}</div>`;
+      <div id="admBody">${view()}</div>`;
     if (tab === 's' && !stats) loadStats();
+    if (tab === 'm' && !inbox) loadInbox();
   }
 
   /* ---------- Producten ---------- */
@@ -84,6 +85,7 @@
       <p class="mute adm-note">Met deze zoekterm zoekt de site de foto, prijs en directe link op bol.com.</p>
       <div class="fld"><label>Korte omschrijving</label><textarea class="in" data-af="desc" maxlength="240">${esc(v.desc || '')}</textarea></div>
       <div class="frow">${f('type', 'Type (filter)', 'maxlength="30"')}${f('tag', 'Label (bijv. Nieuw)', 'maxlength="20"')}</div>
+      ${n ? '' : `<label class="adm-chk"><input type="checkbox" data-af="nophoto" ${v.nophoto ? 'checked' : ''}> Geen bol-foto tonen (gebruik de illustratie)</label>`}
       <div class="adm-fa">${!n && p.added ? `<button type="button" class="btn btn-line btn-sm danger" data-adm="del" data-id="${esc(p.id)}">Verwijderen</button>` : ''}${!n && !p.added && C().products.edit[p.id] ? `<button type="button" class="btn btn-line btn-sm" data-adm="reset" data-id="${esc(p.id)}">Terug naar origineel</button>` : ''}<span></span><button type="button" class="btn btn-line btn-sm" data-adm="close">Annuleren</button><button class="btn btn-gold btn-sm" type="submit">Klaar</button></div></form>`;
   }
 
@@ -99,6 +101,21 @@
         <div class="fld"><label>Ronde</label><input class="in" name="round" placeholder="Bijv. Ronde 2" required></div>
         <div class="fld"><label>Wedstrijden (één per regel: Speler A - Speler B)</label><textarea class="in" name="m" rows="4" placeholder="(1) Luke Littler - Gian van Veen" required></textarea></div>
         <button class="btn btn-gold btn-sm" type="submit">${I('plus')} Sessie toevoegen</button></form>`;
+  }
+
+  /* ---------- Berichten en nieuwsbrief ---------- */
+  async function loadInbox() {
+    try { inbox = await api('inbox'); } catch (e) { inbox = { error: e.message }; }
+    if (tab === 'm') $('#admBody').innerHTML = inboxView();
+  }
+  function inboxView() {
+    if (!inbox) return '<p class="mute">Berichten laden…</p>';
+    if (inbox.error) return `<p class="adm-err">${esc(inbox.error)}</p>`;
+    const d = s => new Date(s).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    return `<div class="card"><h3>Contactberichten (${inbox.msgs.length})</h3>${inbox.msgs.length ? inbox.msgs.map(m => `<article class="adm-msg"><div class="adm-mh"><b>${esc(m.naam)}</b><span class="mute">${esc(m.onderwerp)} · ${d(m.at)}</span></div>
+        <p>${esc(m.bericht).replace(/\n/g, '<br>')}</p><div class="adm-fa"><a class="btn btn-gold btn-sm" href="mailto:${esc(m.email)}?subject=${encodeURIComponent('Re: ' + m.onderwerp)}">Beantwoorden (${esc(m.email)})</a><span></span><button class="btn btn-line btn-sm danger" data-adm="delmsg" data-id="${esc(m.id)}">Verwijderen</button></div></article>`).join('') : '<p class="mute">Nog geen berichten.</p>'}</div>
+      <div class="card"><h3>Nieuwsbrief (${inbox.news.length} aanmeldingen)</h3>${inbox.news.length ? `<div class="adm-news">${inbox.news.map(e => `<div><span>${esc(e)}</span><button class="btn btn-line btn-sm danger" data-adm="delnews" data-email="${esc(e)}">Verwijderen</button></div>`).join('')}</div><button class="btn btn-line btn-sm" data-adm="copynews" style="margin-top:10px">Alle adressen kopiëren</button>` : '<p class="mute">Nog geen aanmeldingen.</p>'}</div>
+      <button class="btn btn-line btn-sm" data-adm="reinbox">Vernieuwen</button>`;
   }
 
   /* ---------- Statistieken ---------- */
@@ -124,9 +141,13 @@
   function onClick(e) {
     const a = e.target.closest('[data-adm]'); if (!a || !host.contains(a)) return;
     e.preventDefault();
-    const c = C(), id = a.dataset.id, k = a.dataset.adm, ed = id ? (c.products.edit[id] = c.products.edit[id] || {}) : null;
+    const c = C(), id = a.dataset.id, k = a.dataset.adm, ed = id && k === 'vis' ? (c.products.edit[id] = c.products.edit[id] || {}) : null;
     if (k === 'tab') { tab = a.dataset.t; openId = null; render(); return; }
     if (k === 'logout') { try { sessionStorage.removeItem(KEY); } catch (er) { } pass = ''; content = null; loginView(); return; }
+    if (k === 'reinbox') { inbox = null; refresh(); loadInbox(); return; }
+    if (k === 'delmsg') { if (!confirm('Dit bericht verwijderen?')) return; api('delmsg', { id }).then(() => { inbox.msgs = inbox.msgs.filter(m => m.id !== id); refresh(); B.toast('Bericht verwijderd'); }).catch(er => B.toast(er.message)); return; }
+    if (k === 'delnews') { const em = a.dataset.email; if (!confirm(em + ' van de nieuwsbrief halen?')) return; api('delnews', { email: em }).then(() => { inbox.news = inbox.news.filter(x => x !== em); refresh(); B.toast('Adres verwijderd'); }).catch(er => B.toast(er.message)); return; }
+    if (k === 'copynews') { navigator.clipboard.writeText(inbox.news.join(', ')).then(() => B.toast('Adressen gekopieerd'), () => B.toast('Kopiëren lukt niet in deze browser')); return; }
     if (k === 'refresh') { stats = null; $('#admBody').innerHTML = statsView(); loadStats(); return; }
     if (k === 'vis') { ed.hidden = !ed.hidden; if (!ed.hidden) delete ed.hidden; cleanup(id); mark(); refresh(); return; }
     if (k === 'feat') { const f = c.products.featured, i = f.indexOf(id); if (i >= 0) f.splice(i, 1); else { if (f.length >= 4) f.shift(); f.push(id); } mark(); refresh(); return; }
@@ -138,7 +159,8 @@
     if (k === 'delsess') { c.wk.extra.splice(+a.dataset.k, 1); mark(); refresh(); return; }
   }
   const cleanup = id => { const e = C().products.edit[id]; if (e && !Object.keys(e).length) delete C().products.edit[id]; };
-  function refresh() { const y = scrollY; $('#admBody').innerHTML = tab === 'p' ? productsView() : tab === 'w' ? wkView() : statsView(); scrollTo(0, y); }
+  const view = () => tab === 'p' ? productsView() : tab === 'w' ? wkView() : tab === 'm' ? inboxView() : statsView();
+  function refresh() { const y = scrollY; $('#admBody').innerHTML = view(); scrollTo(0, y); }
   function onSubmit(e) {
     const f = e.target; if (!host.contains(f)) return;
     e.preventDefault();
@@ -151,7 +173,7 @@
       c.wk.extra.push({ date: fd.date, time: fd.time, round: fd.round, m }); mark(); refresh(); B.toast('Sessie toegevoegd. Vergeet niet op te slaan.'); return;
     }
     if (f.classList.contains('adm-edit')) {
-      const v = {}; $$('[data-af]', f).forEach(x => v[x.dataset.af] = x.value.trim());
+      const v = {}; $$('[data-af]', f).forEach(x => v[x.dataset.af] = x.type === 'checkbox' ? x.checked : x.value.trim());
       if (!v.name) { B.toast('Vul een naam in'); return; }
       const id = f.dataset.id;
       if (!id) {
@@ -161,9 +183,9 @@
         B.toast('Product toegevoegd. Vergeet niet op te slaan.');
       } else {
         const ad = c.products.added.find(x => x.id === id);
-        if (ad) Object.assign(ad, { brand: v.brand, name: v.name, q: v.q, desc: v.desc, type: v.type, tag: v.tag });
+        if (ad) { Object.assign(ad, { brand: v.brand, name: v.name, q: v.q, desc: v.desc, type: v.type, tag: v.tag }); const ed = c.products.edit[id] = c.products.edit[id] || {}; if (v.nophoto) ed.nophoto = true; else delete ed.nophoto; cleanup(id); }
         else { const base = B.baseProducts.find(x => x.id === id), ed = c.products.edit[id] = c.products.edit[id] || {};
-          ['brand', 'name', 'q', 'desc', 'type', 'tag'].forEach(k => { if ((base[k] || '') !== v[k]) ed[k] = v[k]; else delete ed[k]; }); cleanup(id); }
+          ['brand', 'name', 'q', 'desc', 'type', 'tag'].forEach(k => { if ((base[k] || '') !== v[k]) ed[k] = v[k]; else delete ed[k]; }); if (v.nophoto) ed.nophoto = true; else delete ed.nophoto; cleanup(id); }
       }
       openId = null; mark(); refresh();
     }

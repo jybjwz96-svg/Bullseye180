@@ -85,7 +85,7 @@
     if (pl.legDarts < 9) { pl.f9pts = (pl.f9pts || 0) + score; pl.f9darts = (pl.f9darts || 0) + darts; }
     pl.rem = left; pl.pts += score; pl.darts += darts; pl.legPts += score; pl.legDarts += darts;
     if (score === 180) pl.n180++; else if (score >= 140) pl.n140++; else if (score >= 100) pl.n100++;
-    if (left !== 0) { if (score === 180) B.celebrate('180', '180!', pl.name, snd()); else if (score >= 100) B.celebrate('ton', score >= 140 ? 'Ton-' + (score - 100) : 'Ton!', pl.name + ' · ' + score, snd()); }
+    if (left !== 0) { if (score === 180) B.celebrate('180', '180!', pl.name, snd()); else if (score >= 100) B.celebrate('ton', String(score), pl.name + ' gooit ' + score, snd()); }
     pl.last = [score].concat(pl.last).slice(0, 6);
     G.log.push({ p: G.turn, s: score });
     if (left === 0) { pl.hiCo = Math.max(pl.hiCo, score); pl.legsWon = (pl.legsWon || 0) + 1; pl.coSum = (pl.coSum || 0) + score; pl.bestLeg = pl.bestLeg ? Math.min(pl.bestLeg, pl.legDarts) : pl.legDarts; call(G.cfg.callerLang === 'nl-NL' ? 'Game shot, en de leg!' : 'Game shot, and the leg!'); const lp = pl.name; legWon(G.turn); if (!G.over) B.celebrate('finish', 'Game shot!', `${lp} gooit ${score} uit${dartsUsed ? ` in ${dartsUsed} ${dartsUsed === 1 ? 'pijl' : 'pijlen'}` : ''}`, snd()); }
@@ -126,7 +126,7 @@
     } catch (e) { }
     render();
     B.celebrate('win', `${G.p[i].name} wint!`, 'Gefeliciteerd met de wedstrijd', snd());
-    B.toast && B.toast(`${G.p[i].name} wint! De wedstrijd staat in Mijn Bullseye.`);
+    B.toast && B.toast(`${G.p[i].name} wint! De uitslag staat bij Favorieten.`);
   }
   function undo() {
     if (!hist.length) { flash('Niets om terug te zetten'); return; }
@@ -159,7 +159,7 @@
         <div class="fld"><span class="lbl">Legs om te winnen${c.sets ? ' (per set)' : ''}</span>${opt('legs', [1, 2, 3, 4, 5, 6, 7], c.legs)}</div>
         <details class="more"${moreOpen || c.sets || !c.doubleOut || c.caller ? ' open' : ''}><summary>${I('plus')} Meer opties <small>sets, uitgooien, stem, geluid</small></summary>
         <div class="fld"><span class="lbl">Sets om te winnen</span>${opt('sets', [0, 1, 2, 3, 4, 7], c.sets, v => v ? v : 'Geen')}</div>
-        <div class="fld"><span class="lbl">Uitgooien</span>${opt('doubleOut', [true, false], c.doubleOut, v => v ? 'Double out' : 'Single out')}</div>
+        <div class="fld"><span class="lbl">Uitgooien</span>${opt('doubleOut', [true, false], c.doubleOut, v => v ? 'Op een dubbel' : 'Op elk vak')}</div>
         <div class="fld"><span class="lbl">Caller-stem</span>${opt('caller', [false, 'en-GB', 'nl-NL'], c.caller ? c.callerLang : false, v => v === false ? 'Uit' : v === 'en-GB' ? 'Engels' : 'Nederlands')}</div>
         <div class="fld"><span class="lbl">Geluid en feest</span>${opt('sound', [true, false], c.sound !== false, v => v ? 'Aan' : 'Uit')}</div>
         </details>
@@ -172,7 +172,7 @@
   const draft = () => cfgDraft || (cfgDraft = JSON.parse(JSON.stringify((store.get() || {}).cfg || { names: ['Speler 1', 'Speler 2'], start: 501, legs: 3, sets: 0, doubleOut: true, caller: false, callerLang: 'en-GB' })));
 
   const topBar = label => `<div class="ctr-top"><span class="pill">${label}</span>
-        <div class="ctr-tools"><button class="btn btn-line btn-sm" data-a="stream">${I('grid')} Streammodus</button><button class="btn btn-line btn-sm" data-a="green">Greenscreen</button><button class="btn btn-line btn-sm" data-a="fs">Volledig scherm</button><button class="btn btn-line btn-sm only-stream" data-a="nopad">Invoer tonen/verbergen</button><button class="btn btn-line btn-sm" data-a="newgame">Nieuw spel</button></div></div>`;
+        <div class="ctr-tools"><button class="btn btn-line btn-sm" data-a="newgame">Nieuw spel</button><details class="ctr-more"><summary class="btn btn-line btn-sm">${I('grid')} Voor livestream</summary><div><button class="btn btn-line btn-sm" data-a="stream">Groot scherm (stream)</button><button class="btn btn-line btn-sm" data-a="green">Groene achtergrond</button><button class="btn btn-line btn-sm" data-a="fs">Volledig scherm</button></div></details><button class="btn btn-line btn-sm only-stream" data-a="nopad">Invoer tonen/verbergen</button></div></div>`;
   function boardHtml() {
     const c = G.cfg;
     if (c.mode && c.mode !== 'x01') return B.games.html(G, topBar);
@@ -198,7 +198,7 @@
         <div class="ctr-pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-a="key" data-v="${n}">${n}</button>`).join('')}<button data-a="undo" class="u" aria-label="Laatste beurt terugzetten">${I('ret')}</button><button data-a="key" data-v="0">0</button><button data-a="del" class="u" aria-label="Wissen">⌫</button></div>
         <button class="btn btn-gold btn-lg btn-block ctr-ok" data-a="ok">Invoeren ${I('check')}</button>`);
     return `<div class="ctr-game">
-      ${topBar(`${c.start} · ${c.sets ? `first to ${c.sets} sets (${c.legs} legs)` : `first to ${c.legs} legs`} · ${c.doubleOut ? 'double out' : 'single out'}`)}
+      ${topBar(`${c.start} · ${c.sets ? `eerst ${c.sets} ${c.sets === 1 ? 'set' : 'sets'} wint (${c.legs} legs per set)` : `eerst ${c.legs} ${c.legs === 1 ? 'leg' : 'legs'} wint`} · ${c.doubleOut ? 'uitgooien op een dubbel' : 'uitgooien op elk vak'}`)}
       <div class="ctr-players n${G.p.length}">${players}</div>
       <div id="ctr-flash" class="ctr-flash" aria-live="assertive"></div>
       ${G.over ? overHtml() : `<div class="ctr-input">${pad}</div>`}
@@ -207,8 +207,8 @@
   function overHtml() {
     const w = G.p[G.winner];
     return `<div class="ctr-over card"><div class="over-trophy">${I('trophy')}</div><span class="pill gold">Wedstrijd voorbij · ${G.p.map(p => G.cfg.sets ? p.sets : p.legs).join(' – ')}</span><h2>${esc(w.name)} wint!</h2>
-      <div class="ctr-stats">${G.p.map((p, i) => `<div class="${i === G.winner ? 'win' : ''}"><b>${esc(p.name)}</b>${[['Gemiddelde', avg(p.pts, p.darts)], ['First 9', avg(p.f9pts || 0, p.f9darts || 0)], ['Beste leg', p.bestLeg ? p.bestLeg + ' pijlen' : '–'], ['180\'s', p.n180], ['140+', p.n140], ['100+', p.n100], ['Hoogste finish', p.hiCo || '–'], [G.cfg.sets ? 'Sets' : 'Legs', G.cfg.sets ? p.sets : p.legs]].map(([k, v]) => `<span>${k}<i>${v}</i></span>`).join('')}</div>`).join('')}</div>
-      <div class="hero-cta" style="margin-top:18px"><button class="btn btn-gold" data-a="rematch">${I('ret')} Rematch</button><button class="btn btn-line" data-a="share">Deel uitslag</button><a class="btn btn-line" href="/mijn">Je statistieken</a><button class="btn btn-line" data-a="newgame">Nieuw spel</button><button class="btn btn-line" data-a="undo">Laatste beurt terug</button></div></div>`;
+      <div class="ctr-stats">${G.p.map((p, i) => `<div class="${i === G.winner ? 'win' : ''}"><b>${esc(p.name)}</b>${[['Gemiddelde', avg(p.pts, p.darts)], ['Eerste 9 pijlen', avg(p.f9pts || 0, p.f9darts || 0)], ['Beste leg', p.bestLeg ? p.bestLeg + ' pijlen' : '–'], ['180\'s', p.n180], ['140+', p.n140], ['100+', p.n100], ['Hoogste finish', p.hiCo || '–'], [G.cfg.sets ? 'Sets' : 'Legs', G.cfg.sets ? p.sets : p.legs]].map(([k, v]) => `<span>${k}<i>${v}</i></span>`).join('')}</div>`).join('')}</div>
+      <div class="hero-cta" style="margin-top:18px"><button class="btn btn-gold" data-a="rematch">${I('ret')} Nog een keer</button><button class="btn btn-line" data-a="share">Deel uitslag</button><a class="btn btn-line" href="/mijn">Je statistieken</a><button class="btn btn-line" data-a="newgame">Nieuw spel</button><button class="btn btn-line" data-a="undo">Laatste beurt terug</button></div></div>`;
   }
   function render() {
     const host = $('#ctr'); if (!host) return;
@@ -229,7 +229,8 @@
         <li>Typ de score van de beurt (alle drie pijlen samen) en druk op <b>Invoeren</b>. Snelknoppen geven veelgebruikte scores.</li>
         <li>Gooi je precies uit, dan vraagt de counter met hoeveel pijlen. Zo kloppen de gemiddelden.</li>
         <li>Te veel gegooid, of bij double out op 1 geëindigd? Dan is het automatisch een bust.</li>
-        <li><b>Streammodus</b> verbergt het menu en zet de stand groot in beeld. Met <b>Greenscreen</b> kun je de achtergrond wegfilteren in OBS of Streamlabs.</li>
+        <li><b>Gemiddelde</b> is je gemiddelde score per beurt van 3 pijlen. Een <b>leg</b> is één potje van 501 naar 0.</li>
+        <li>Onder <b>Voor livestream</b> zet je de stand groot in beeld. Met <b>Groene achtergrond</b> kun je de achtergrond wegfilteren in OBS of Streamlabs.</li>
         <li>In de streammodus kun je de invoer verbergen en met het toetsenbord blijven scoren, zodat alleen de stand in beeld is.</li>
         <li>Op een toetsenbord: cijfers, Enter om in te voeren, Backspace om te wissen en U om terug te zetten.</li></ul></details></div>`;
   };

@@ -144,7 +144,7 @@
         const mk = n => n === 0 ? '' : n === 1 ? '/' : n === 2 ? '✕' : '⊗';
         body = `<div class="cric"><table><thead><tr><th></th>${G.p.map((p, i) => `<th class="${i === G.turn && !G.over ? 'on' : ''}">${esc(p.name)}<b>${p.pts}</b></th>`).join('')}</tr></thead>
           <tbody>${CR.map(k => `<tr class="${G.p.every(p => p.marks[k] >= 3) ? 'dead' : ''}"><td>${k === 25 ? 'Bull' : k}</td>${G.p.map(p => `<td class="mk${p.marks[k] >= 3 ? ' cl' : ''}">${mk(Math.min(3, p.marks[k]))}</td>`).join('')}</tr>`).join('')}</tbody></table>
-          <p class="mute cric-mpr">${G.p.map(p => `${esc(p.name)}: ${p.thrown ? (p.hits / p.thrown * 3).toFixed(2).replace('.', ',') : '0'} MPR`).join(' · ')}</p></div>`;
+          <p class="mute cric-mpr">${G.p.map(p => `${esc(p.name)}: ${p.thrown ? (p.hits / p.thrown * 3).toFixed(2).replace('.', ',') : '0'} raak per beurt`).join(' · ')}</p></div>`;
       } else body = `<div class="kill">${G.p.map((p, i) => `<div class="kp ${i === G.turn && !G.over ? 'on' : ''} ${p.out ? 'out' : ''} ${p.killer ? 'kl' : ''}"><span class="kn">D${p.num}</span><b>${esc(p.name)}</b><span class="lv">${'♥'.repeat(Math.max(0, p.lives))}${'<s>♥</s>'.repeat(Math.max(0, (G.cfg.lives || 3) - p.lives))}</span><small>${p.out ? 'Uitgeschakeld' : p.killer ? 'Killer!' : 'Nog geen killer'}</small></div>`).join('')}</div>`;
       const hint = m === 'atc' ? `Gooi op <b>${cur.target === 21 ? 'de bull' : cur.target}</b>` : m === 'cricket' ? 'Tik waar je pijl zit' : cur.killer ? 'Raak de dubbel van een ander' : `Raak <b>dubbel ${cur.num}</b> om killer te worden`;
       const input = G.over ? '' : `<div class="ctr-input"><div class="ctr-in"><span class="ctr-who">${esc(cur.name)} gooit · ${hint}</span><span class="dchips">${[0, 1, 2].map(i => `<i class="${G.darts[i] ? 'on' : ''}">${G.darts[i] ? segLabel(G.darts[i]) : i + 1}</i>`).join('')}</span></div>
@@ -159,7 +159,7 @@
         : m === 'cricket' ? [p.pts, (p.thrown ? (p.hits / p.thrown * 3).toFixed(2).replace('.', ',') : '0'), CR.filter(k => p.marks[k] >= 3).length + '/7']
           : [Math.max(0, p.lives), p.kills, p.thrown] }));
     },
-    cols(G) { return G.cfg.mode === 'atc' ? ['Pijlen', 'Raak', 'Nummers'] : G.cfg.mode === 'cricket' ? ['Punten', 'MPR', 'Dicht'] : ['Levens', 'Kills', 'Pijlen']; },
+    cols(G) { return G.cfg.mode === 'atc' ? ['Pijlen', 'Raak', 'Nummers'] : G.cfg.mode === 'cricket' ? ['Punten', 'Raak/beurt', 'Dicht'] : ['Levens', 'Kills', 'Pijlen']; },
     overHtml(G) {
       const w = G.p[G.winner], cols = this.cols(G);
       return `<div class="ctr-over card"><div class="over-trophy">${I('trophy')}</div><span class="pill gold">${MODES[G.cfg.mode].name} · voorbij</span><h2>${esc(w.name)} wint!</h2>

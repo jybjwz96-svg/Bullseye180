@@ -52,3 +52,31 @@
 - WK: feiten als één compacte regel, submenu horizontaal scrollbaar op mobiel.
 
 Er is geen functionaliteit verwijderd: alle pagina's, links, favorieten, statistieken, filters en de dartcounter werken zoals voorheen (crawl van 247 pagina's en alle flowtests groen).
+
+## Gebruikerstest en verbeteringen (13 december 2026, avond)
+
+**Kritiek (opgelost)**
+- Contactformulier en nieuwsbrief deden alsof ze iets verstuurden, maar er gebeurde niets; een niet-bestaand e-mailadres stond op de contactpagina. → Berichten en aanmeldingen worden nu echt opgeslagen (`api/contact.js`, met spamval en limiet) en staan in /beheer → Berichten (beantwoorden via mail, verwijderen, adressen kopiëren). Foutmeldingen zijn eerlijk als versturen niet lukt.
+- Verkeerde bol-foto's (bijv. make-up bij "Darts pet"). → Strengere koppeling; per product "Geen bol-foto" in het beheer.
+- Telefoons toonden een oude versie van de vormgeving. → Versienummer op alle CSS/JS.
+
+**Hoog**
+- Dartcounter vol Engelse termen (First 9, Rematch, Double out, MPR, Ton-40) en livestream-knoppen die beginners in de weg zitten. → Nederlands ("Eerste 9 pijlen", "Nog een keer", "Uitgooien op een dubbel", "Raak per beurt"), uitleg van gemiddelde en leg, livestream-opties in een uitklapmenu.
+- "Mijn Bullseye" vs "Favorieten" door elkaar. → Overal "Favorieten".
+- Productpagina zei altijd "zoekresultaten", ook bij een directe productlink. → Tekst klopt nu in beide gevallen.
+
+**Gemiddeld**
+- Webshop toonde 200+ producten in één lange lijst. → 24 per keer met "Toon meer producten".
+- "Order of Merit" onduidelijk. → Uitgelegd als wereldranglijst.
+
+**Laag**
+- Tekst onder 12 px (onderbalk, labels) en kleine tikvlakken ("of bij Amazon", "Volg live"). → Minimaal 12 px en 40 px hoog.
+- Thema rustiger: geen rood-groene streep, strak logo, rechte koppen, één goudaccent.
+
+**Behouden:** alle pagina's, webshop met filters en favorieten, WK (uitslagen, programma, ranglijst, landen, spelersprofielen), dartcounter met alle spellen, beheer, zoeken, statistieken.
+
+**Getest:** 340 pagina's mobiel + desktop zonder fouten of horizontaal scrollen, alle 203 productpagina's, scenario's nieuwe bezoeker / darter / mobiel / beginner / terugkerend, formulieren (fout en goed), beheer (inloggen, producten, WK, berichten, statistieken), dartcounter (501, bord, Cricket, Killer, Rond de klok).
+
+**Niet te testen vanuit de ontwikkelomgeving:** echte bol-foto's (bol-API alleen live bereikbaar) en de echte Upstash-opslag; die zijn met een nagebootste opslag getest.
+
+**Open:** nieuwsbrief verzenden gebeurt nog met de hand (adressen kopiëren uit het beheer); eigen bol/Amazon-partnercodes; eigen domein.
