@@ -1,8 +1,9 @@
 /* Gedeelde opslag-helper voor de beheerpagina en klikstatistieken.
    Werkt met Upstash Redis (Vercel → Storage → Upstash for Redis → koppelen aan bullseye180).
-   Vercel zet dan automatisch KV_REST_API_URL en KV_REST_API_TOKEN (of UPSTASH_REDIS_REST_URL/_TOKEN). */
-const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
-const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
+   Vercel zet dan automatisch BULLSEYE180_KV_REST_API_URL/_TOKEN (of KV_REST_API_URL/_TOKEN, UPSTASH_REDIS_REST_URL/_TOKEN). */
+const E = process.env;
+const URL_ = E.BULLSEYE180_KV_REST_API_URL || E.KV_REST_API_URL || E.UPSTASH_REDIS_REST_URL || '';
+const TOKEN = E.BULLSEYE180_KV_REST_API_TOKEN || E.KV_REST_API_TOKEN || E.UPSTASH_REDIS_REST_TOKEN || '';
 
 exports.ready = () => !!(URL_ && TOKEN);
 async function post(path, body) {
