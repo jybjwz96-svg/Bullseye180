@@ -65,7 +65,7 @@
     const mega = `<div class="mega"><div class="wrap mega-in">
       ${B.groups.map(g => `<div><h4>${g.name}</h4><ul>${g.cats.map(id => `<li><a href="#webshop-${id}">${CAT[id].name}</a></li>`).join('')}</ul></div>`).join('')}
       <div class="mega-promo"><svg class="art" viewBox="-200 -200 400 400">${B.boardG()}</svg>
-        <span class="pill gold">${B.products.length} producten</span><h4 style="font-size:24px;margin:0">${brands.join(' · ')}</h4>
+        <span class="pill gold">${B.products.length} producten</span><h4 style="font-size:24px;margin:0">${['Target', 'Winmau', 'Red Dragon', 'Harrows', 'Unicorn'].join(' · ')} e.a.</h4>
         <p>Direct doorklikken naar bol.com en Amazon.</p><a class="btn btn-gold btn-sm" href="#webshop">Alle producten ${I('arrow')}</a></div>
     </div></div>`;
     const nav = NAV.map(n => {

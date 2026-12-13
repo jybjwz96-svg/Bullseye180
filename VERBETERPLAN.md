@@ -4,7 +4,7 @@
 
 | Onderdeel | Bevinding |
 |---|---|
-| Pagina's | Home, webshop (17 categorieën, 88 producten), productpagina's, WK-overzicht, uitslagen, programma, spelers per land, dartcounter, over ons, contact, FAQ, disclaimer, privacy |
+| Pagina's | Home, webshop (17 categorieën, 142 producten), productpagina's, WK-overzicht, uitslagen, programma, spelers per land, dartcounter, over ons, contact, FAQ, disclaimer, privacy |
 | Werkt goed | Dartcounter, bol-koppeling (foto, prijs, productlink), partnercodes, filters, zoeken, WK-data |
 | SEO | Alle pagina's op één URL met `#`-adressen: Google ziet maar één pagina. Geen per-pagina titels, deelafbeelding of sitemap |
 | Code | Ongeveer 25% van de CSS was ongebruikt (oude winkelwagen, competitie, modals) |
