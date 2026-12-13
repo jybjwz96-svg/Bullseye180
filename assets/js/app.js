@@ -61,6 +61,7 @@
     { h: 'home', l: 'Home', ic: 'home' },
     { h: 'webshop', l: 'Webshop', ic: 'cart', mega: true },
     { h: 'wk', l: 'WK Darts', ic: 'trophy', dd: [['wk', 'Overzicht', 'Highlights & info', 'target'], ['wk-uitslagen', 'Uitslagen', 'Alle gespeelde partijen', 'chart'], ['wk-programma', 'Programma', 'Wie speelt wanneer', 'cal'], ['wk-ranglijst', 'Ranglijst', 'Plaatsing en status', 'trophy'], ['wk-landen', 'Spelers per land', 'Alle 128 deelnemers', 'users']] },
+    { h: 'gids', l: 'Dartgids', ic: 'list' },
     { h: 'dartcounter', l: 'Dartcounter', ic: 'target' },
   ];
   function header() {
@@ -80,7 +81,7 @@
       <ul class="nav">${nav}</ul>
       <div class="hdr-tools">
         <button class="ibtn" data-a="msearch" aria-label="Zoeken">${I('search')}</button>
-        <a class="ibtn hide-m" href="#mijn" aria-label="Favorieten en statistieken">${I('heart')}<span class="badge fbadge" id="favBadge"></span></a>
+        <a class="ibtn" href="#mijn" data-nav="mijn" aria-label="Favorieten en statistieken">${I('heart')}<span class="badge fbadge" id="favBadge"></span></a>
       </div></div>
       <div class="wrap msearch"><div class="search" role="search">${I('search')}<label class="sr" for="q">Zoeken</label>
         <input id="q" type="search" placeholder="Zoek pijlen, merken, spelers…" autocomplete="off" data-search><div class="sugg" role="listbox"></div></div></div>
@@ -89,11 +90,12 @@
       <nav class="mnav"><a href="#home">${I('home')}Home</a>
       <details><summary>${I('cart')}Webshop ${I('chev')}</summary><div class="sub"><a href="#webshop">Alle producten</a>${B.categories.map(c => `<a href="#webshop-${c.id}">${c.name}</a>`).join('')}</div></details>
       <details><summary>${I('trophy')}WK Darts 2027 ${I('chev')}</summary><div class="sub"><a href="#wk">Overzicht</a><a href="#wk-uitslagen">Uitslagen</a><a href="#wk-programma">Programma</a><a href="#wk-ranglijst">Ranglijst</a><a href="#wk-landen">Spelers per land</a></div></details>
-      <a href="#dartcounter">${I('target')}Dartcounter</a><a href="#mijn">${I('heart')}Mijn favorieten</a></nav>
+      <details><summary>${I('list')}Dartgids ${I('chev')}</summary><div class="sub"><a href="#gids">Alle onderwerpen</a>${(B.gids ? B.gids.cats : []).map(c => `<a href="#gids-cat-${c.id}">${c.name}</a>`).join('')}<a href="#gids-begrippen">Dartbegrippen</a><a href="#gids-quiz">Dartquiz</a></div></details>
+      <a href="#dartcounter">${I('target')}Dartcounter</a><a href="#mijn">${I('heart')}Mijn favorieten</a><a href="#vergelijk">${I('grid')}Vergelijken</a></nav>
       <nav class="mnav small"><a href="#over-ons">Over ons</a><a href="#contact">Contact</a><a href="#faq">Veelgestelde vragen</a></nav>`;
     let tb = $('#tabbar');
     if (!tb) { tb = document.createElement('nav'); tb.id = 'tabbar'; tb.setAttribute('aria-label', 'Hoofdmenu'); document.body.appendChild(tb); }
-    tb.innerHTML = [['webshop', 'Webshop', 'cart'], ['wk', 'WK Darts', 'trophy'], ['dartcounter', 'Counter', 'target'], ['mijn', 'Favorieten', 'heart']]
+    tb.innerHTML = [['webshop', 'Webshop', 'cart'], ['gids', 'Dartgids', 'list'], ['wk', 'WK Darts', 'trophy'], ['dartcounter', 'Counter', 'target']]
       .map(([h, l, ic]) => `<a href="#${h}" data-nav="${h}">${I(ic)}${h === 'mijn' ? '<span class="badge fbadge"></span>' : ''}<span>${l}</span></a>`).join('')
       + `<button data-a="menu" aria-label="Meer: alle pagina's">${I('menu')}<span>Meer</span></button>`;
   }
@@ -104,6 +106,7 @@
           <p>Jouw darts. Onze passie. Dartartikelen van topmerken, het WK Darts en een gratis dartcounter. Bestellen doe je bij bol.com of Amazon.</p></div>
         <div><h4>Webshop</h4><ul><li><a href="#webshop">Alle producten</a></li>${['dartpijlen', 'dartborden', 'kleding'].map(id => `<li><a href="#webshop-${id}">${CAT[id].name}</a></li>`).join('')}</ul></div>
         <div><h4>WK Darts</h4><ul><li><a href="#wk-uitslagen">Uitslagen</a></li><li><a href="#wk-programma">Programma</a></li><li><a href="#wk-ranglijst">Ranglijst</a></li><li><a href="#wk-landen">Spelers per land</a></li></ul></div>
+        <div><h4>Dartgids</h4><ul><li><a href="#gids">Alle onderwerpen</a></li><li><a href="#gids-beginnen-met-darten">Beginnen met darten</a></li><li><a href="#gids-hoe-werkt-501">Hoe werkt 501?</a></li><li><a href="#gids-afstanden-en-hoogtes">Hoogte en afstand</a></li><li><a href="#gids-begrippen">Dartbegrippen</a></li></ul></div>
         <div><h4>Bullseye180</h4><ul><li><a href="#dartcounter">Dartcounter</a></li><li><a href="#over-ons">Over ons</a></li><li><a href="#contact">Contact</a></li><li><a href="#faq">Veelgestelde vragen</a></li></ul></div>
         <div class="news"><h4>Nieuwsbrief</h4><p class="mute" style="font-size:15px">Nieuwe producten en WK-updates als eerste in je inbox.</p>
           <form class="nl" data-form="news" novalidate><label class="sr" for="nlmail">E-mailadres</label><input id="nlmail" type="email" placeholder="jouw@email.nl" required><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn btn-gold" type="submit">Aanmelden</button></form>
@@ -165,7 +168,7 @@
         <h1>Alles voor jouw <span class="gt">volgende 180</span></h1>
         <p class="sub">Dartartikelen, het WK Darts en een gratis dartcounter. Alles op één plek.</p>
         <div class="start">
-          ${[['webshop', 'cart', 'Webshop', `${B.products.length} dartproducten`], ['wk', 'trophy', 'WK Darts', 'Uitslagen en programma'], ['dartcounter', 'target', 'Dartcounter', 'Gratis scores bijhouden']]
+          ${[['webshop', 'cart', 'Webshop', `${B.products.length} dartproducten`], ['gids', 'list', 'Dartgids', 'Regels, tips en spellen'], ['wk', 'trophy', 'WK Darts', 'Uitslagen en programma'], ['dartcounter', 'target', 'Dartcounter', 'Gratis scores bijhouden']]
             .map(([h, ic, t, s]) => `<a class="start-i" href="#${h}"><span class="si">${I(ic)}</span><span><b>${t}</b><small>${s}</small></span>${I('arrow', 'ar')}</a>`).join('')}
         </div>
       </div></section>
@@ -182,6 +185,12 @@
     <section class="sec2"><div class="wrap">
       <div class="head2"><h2>Categorieën</h2><a class="link" href="#webshop">Alles bekijken ${I('arrow')}</a></div>
       <div class="cat2">${mainCats.map(c => `<a class="cat2-i" href="#webshop-${c.id}"><span class="ca">${B.catArt(c.id)}</span><b>${c.name}</b></a>`).join('')}</div>
+    </div></section>
+
+    <section class="sec2"><div class="wrap">
+      <div class="head2"><h2>Dartgids</h2><a class="link" href="#gids">Alle artikelen ${I('arrow')}</a></div>
+      <div class="g-list">${['beginnen-met-darten', 'hoe-werkt-501', 'afstanden-en-hoogtes', 'keuzehulp'].map(gCard).join('')}</div>
+      <div class="g-daytip" style="margin:12px 0 0">${I('target')}<div><b>Darttip van de dag</b><span>${esc(B.dailyTip())}</span></div></div>
     </div></section>
 
     <section class="sec2"><div class="wrap">
@@ -610,8 +619,150 @@
       img.src = big;
     }
     if (d.url) el.querySelectorAll('a.sb.bol').forEach(a => { a.href = B.shops.bolLink(d.url, el.dataset.name); });
-    if (d.ean && el.classList.contains('pdp')) fillDetails(el, d.ean);
+    if (el.classList.contains('pdp')) { productLD(el, d); if (d.ean) fillDetails(el, d.ean); }
     if (d.price) el.querySelectorAll('.bolprice').forEach(pr => { pr.innerHTML = '<small>bij bol.com</small> ' + new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' }).format(d.price); });
+  }
+
+  /* ======================================================
+     DARTGIDS
+     ====================================================== */
+  const GD = B.gids || { cats: [], articles: [], terms: [], tips: [], quiz: [] };
+  const GA = Object.fromEntries(GD.articles.map(a => [a.id, a]));
+  const GC = Object.fromEntries(GD.cats.map(c => [c.id, c]));
+  const SPECIAL = { begrippen: ['Dartbegrippen van A tot Z', 'Alle darttermen in gewoon Nederlands.', 'list'], quiz: ['Dartquiz', 'Hoeveel weet jij van darts? Tien vragen.', 'star'], keuzehulp: ['Welke dartpijl past bij jou?', 'Drie vragen, één advies.', 'target'], 'checkout-uitdaging': ['Checkout-uitdaging', 'Ken jij de snelste route naar 0?', 'trophy'] };
+  const levelPill = l => l ? `<span class="pill lv-${l === 'Beginner' ? 'b' : l === 'Gevorderd' ? 'g' : 'i'}">${l}</span>` : '';
+  const readMin = a => Math.max(1, Math.round((a.intro + a.s.map(x => x[1]).join(' ')).replace(/<[^>]+>/g, '').split(/\s+/).length / 200));
+  const gCard = id => { const a = GA[id]; if (a) return `<a class="g-card" href="#gids-${a.id}"><span class="g-ic">${I(GC[a.cat].icon)}</span><span><b>${esc(a.title)}</b><small>${levelPill(a.level)} ${readMin(a)} min lezen</small></span>${I('arrow', 'ar')}</a>`;
+    const s = SPECIAL[id]; return s ? `<a class="g-card" href="#gids-${id}"><span class="g-ic">${I(s[2])}</span><span><b>${s[0]}</b><small>${s[1]}</small></span>${I('arrow', 'ar')}</a>` : ''; };
+  const dayIdx = n => { const d = new Date(); return (d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate()) % n; };
+  B.dailyTip = () => GD.tips.length ? GD.tips[dayIdx(GD.tips.length)] : '';
+  const gidsCrumb = extra => crumb([['home', 'Home'], ['gids', 'Dartgids']].concat(extra || []));
+
+  function pageGids() {
+    const games = GD.articles.filter(a => a.cat === 'spellen');
+    return `<section class="phead g-head"><svg class="wm" viewBox="-210 -210 420 420" aria-hidden="true">${B.boardG({ nums: false })}</svg><div class="wrap">${gidsCrumb()}
+      <h1>De Bullseye180 <span class="gt">Dartgids</span></h1><p>Alles over darts in gewoon Nederlands: van je eerste pijl tot je eerste 180.</p>
+      <div class="shopq g-search">${I('search')}<label class="sr" for="gq">Zoek in de dartgids</label><input id="gq" type="search" placeholder="Zoek bijv. “501”, “gewicht” of “oche”" data-gq autocomplete="off"></div></div></section>
+      <div class="wrap g-home">
+        <div id="gres" class="g-list" hidden></div>
+        <div id="gmain">
+        <section class="g-sec"><h2>Start hier</h2><div class="g-list">${['beginnen-met-darten', 'hoe-werkt-501', 'dartpijlen-voor-beginners', 'afstanden-en-hoogtes'].map(gCard).join('')}</div></section>
+        <section class="g-sec"><h2>Onderwerpen</h2><div class="g-cats">${GD.cats.map(c => `<a class="g-cat" href="#gids-cat-${c.id}"><span class="g-ic">${I(c.icon)}</span><b>${c.name}</b><small>${GD.articles.filter(a => a.cat === c.id).length} artikelen · ${c.blurb}</small></a>`).join('')}<a class="g-cat" href="#gids-begrippen"><span class="g-ic">${I('list')}</span><b>Dartbegrippen</b><small>${GD.terms.length} termen van A tot Z</small></a></div></section>
+        <section class="g-sec"><h2>Speel en leer</h2><div class="g-play">
+          <a class="g-p" href="#gids-quiz"><span class="g-ic">${I('star')}</span><b>Dartquiz</b><small>Test je kennis</small></a>
+          <a class="g-p" href="#gids-keuzehulp"><span class="g-ic">${I('target')}</span><b>Welke pijl past bij jou?</b><small>Keuzehulp in 3 vragen</small></a>
+          <a class="g-p" href="#gids-checkout-uitdaging"><span class="g-ic">${I('trophy')}</span><b>Checkout-uitdaging</b><small>Ken jij de route?</small></a>
+          <a class="g-p" href="#gids-${games[dayIdx(games.length)].id}"><span class="g-ic">${I('grid')}</span><b>Willekeurig spel</b><small>Verras me!</small></a></div></section>
+        <div class="g-daytip">${I('target')}<div><b>Darttip van de dag</b><span>${esc(B.dailyTip())}</span></div></div>
+        ${GD.cats.map(c => `<section class="g-sec" id="g-${c.id}"><h2>${c.name}</h2><div class="g-list">${GD.articles.filter(a => a.cat === c.id).map(a => gCard(a.id)).join('')}</div></section>`).join('')}
+        </div></div>`;
+  }
+  function gidsSearch(q) {
+    const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean), box = $('#gres'), main = $('#gmain'); if (!box) return;
+    if (!words.length) { box.hidden = true; main.hidden = false; return; }
+    const txt = a => (a.title + ' ' + a.intro + ' ' + a.s.map(x => x[0] + ' ' + x[1]).join(' ')).replace(/<[^>]+>/g, ' ').toLowerCase();
+    const hits = GD.articles.map(a => ({ a, sc: words.reduce((s, w) => s + (a.title.toLowerCase().includes(w) ? 3 : 0) + (txt(a).includes(w) ? 1 : 0), 0), all: words.every(w => txt(a).includes(w)) })).filter(x => x.all).sort((a, b) => b.sc - a.sc);
+    const terms = GD.terms.filter(([t, d]) => words.every(w => (t + ' ' + d).toLowerCase().includes(w)));
+    box.innerHTML = (hits.length || terms.length) ? `<p class="mute">${hits.length} ${hits.length === 1 ? 'artikel' : 'artikelen'}${terms.length ? ` en ${terms.length} ${terms.length === 1 ? 'begrip' : 'begrippen'}` : ''} gevonden</p>${hits.map(x => gCard(x.a.id)).join('')}${terms.slice(0, 6).map(([t, d]) => `<a class="g-card" href="#gids-begrippen"><span class="g-ic">${I('list')}</span><span><b>${esc(t)}</b><small>${esc(d)}</small></span>${I('arrow', 'ar')}</a>`).join('')}`
+      : `<div class="empty"><h3>Niets gevonden</h3><p>Probeer een ander woord, of bekijk de <a class="link" href="#gids-begrippen">begrippenlijst</a>.</p></div>`;
+    box.hidden = false; main.hidden = true;
+  }
+  const boardSvg = () => `<figure class="g-fig"><svg viewBox="-215 -215 430 430" role="img" aria-label="Dartbord met de ringen single, double, triple en bull">${B.boardG()}</svg><figcaption><span><i class="sw d"></i>Double: buitenste ring</span><span><i class="sw t"></i>Triple: binnenste ring</span><span><i class="sw b"></i>Bull: 25 en 50</span></figcaption></figure>`;
+  const ocheSvg = () => `<figure class="g-fig"><svg viewBox="0 0 420 240" role="img" aria-label="Zijaanzicht: bord op 1,73 meter hoogte, werplijn op 2,37 meter"><line x1="40" y1="210" x2="400" y2="210" stroke="#6B7280" stroke-width="2"/><rect x="34" y="20" width="6" height="190" fill="#30333A"/><rect x="40" y="52" width="10" height="44" rx="2" fill="#E2AE45"/><line x1="40" y1="74" x2="330" y2="210" stroke="#E2AE45" stroke-dasharray="5 5"/><rect x="326" y="204" width="8" height="8" fill="#DC2626"/><line x1="70" y1="74" x2="70" y2="210" stroke="#9AA1AD" stroke-dasharray="3 4"/><text x="78" y="150" fill="#fff" font-size="15" font-family="Inter">1,73 m</text><line x1="50" y1="226" x2="330" y2="226" stroke="#9AA1AD"/><text x="160" y="240" fill="#fff" font-size="15" font-family="Inter" text-anchor="middle">2,37 m tot de oche</text><text x="215" y="132" fill="#E2AE45" font-size="14" font-family="Inter" transform="rotate(25 215 132)">2,93 m</text><text x="334" y="196" fill="#9AA1AD" font-size="13" font-family="Inter">oche</text></svg></figure>`;
+  const anatomySvg = () => `<figure class="g-fig"><svg viewBox="0 0 640 170" role="img" aria-label="Opbouw van een dartpijl: punt, barrel, shaft en flight">
+    <defs><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E5E7EB"/><stop offset=".5" stop-color="#6B7280"/><stop offset="1" stop-color="#374151"/></linearGradient></defs>
+    <path d="M20 85 L110 81 L110 89 Z" fill="#D1D5DB"/><rect x="110" y="68" width="190" height="34" rx="14" fill="url(#gb)"/>${Array.from({ length: 11 }, (_, i) => `<rect x="${135 + i * 14}" y="68" width="5" height="34" fill="#111" opacity=".45"/>`).join('')}
+    <rect x="300" y="78" width="120" height="14" fill="#16171A"/><path d="M400 85 L520 25 L615 28 L575 85 L615 142 L520 145 Z" fill="#16171A" stroke="#E2AE45" stroke-width="3"/>
+    <g font-family="Inter" font-size="15" fill="#fff" text-anchor="middle"><text x="62" y="130">Punt</text><text x="205" y="130">Barrel</text><text x="360" y="125">Shaft</text><text x="560" y="165">Flight</text></g>
+    <g stroke="#E2AE45" stroke-width="1.5"><line x1="62" y1="92" x2="62" y2="114"/><line x1="205" y1="104" x2="205" y2="114"/><line x1="360" y1="94" x2="360" y2="110"/></g></svg>
+    <figcaption><span>De barrel bepaalt gewicht en grip, flight en shaft bepalen de vlucht.</span></figcaption></figure>`;
+  function pageGidsArticle(id) {
+    const a = GA[id]; if (!a) return page404();
+    const c = GC[a.cat], toc = a.s.length > 2;
+    const sid = h => 'g-' + slug(h);
+    return `<div class="wrap g-art-top">${gidsCrumb([['gids-cat-' + c.id, c.name], ['', a.title]])}</div>
+    <article class="wrap g-art"><header><div class="g-meta">${levelPill(a.level)}<span class="pill">${esc(c.name)}</span><span class="mute">${readMin(a)} min lezen</span></div>
+      <h1>${esc(a.title)}</h1><p class="g-intro">${esc(a.intro)}</p>
+      ${a.game ? `<div class="g-facts"><div>${I('users')}<span>Spelers<b>${esc(a.game.spelers)}</b></span></div><div>${I('cal')}<span>Duur<b>${esc(a.game.tijd)}</b></span></div></div>` : ''}</header>
+      ${toc ? `<nav class="g-toc" aria-label="Inhoud"><b>In dit artikel</b><ol>${a.s.map(([h]) => `<li><a href="#${sid(h)}" data-keep>${esc(h)}</a></li>`).join('')}</ol></nav>` : ''}
+      ${a.board ? boardSvg() : ''}${a.oche ? ocheSvg() : ''}${a.anatomy ? anatomySvg() : ''}
+      <div class="g-body">${a.s.map(([h, html]) => `<section id="${sid(h)}"><h2>${esc(h)}</h2>${html}</section>`).join('')}</div>
+      ${(a.shop || []).length ? `<aside class="g-shop"><b>${I('cart')} In de webshop</b><div>${a.shop.map(([r, l]) => `<a class="btn btn-line btn-sm" href="#${r}">${esc(l)} ${I('arrow')}</a>`).join('')}</div></aside>` : ''}
+      ${(a.rel || []).length ? `<section class="g-rel"><h2>Lees ook</h2><div class="g-list">${a.rel.map(gCard).join('')}</div></section>` : ''}
+      <p class="g-back"><a class="link" href="#gids">${I('chevL')} Terug naar de dartgids</a></p>
+    </article>`;
+  }
+  function pageGidsCat(cid) {
+    const c = GC[cid]; if (!c) return page404();
+    return phead(esc(c.name), c.blurb + '.', [['home', 'Home'], ['gids', 'Dartgids'], ['', c.name]]) + `<div class="wrap g-home"><div class="g-list">${GD.articles.filter(a => a.cat === cid).map(a => gCard(a.id)).join('')}</div><p class="g-back"><a class="link" href="#gids">${I('chevL')} Alle onderwerpen</a></p></div>`;
+  }
+  function pageTerms() {
+    return phead('Dartbegrippen van <span class="gt">A tot Z</span>', 'Alle termen die je hoort bij het darten en op tv, in gewoon Nederlands.', [['home', 'Home'], ['gids', 'Dartgids'], ['', 'Begrippen']])
+      + `<div class="wrap g-home"><div class="shopq">${I('search')}<label class="sr" for="tq">Zoek een begrip</label><input id="tq" type="search" placeholder="Zoek een begrip…" data-tq autocomplete="off"></div>
+      <dl class="g-terms">${GD.terms.map(([t, d]) => `<div data-k="${esc((t + ' ' + d).toLowerCase())}"><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl></div>`;
+  }
+
+  /* ---------- Dartquiz ---------- */
+  function pageQuiz() {
+    const qs = GD.quiz.map((q, i) => [q, i]).sort((x, y) => ((x[1] * 7919 + dayIdx(97)) % 13) - ((y[1] * 7919 + dayIdx(97)) % 13)).slice(0, 10).map(x => x[0]);
+    S.quiz = { qs, i: 0, ok: 0, done: false };
+    return phead('Dart<span class="gt">quiz</span>', 'Tien vragen over darts. Bij elke vraag lees je meteen het antwoord.', [['home', 'Home'], ['gids', 'Dartgids'], ['', 'Quiz']]) + `<div class="wrap g-home"><div class="card g-quiz" id="quiz"></div></div>`;
+  }
+  function renderQuiz(ans) {
+    const z = S.quiz, box = $('#quiz'); if (!z || !box) return;
+    if (z.i >= z.qs.length) {
+      const msg = z.ok >= 9 ? 'Wereldkampioen! 🎯' : z.ok >= 7 ? 'Sterk gegooid!' : z.ok >= 4 ? 'Netjes, je zit op de goede weg.' : 'Tijd om de dartgids te lezen!';
+      box.innerHTML = `<div class="q-end"><span class="q-score">${z.ok}<small>/ ${z.qs.length}</small></span><h2>${msg}</h2><div class="over-act"><button class="btn btn-gold" data-a="quizagain">${I('ret')} Nog een keer</button><a class="btn btn-line" href="#gids">Naar de dartgids</a></div></div>`;
+      if (z.ok >= 7 && B.celebrate) B.celebrate('finish', z.ok + '/' + z.qs.length, msg, false);
+      return;
+    }
+    const [q, opts, good, art] = z.qs[z.i];
+    box.innerHTML = `<div class="q-top"><span class="mute">Vraag ${z.i + 1} van ${z.qs.length}</span><span class="pill gold">${z.ok} goed</span></div><div class="q-bar"><i style="width:${z.i / z.qs.length * 100}%"></i></div>
+      <h2 class="q-q">${esc(q)}</h2><div class="q-opts">${opts.map((o, k) => `<button class="q-o ${ans != null ? (k === good ? 'ok' : k === ans ? 'bad' : '') : ''}" data-a="quizans" data-k="${k}" ${ans != null ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>
+      ${ans != null ? `<div class="q-fb ${ans === good ? 'ok' : 'bad'}"><b>${ans === good ? 'Raak!' : 'Net naast.'}</b> Het goede antwoord is “${esc(opts[good])}”. ${GA[art] || art === 'begrippen' ? `<a class="link" href="#gids-${art}" target="_blank">Lees meer</a>` : ''}</div><button class="btn btn-gold btn-block" data-a="quiznext">${z.i + 1 < z.qs.length ? 'Volgende vraag' : 'Bekijk je score'} ${I('arrow')}</button>` : ''}`;
+  }
+
+  /* ---------- Keuzehulp ---------- */
+  const KH = [['Hoe vaak gooi je?', [['nieuw', 'Ik begin net'], ['soms', 'Af en toe'], ['vaak', 'Vaak, of bij een club']]],
+    ['Hoe gooi je?', [['snel', 'Snel en vlot'], ['rustig', 'Rustig, met wat kracht'], ['weet', 'Weet ik nog niet']]],
+    ['Op welk bord?', [['sisal', 'Een gewoon (sisal) bord'], ['elek', 'Een elektronisch bord']]]];
+  function pageKeuzehulp() {
+    S.kh = [];
+    return phead('Welke dartpijl <span class="gt">past bij jou?</span>', 'Beantwoord drie vragen en krijg een advies met passende sets.', [['home', 'Home'], ['gids', 'Dartgids'], ['', 'Keuzehulp']]) + `<div class="wrap g-home"><div class="card g-quiz" id="kh"></div></div>`;
+  }
+  function renderKH() {
+    const box = $('#kh'), a = S.kh || []; if (!box) return;
+    if (a.length < KH.length) {
+      const [q, opts] = KH[a.length];
+      box.innerHTML = `<div class="q-top"><span class="mute">Vraag ${a.length + 1} van ${KH.length}</span></div><div class="q-bar"><i style="width:${a.length / KH.length * 100}%"></i></div><h2 class="q-q">${q}</h2><div class="q-opts">${opts.map(([v, l]) => `<button class="q-o" data-a="khans" data-v="${v}">${l}</button>`).join('')}</div>${a.length ? `<button class="btn btn-line btn-sm" data-a="khback">${I('chevL')} Vorige vraag</button>` : ''}`;
+      return;
+    }
+    const [lvl, worp, bord] = a, soft = bord === 'elek';
+    const w = soft ? (worp === 'snel' ? 18 : 20) : worp === 'snel' ? 20 : worp === 'rustig' ? 24 : 22;
+    const mat = lvl === 'nieuw' ? 'messing of een voordelige tungsten set' : lvl === 'soms' ? '80–90% tungsten' : '90–95% tungsten';
+    const cat = soft ? 'softtip' : 'dartpijlen';
+    let list = B.products.filter(p => p.cat === cat && (lvl === 'nieuw' ? p.level === 'Beginner' || !p.player : true));
+    const near = list.filter(p => p.weight && Math.abs(p.weight - w) <= 2); list = (near.length >= 2 ? near.concat(list.filter(p => !near.includes(p))) : list).slice(0, 4);
+    box.innerHTML = `<div class="kh-res"><span class="pill gold">Ons advies</span><h2>${soft ? 'Softtip-darts' : 'Steeltip-darts'} van ongeveer ${w} gram, ${mat}</h2>
+      <p>${lvl === 'nieuw' ? 'Begin met een betaalbare set. Na een paar weken weet je beter welk gewicht en welke grip je fijn vindt.' : lvl === 'soms' ? 'Een tungsten set geeft je dunnere pijlen, zodat ze beter naast elkaar in de triple passen.' : 'Je gooit veel: een dunne 90–95% tungsten set met een grip die bij je past, maakt het verschil.'} ${worp === 'snel' ? 'Met een snelle worp vliegt een lichtere pijl vaak rechter.' : worp === 'rustig' ? 'Bij een rustige worp vliegt een zwaardere pijl stabieler.' : 'Twijfel je? 22 gram is een prima middenweg.'}</p>
+      <div class="pgrid four">${list.map(pcard).join('')}</div>
+      <div class="over-act"><a class="btn btn-gold" href="#webshop-${cat}">Alle ${soft ? 'softtip-darts' : 'dartpijlen'} ${I('arrow')}</a><a class="btn btn-line" href="#gids-dartpijlen-voor-beginners">Lees meer over gewicht</a><button class="btn btn-line" data-a="khreset">${I('ret')} Opnieuw</button></div></div>`;
+    enhance();
+  }
+
+  /* ---------- Checkout-uitdaging ---------- */
+  function pageCheckout() {
+    S.co = { n: 0, ok: 0, streak: 0, best: 0, show: false, score: 0 };
+    return phead('Checkout-<span class="gt">uitdaging</span>', 'Bedenk de snelste route om uit te gooien, eindigend op een double. Tik daarna op “Toon de route”.', [['home', 'Home'], ['gids', 'Dartgids'], ['', 'Checkout-uitdaging']]) + `<div class="wrap g-home"><div class="card g-quiz" id="co"></div><p class="note">Er bestaan vaak meerdere goede routes. Wij tonen de route die profs het vaakst kiezen. <a class="link" href="#gids-checkouts">Lees meer over checkouts</a>.</p></div>`;
+  }
+  function newCo() { const z = S.co; let s; do { s = 2 + Math.floor(Math.random() * 169); } while (!B.checkout(s)); z.score = s; z.show = false; }
+  function renderCo() {
+    const z = S.co, box = $('#co'); if (!z || !box) return; if (!z.score) newCo();
+    const r = B.checkout(z.score);
+    box.innerHTML = `<div class="q-top"><span class="mute">Ronde ${z.n + 1}</span><span class="pill gold">Reeks ${z.streak} · beste ${z.best}</span></div>
+      <div class="co-score"><small>Je staat op</small><b>${z.score}</b></div>
+      ${z.show ? `<div class="co-route">${r.map(d => `<span>${d.replace(/^T/, 'Triple ').replace(/^D/, 'Double ').replace(/^S/, '')}</span>`).join(I('arrow'))}</div><p class="mute" style="text-align:center">Wist je deze route?</p><div class="q-opts two"><button class="q-o ok" data-a="coans" data-v="1">${I('check')} Ja, goed!</button><button class="q-o" data-a="coans" data-v="0">Nee, nog niet</button></div>`
+        : `<button class="btn btn-gold btn-lg btn-block" data-a="coshow">Toon de route</button>`}`;
   }
 
   /* ======================================================
@@ -620,13 +771,13 @@
      links in de HTML mogen nog als #sleutel geschreven worden:
      fixLinks() zet ze om naar nette paden.
      ====================================================== */
-  const NESTED = ['webshop', 'product', 'wk'];
+  const NESTED = ['webshop', 'product', 'wk', 'gids'];
   function toPath(hash) {
     const key = decodeURIComponent(hash.replace(/^#/, '')) || 'home';
     if (key === 'home') return '/';
     const [base, ...extras] = key.split('--');
     let path;
-    const m = /^(webshop|product|wk)-(.+)$/.exec(base);
+    const m = /^(webshop|product|wk|gids)-(.+)$/.exec(base);
     if (m) path = '/' + m[1] + '/' + m[2].replace(/^speler-/, 'speler/');
     else path = '/' + base;
     const merk = extras.find(x => x.startsWith('b-'));
@@ -685,6 +836,13 @@
     else if (base === 'mijn') { html = pageMijn(); title = 'Favorieten'; desc = 'Je favoriete spelers en producten en je dartcounter-statistieken.'; }
     else if (base === 'wk-landen') { html = pageWKCountries(); nav = 'wk'; title = 'WK Darts spelers per land'; desc = 'Alle 128 spelers van het WK Darts 2027 per land, met Nederland en België voorop.'; }
     else if (base === 'dartcounter') { html = B.pageCounter(); title = 'Dartcounter (501 scorer)'; desc = 'Gratis online dartcounter voor 301, 501 en 701 met checkout-tips, gemiddelden, 180-teller, caller-stem en streammodus met greenscreen.'; }
+    else if (base === 'gids') { html = pageGids(); title = 'Dartgids: alles over darten'; desc = 'De Bullseye180 Dartgids: darts voor beginners en gevorderden. Regels, 501, dartspellen, materiaal kiezen, training en alle dartbegrippen.'; }
+    else if (base === 'gids-begrippen') { html = pageTerms(); nav = 'gids'; title = 'Dartbegrippen van A tot Z'; desc = 'Wat is een oche, checkout, ton of negendarter? Alle darttermen uitgelegd in gewoon Nederlands.'; }
+    else if (base === 'gids-quiz') { html = pageQuiz(); nav = 'gids'; title = 'Dartquiz: hoeveel weet jij van darts?'; desc = 'Test je dartkennis met tien vragen over regels, het dartbord en het WK.'; after = () => renderQuiz(); }
+    else if (base === 'gids-keuzehulp') { html = pageKeuzehulp(); nav = 'gids'; title = 'Welke dartpijl past bij jou? Keuzehulp'; desc = 'Beantwoord drie vragen en ontdek welk gewicht en welke dartpijlen bij jou passen.'; after = () => renderKH(); }
+    else if (base === 'gids-checkout-uitdaging') { html = pageCheckout(); nav = 'gids'; title = 'Checkout-uitdaging: ken jij de route?'; desc = 'Oefen de checkouts van 2 tot 170: bedenk de route en controleer je antwoord.'; after = () => renderCo(); }
+    else if (base.startsWith('gids-cat-')) { const c = GC[base.slice(9)]; html = pageGidsCat(base.slice(9)); nav = 'gids'; title = c ? c.name + ' | Dartgids' : 'Dartgids'; desc = c ? `${c.name}: ${c.blurb.toLowerCase()}. Artikelen uit de Bullseye180 Dartgids.` : ''; }
+    else if (base.startsWith('gids-')) { const a = GA[base.slice(5)]; html = pageGidsArticle(base.slice(5)); nav = 'gids'; title = a ? (a.cat === 'spellen' ? a.title + ' (dartspel): regels en uitleg' : a.title) : 'Dartgids'; desc = a ? a.intro : ''; }
     else if (base === 'vergelijk') { html = pageCompare(); title = 'Vergelijken'; desc = 'Zet dartproducten naast elkaar.'; after = () => setTimeout(fillCompare, 50); }
     else if (base === 'beheer') { html = '<div class="wrap adm-wrap" id="adm"><p class="mute" style="padding:60px 0">Beheer wordt geladen…</p></div>'; title = 'Beheer'; after = () => loadAdmin(); }
     else if (base === 'over-ons') { html = pageAbout(); title = 'Over ons'; }
@@ -701,10 +859,46 @@
     if (ae && ae.closest && ae.closest('.nav')) $('#hdr').classList.add('nomega');
     if (ae && ae !== document.body) ae.blur();
     window.scrollTo(0, 0);
-    cmpBar();
+    cmpBar(); pageLD(base);
     document.dispatchEvent(new CustomEvent('b180:route', { detail: base }));
   }
 
+  /* ---------- Structured data (alleen wat ook echt op de pagina staat) ---------- */
+  function setLD(id, data) {
+    let el = document.getElementById(id);
+    if (!data) { el && el.remove(); return; }
+    if (!el) { el = document.createElement('script'); el.type = 'application/ld+json'; el.id = id; document.head.appendChild(el); }
+    el.textContent = JSON.stringify(data);
+  }
+  const abs = h => location.origin + toPath(h);
+  function crumbsFor(base) {
+    const c = [['Home', '#home']];
+    if (base === 'webshop' || base.startsWith('webshop-') || base.startsWith('product-')) {
+      c.push(['Webshop', '#webshop']);
+      const cat = base.startsWith('webshop-') ? base.slice(8) : base.startsWith('product-') && P[base.slice(8)] ? P[base.slice(8)].cat : '';
+      if (CAT[cat]) c.push([CAT[cat].name, '#webshop-' + cat]);
+      if (base.startsWith('product-') && P[base.slice(8)]) c.push([P[base.slice(8)].name, '#' + base]);
+    } else if (base.startsWith('gids')) {
+      c.push(['Dartgids', '#gids']);
+      const a = GA[base.slice(5)], cid = base.startsWith('gids-cat-') ? base.slice(9) : a ? a.cat : '';
+      if (GC[cid]) c.push([GC[cid].name, '#gids-cat-' + cid]);
+      if (a) c.push([a.title, '#' + base]); else if (SPECIAL[base.slice(5)]) c.push([SPECIAL[base.slice(5)][0], '#' + base]);
+    } else if (base.startsWith('wk')) { c.push(['WK Darts', '#wk']); if (base !== 'wk') c.push([document.title.split(' | ')[0], '#' + base]); }
+    else if (base !== 'home') c.push([document.title.split(' | ')[0], '#' + base]);
+    return c;
+  }
+  function pageLD(base) {
+    const bc = crumbsFor(base);
+    setLD('ld-bc', bc.length > 1 ? { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: bc.map(([n, h], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: abs(h) })) } : null);
+    const a = base.startsWith('gids-') ? GA[base.slice(5)] : null;
+    setLD('ld-art', a ? { '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: a.intro, inLanguage: 'nl-NL', mainEntityOfPage: abs('#' + base), author: { '@type': 'Organization', name: 'Bullseye180', url: location.origin + '/' }, publisher: { '@type': 'Organization', name: 'Bullseye180', url: location.origin + '/' }, datePublished: '2026-12-13', dateModified: '2026-12-13' } : null);
+    setLD('ld-prod', null);
+  }
+  function productLD(el, d) {
+    const p = P[el.dataset.pid]; if (!p || !d || !d.price) return;
+    setLD('ld-prod', { '@context': 'https://schema.org', '@type': 'Product', name: (p.brand === 'Diverse merken' ? '' : p.brand + ' ') + p.name, description: p.desc, ...(p.brand !== 'Diverse merken' ? { brand: { '@type': 'Brand', name: p.brand } } : {}), ...(d.image ? { image: [d.image] } : {}),
+      offers: { '@type': 'Offer', price: Number(d.price).toFixed(2), priceCurrency: 'EUR', url: d.url || abs('#product-' + p.id), seller: { '@type': 'Organization', name: 'bol.com' } } });
+  }
   function setMeta(title, desc, robots) {
     document.title = title;
     const set = (sel, attr, val) => { let el = document.head.querySelector(sel); if (!el) { el = document.createElement(sel.startsWith('link') ? 'link' : 'meta'); const m = /\[(\w+)="([^"]+)"\]/.exec(sel); el.setAttribute(m[1], m[2]); document.head.appendChild(el); } el.setAttribute(attr, val); };
@@ -732,7 +926,9 @@
     ...B.categories.map(c => ({ g: 'Categorieën', l: c.name, s: c.blurb, h: '#webshop-' + c.id, k: c.name, th: B.catArt(c.id) })),
     ...W.players.map(([n, c]) => ({ g: 'WK-spelers', l: n, s: (W.countryNames[c] || [c])[0], h: '#wk-speler-' + pslug(n), k: n + ' ' + (W.countryNames[c] || [c])[0], th: `<span style="font-size:22px">${(W.countryNames[c] || ['', '🎯'])[1]}</span>` })),
     ...[...new Set(W.players.map(p => p[1]))].filter(Boolean).map(c => ({ g: 'Landen', l: W.countryNames[c][0], s: W.players.filter(p => p[1] === c).length + ' spelers op het WK', h: '#wk-landen', k: c, th: `<span style="font-size:22px">${W.countryNames[c][1]}</span>` })),
-    ...[['Dartcounter', '#dartcounter', 'target'], ['Favorieten en statistieken', '#mijn', 'heart'], ['WK ranglijst', '#wk-ranglijst', 'trophy'], ['WK spelers per land', '#wk-landen', 'users'], ['WK Darts overzicht', '#wk', 'target'], ['WK uitslagen', '#wk-uitslagen', 'chart'], ['WK programma', '#wk-programma', 'cal'], ['Contact', '#contact', 'mail'], ['Veelgestelde vragen', '#faq', 'info']].map(([l, h, ic]) => ({ g: 'Pagina\'s', l, s: '', h, k: l, th: I(ic) }))
+    ...(B.gids ? B.gids.articles.map(a => ({ g: 'Dartgids', l: a.title, s: a.intro, h: '#gids-' + a.id, k: a.title + ' ' + a.intro, th: I('list') })) : []),
+    ...(B.gids ? B.gids.terms.map(([t, d]) => ({ g: 'Begrippen', l: t, s: d, h: '#gids-begrippen', k: t + ' ' + d, th: I('list') })) : []),
+    ...[['Dartgids', '#gids', 'list'], ['Dartquiz', '#gids-quiz', 'star'], ['Welke dartpijl past bij mij? (keuzehulp)', '#gids-keuzehulp', 'target'], ['Vergelijken', '#vergelijk', 'grid'], ['Dartcounter', '#dartcounter', 'target'], ['Favorieten en statistieken', '#mijn', 'heart'], ['WK ranglijst', '#wk-ranglijst', 'trophy'], ['WK spelers per land', '#wk-landen', 'users'], ['WK Darts overzicht', '#wk', 'target'], ['WK uitslagen', '#wk-uitslagen', 'chart'], ['WK programma', '#wk-programma', 'cal'], ['Contact', '#contact', 'mail'], ['Veelgestelde vragen', '#faq', 'info']].map(([l, h, ic]) => ({ g: 'Pagina\'s', l, s: '', h, k: l, th: I(ic) }))
   ];
   const hl = (s, q) => { const i = s.toLowerCase().indexOf(q); return i < 0 ? esc(s) : esc(s.slice(0, i)) + '<mark>' + esc(s.slice(i, i + q.length)) + '</mark>' + esc(s.slice(i + q.length)); };
   function suggest(inp) {
@@ -790,6 +986,15 @@
       case 'cmprm': CMP.toggle(a.dataset.id); route(); break;
       case 'cmpclear': CMP.clear(); if (curKey === 'vergelijk') route(); break;
       case 'pimg': { const box = a.closest('.pdp').querySelector('.pdp-img'); let img = box.querySelector('img'); if (!img) { img = new Image(); const sv = box.querySelector('svg'); sv ? sv.replaceWith(img) : box.prepend(img); box.classList.add('photo'); } img.src = a.dataset.src; $$('.pdp-thumbs button', a.closest('.pdp')).forEach(b => b.classList.toggle('on', b === a)); break; }
+      case 'quizans': if (!S.quiz.done) { const k = +a.dataset.k, q = S.quiz.qs[S.quiz.i]; if (k === q[2]) S.quiz.ok++; renderQuiz(k); } break;
+      case 'quiznext': S.quiz.i++; renderQuiz(); break;
+      case 'quizagain': route(); break;
+      case 'khans': S.kh.push(a.dataset.v); renderKH(); break;
+      case 'khback': S.kh.pop(); renderKH(); break;
+      case 'khreset': S.kh = []; renderKH(); break;
+      case 'coshow': S.co.show = true; renderCo(); break;
+      case 'coans': { const z = S.co; z.n++; if (a.dataset.v === '1') { z.ok++; z.streak++; z.best = Math.max(z.best, z.streak); if (z.streak && z.streak % 5 === 0 && B.celebrate) B.celebrate('ton', z.streak + ' op rij!', 'Checkout-uitdaging', false); } else z.streak = 0; newCo(); renderCo(); break; }
+      case 'randgame': { e.preventDefault(); const g = GD.articles.filter(x => x.cat === 'spellen'); go(toPath('#gids-' + g[Math.floor(Math.random() * g.length)].id)); break; }
       case 'morep': { S.lim = (S.lim || 24) + 24; const y = scrollY; renderGrid(); scrollTo(0, y); break; }
       case 'clearf': FKEYS.forEach(k => S.f[k].clear()); S.f.q = ''; const sq = $('#shopq'); if (sq) sq.value = ''; S.lim = 24; $$('[data-fwrap]').forEach(w => w.innerHTML = filterHtml()); renderGrid(); break;
       case 'unf': S.f[a.dataset.k].delete(a.dataset.v); $$('[data-fwrap]').forEach(w => w.innerHTML = filterHtml()); renderGrid(); break;
@@ -806,6 +1011,8 @@
     const t = e.target;
     if (t.dataset.search !== undefined) suggest(t);
     else if (t.dataset.wq !== undefined) { S.wq = t.value; renderWKResults(); }
+    else if (t.dataset.gq !== undefined) { clearTimeout(S.gT); S.gT = setTimeout(() => gidsSearch(t.value), 120); }
+    else if (t.dataset.tq !== undefined) { const q = t.value.trim().toLowerCase(); $$('.g-terms > div').forEach(d => d.hidden = !!q && !d.dataset.k.includes(q)); }
     else if (t.dataset.shopq !== undefined) { S.f.q = t.value; S.lim = 24; clearTimeout(S.qT); S.qT = setTimeout(renderGrid, 150); }
     else if (t.dataset.lq !== undefined) { const q = t.value.trim().toLowerCase(); $$('.country').forEach(c => c.style.display = !q || c.dataset.k.includes(q) ? '' : 'none'); }
     const f = t.closest('.fld.err'); if (f && t.value) f.classList.remove('err');

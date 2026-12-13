@@ -62,3 +62,9 @@ Technisch: `api/admin.js` (beveiligd), `api/content.js` (openbaar, 15 s cache), 
 - Uitslagscherm met statistieken en **Deel uitslag** (plaatje voor WhatsApp/socials).
 
 **Na elke wijziging aan CSS/JS:** verhoog `?v=` in `index.html` (alle regels tegelijk), zodat telefoons direct de nieuwe versie laden.
+
+## Dartgids
+Inhoud staat in `assets/js/gids.js` (artikelen, begrippen, darttips, quizvragen). Pagina's: `/gids`, `/gids/<artikel>`, `/gids/cat-<onderwerp>`, `/gids/begrippen`, `/gids/quiz`, `/gids/keuzehulp`, `/gids/checkout-uitdaging`.
+
+## SEO en prerender
+Zie `SEO-EN-MIGRATIE.md`. Na wijzigingen aan inhoud: `node scripts/sitemap.js` en `python3 scripts/prerender.py` (lokale server op poort 8802).
