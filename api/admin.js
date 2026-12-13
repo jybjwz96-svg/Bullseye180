@@ -35,6 +35,17 @@ module.exports = async (req, res) => {
       const [clicks, days] = await S.pipe([['HGETALL', 'b180:clicks'], ['HGETALL', 'b180:days']]);
       return res.json({ clicks: S.hashToObj(clicks), days: S.hashToObj(days) });
     }
+    if (b.action === 'inbox') {
+      const [msgs, news] = await S.pipe([['LRANGE', 'b180:msgs', 0, 199], ['SMEMBERS', 'b180:news']]);
+      return res.json({ msgs: (msgs || []).map(m => { try { return JSON.parse(m); } catch (e) { return null; } }).filter(Boolean), news: (news || []).sort() });
+    }
+    if (b.action === 'delmsg') {
+      const all = await S.cmd('LRANGE', 'b180:msgs', 0, 499);
+      const hit = (all || []).find(m => { try { return JSON.parse(m).id === b.id; } catch (e) { return false; } });
+      if (hit) await S.cmd('LREM', 'b180:msgs', 1, hit);
+      return res.json({ ok: true });
+    }
+    if (b.action === 'delnews') { await S.cmd('SREM', 'b180:news', String(b.email || '')); return res.json({ ok: true }); }
     return res.status(400).json({ error: 'Onbekende actie' });
   } catch (e) { return res.status(500).json({ error: 'Opslag niet bereikbaar: ' + e.message }); }
 };
