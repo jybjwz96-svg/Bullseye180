@@ -86,9 +86,9 @@
       ${B.shops.extra(p.cat).map(x => `<a class="sb ex" style="background:${esc(x.color || '#374151')}" href="${esc(x.url(p.q))}" target="_blank" rel="noopener nofollow sponsored">${big ? 'Bekijk bij ' : ''}${esc(x.name)} ${I('arrow')}</a>`).join('')}</div>`;
   const chips = p => [p.type, p.player && 'Speler: ' + p.player].filter(Boolean);
   function pcard(p) {
-    return `<article class="pcard"><a class="pimg" href="#product-${p.id}" aria-label="${esc(p.brand + ' ' + p.name)}">${B.productArt(p)}${p.tag ? `<span class="ptag ${p.tag === 'WK-favoriet' ? '' : 'new'}">${esc(p.tag)}</span>` : ''}</a>
+    return `<article class="pcard" data-q="${esc(p.q)}" data-name="${esc(p.name)}"><a class="pimg" href="#product-${p.id}" aria-label="${esc(p.brand + ' ' + p.name)}">${B.productArt(p)}${p.tag ? `<span class="ptag ${p.tag === 'WK-favoriet' ? '' : 'new'}">${esc(p.tag)}</span>` : ''}</a>
       <div class="pbody"><span class="pbrand">${esc(p.brand)}</span><a class="pname" href="#product-${p.id}">${esc(p.name)}</a>
-      <div class="pspec">${chips(p).map(s => `<span>${esc(s)}</span>`).join('')}</div>${shopBtns(p)}</div></article>`;
+      <div class="pspec">${chips(p).map(s => `<span>${esc(s)}</span>`).join('')}</div><span class="bolprice"></span>${shopBtns(p)}</div></article>`;
   }
   const seedSplit = n => { const m = /^\((\d+)\)\s*(.*)$/.exec(n); return m ? [m[2], m[1]] : [n, '']; };
   const pname = n => { const [nm, sd] = seedSplit(n); return `${esc(nm)}${sd ? `<sup>${sd}</sup>` : ''}`; };
@@ -201,6 +201,7 @@
     const list = applyF(scope());
     $('#pgrid').innerHTML = list.length ? list.map(pcard).join('') : `<div class="empty"><h3>Geen producten gevonden</h3><p>Pas je filters aan.</p><button class="btn btn-gold" data-a="clearf">Wis filters</button></div>`;
     $('#pcount').innerHTML = `<b>${list.length}</b> ${list.length === 1 ? 'product' : 'producten'}`;
+    enhance();
     const c = [...S.f.b].map(v => ['b', v]).concat([...S.f.t].map(v => ['t', v]));
     $('#chips').innerHTML = c.map(([k, v]) => `<button class="chip" data-a="unf" data-k="${k}" data-v="${esc(v)}">${esc(v)} ${I('x')}</button>`).join('') + (c.length ? `<button class="chip clear" data-a="clearf">Wis alle filters</button>` : '');
     const fc = $('#fcount'); if (fc) fc.textContent = c.length ? `(${c.length})` : '';
@@ -222,9 +223,10 @@
     const c = CAT[p.cat], rel = B.products.filter(x => x.cat === p.cat && x.id !== p.id).slice(0, 4);
     const rows = [['Merk', p.brand], ['Categorie', c.name], ['Type', p.type], ['Speler', p.player]].filter(r => r[1]);
     return `<div class="wrap" style="padding-top:24px">${crumb([['home', 'Home'], ['webshop', 'Webshop'], ['webshop-' + c.id, c.name], ['', p.name]])}</div>
-    <div class="wrap pdp"><div><div class="pdp-img">${B.productArt(p)}</div></div>
+    <div class="wrap pdp" data-q="${esc(p.q)}" data-name="${esc(p.name)}"><div><div class="pdp-img">${B.productArt(p)}</div></div>
       <div class="pdp-info"><span class="pill">${esc(p.brand)}</span>${p.tag ? ` <span class="pill ${p.tag === 'WK-favoriet' ? 'live' : 'gold'}">${esc(p.tag)}</span>` : ''}
         <h1>${esc(p.name)}</h1>
+        <span class="bolprice big"></span>
         <p class="pdp-desc">${esc(p.desc)}</p>
         ${shopBtns(p, true)}
         <p class="note" style="margin-top:12px">Je komt op de zoekresultaten van de winkel. Daar zie je de actuele prijs, de gewichten en de levertijd. Bullseye180 verkoopt zelf niet.</p>
@@ -350,6 +352,31 @@
   const page404 = () => `<div class="wrap"><div class="done"><div class="tick" style="background:rgba(220,38,38,.12);color:var(--red2)">${I('target')}</div><h2>Net naast de dubbel</h2><p>Deze pagina bestaat niet (meer).</p><a class="btn btn-gold" href="#home">Naar home</a></div></div>`;
 
   /* ======================================================
+     ECHTE PRODUCTFOTO'S via /api/bol (bol Marketing Catalog API)
+     Werkt zodra BOL_CLIENT_ID en BOL_CLIENT_SECRET in Vercel staan;
+     anders blijven de illustraties staan.
+     ====================================================== */
+  const PHOTO = {}; let photoOff = !/^https?:$/.test(location.protocol);
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); loadPhoto(e.target); } }), { rootMargin: '400px' }) : null;
+  function enhance() { if (photoOff) return; $$('[data-q]:not([data-done])').forEach(el => { el.dataset.done = '1'; io ? io.observe(el) : loadPhoto(el); }); }
+  function getPhoto(q) {
+    if (!PHOTO[q]) PHOTO[q] = fetch('/api/bol?q=' + encodeURIComponent(q)).then(r => { if (r.status === 404 || r.status === 503) photoOff = true; return r.ok ? r.json() : {}; }).catch(() => ({}));
+    return PHOTO[q];
+  }
+  async function loadPhoto(el) {
+    if (photoOff) return;
+    const d = await getPhoto(el.dataset.q) || {};
+    const box = el.querySelector('.pimg, .pdp-img');
+    if (d.image && box && !box.querySelector('img')) {
+      const img = new Image(); img.alt = el.dataset.name || ''; img.decoding = 'async';
+      img.onload = () => { const svg = box.querySelector('svg'); svg ? svg.replaceWith(img) : box.prepend(img); box.classList.add('photo'); };
+      img.src = d.image;
+    }
+    if (d.url) el.querySelectorAll('a.sb.bol').forEach(a => { a.href = B.shops.bolLink(d.url, el.dataset.name); });
+    if (d.price) el.querySelectorAll('.bolprice').forEach(pr => { pr.textContent = 'Bij bol: ' + new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' }).format(d.price); });
+  }
+
+  /* ======================================================
      ROUTER
      ====================================================== */
   const OLD = { uitslagen: 'wk-uitslagen', standen: 'wk', toernooien: 'wk-programma', winkelwagen: 'webshop', afrekenen: 'webshop', bedankt: 'webshop', verzending: 'faq', retourneren: 'faq', voorwaarden: 'disclaimer' };
@@ -372,6 +399,7 @@
     else { html = page404(); title = 'Pagina niet gevonden'; }
     $('#main').innerHTML = html;
     after && after();
+    enhance();
     document.title = `${title} | Bullseye180.nl`;
     $$('.nav-a').forEach(a => a.classList.toggle('on', a.dataset.nav === nav));
     closeAll(); $('#hdr').classList.remove('sopen');

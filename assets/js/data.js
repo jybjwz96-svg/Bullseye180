@@ -9,11 +9,12 @@ window.B180 = window.B180 || {};
 
 /* Links naar de winkels. Partnercodes staan in assets/js/partners.js */
 B180.shops = {
-  bol: q => {
-    const url = 'https://www.bol.com/nl/nl/s/?searchtext=' + encodeURIComponent(q);
+  /* Elke bol-URL (zoekpagina of productpagina) via je partnercode */
+  bolLink: (url, name) => {
     const id = ((B180.partners || {}).bol || {}).siteId;
-    return id ? 'https://partner.bol.com/click/click?p=2&t=url&s=' + encodeURIComponent(id) + '&f=TXL&url=' + encodeURIComponent(url) + '&name=' + encodeURIComponent(q) : url;
+    return id ? 'https://partner.bol.com/click/click?p=2&t=url&s=' + encodeURIComponent(id) + '&f=TXL&url=' + encodeURIComponent(url) + '&name=' + encodeURIComponent(name || '') : url;
   },
+  bol: q => B180.shops.bolLink('https://www.bol.com/nl/nl/s/?searchtext=' + encodeURIComponent(q), q),
   amazon: q => {
     const tag = ((B180.partners || {}).amazon || {}).tag;
     return 'https://www.amazon.nl/s?k=' + encodeURIComponent(q) + (tag ? '&tag=' + encodeURIComponent(tag) : '');

@@ -870,3 +870,11 @@ body.stream .only-stream{display:inline-flex}
 body.nopad .ctr-input{display:none}
 
 .sb.ex{color:#fff;grid-column:1/-1}
+
+/* Echte productfoto's (bol) */
+.pimg.photo,.pdp-img.photo{background:#fff;padding:8%}
+.pimg.photo img,.pdp-img.photo img{width:100%;height:100%;object-fit:contain;filter:none;mix-blend-mode:multiply}
+.bolprice{font-family:var(--h);font-weight:700;font-size:20px;color:var(--gold2);min-height:0}
+.bolprice:empty{display:none}
+.bolprice.big{display:block;font-size:34px;margin:6px 0 0}
+.bolprice.big:empty{display:none}
