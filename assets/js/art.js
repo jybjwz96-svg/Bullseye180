@@ -41,6 +41,9 @@
     logout: '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
     grid: '<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',
     tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/>',
+    home: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>',
+    headset: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.5-2 2.5-5 2.5"/>',
     heart: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>'
   };
   B.icon = (n, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
@@ -145,54 +148,56 @@
       <rect x="54" y="66" width="92" height="20" rx="6" fill="#DC2626"/></g>`)
   };
   B.productArt = p => (R[p.img.t] || R.case)(p.img);
+  /* ---------- Categoriebeelden (composities zoals in een productfoto) ---------- */
+  const GOLD = { barrel: '#C9A24A', ring: '#2A1E06', shaft: '#0F1115' };
+  const flightShape = 'M100 28 L168 70 L160 150 L100 176 L40 150 L32 70 Z';
   B.catArt = id => {
-    if (id === 'dartpijlen') return R.dart({ barrel: '#C9A24A', ring: '#0F1115', flight: '#F59E0B', shaft: '#0F1115' });
-    if (id === 'flights') return R.flight({ c1: '#DC2626', c2: '#F8FAFC', shape: 'kite' });
-    if (id === 'shafts') return R.shaft({ c: '#1F2937', a: '#F59E0B' });
-    if (id === 'dartborden') return R.board();
-    return R.case({ c: '#111827', a: '#F59E0B' });
+    if (id === 'dartpijlen') {
+      const fl = ['#DC2626', '#B91C1C', '#141518', '#1F2125', '#9CA3AF', '#3B82F6'];
+      return wrap(fl.map((c, i) => { const a = -24 + i * 9.6, x = 52 + i * 19; return `<g transform="translate(${x} 104) rotate(${-90 + a * .35}) scale(.66)">${B.dartG({ ...GOLD, flight: c })}</g>`; }).join(''));
+    }
+    if (id === 'flights') {
+      const f = (c1, c2, tr) => `<g transform="${tr}"><path d="${flightShape}" fill="${c1}" stroke="rgba(255,255,255,.25)" stroke-width="2"/><path d="M60 60 C90 110 110 120 150 150" stroke="${c2}" stroke-width="8" fill="none" opacity=".7"/><path d="M100 28V176" stroke="#000" stroke-opacity=".35" stroke-width="2"/></g>`;
+      return wrap(`${f('#1D4ED8', '#60A5FA', 'translate(8 26) rotate(-24 100 100) scale(.62)')}${f('#B91C1C', '#111', 'translate(66 26) rotate(24 100 100) scale(.62)')}
+        <g transform="translate(37 14) scale(.63)"><clipPath id="cfb"><path d="${flightShape}"/></clipPath><path d="${flightShape}" fill="#0B0C0E"/><g clip-path="url(#cfb)"><g transform="translate(100 102) scale(.36)">${B.boardG({ nums: false })}</g></g><path d="${flightShape}" fill="none" stroke="#F5B82E" stroke-width="3"/></g>`);
+    }
+    if (id === 'shafts') {
+      const one = (x, c, a) => `<g transform="translate(${x} 100) rotate(32)"><rect x="-6.5" y="-74" width="13" height="124" rx="3" fill="${c}"/><rect x="-6.5" y="-74" width="13" height="124" rx="3" fill="url(#sh2)"/><rect x="-8" y="-80" width="16" height="12" rx="2" fill="${a}"/><rect x="-1" y="-82" width="2" height="16" fill="#0F1115"/><rect x="-3.4" y="50" width="6.8" height="22" fill="#B8BEC7"/></g>`;
+      return wrap(`<defs><linearGradient id="sh2" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".4"/><stop offset=".4" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient></defs>
+        ${one(48, '#16171A', '#2A2D33')}${one(84, '#DC2626', '#991B1B')}${one(120, '#2563EB', '#1E3A8A')}${one(156, '#CBD5E1', '#94A3B8')}`);
+    }
+    if (id === 'dartborden') return wrap(`<g transform="translate(62 102) scale(.3)">${B.boardG()}</g><g transform="translate(140 102) scale(.3)">${B.boardG()}</g>`);
+    return wrap(`<g transform="rotate(-8 80 110)"><rect x="18" y="66" width="106" height="78" rx="14" fill="#141518" stroke="#3A3C42" stroke-width="2"/><rect x="18" y="100" width="106" height="5" fill="#2A2D33"/><path d="M58 66V56a5 5 0 0 1 5-5h16a5 5 0 0 1 5 5v10" fill="none" stroke="#3A3C42" stroke-width="5"/><circle cx="71" cy="124" r="7" fill="none" stroke="#F5B82E" stroke-width="2.5"/></g>
+      <circle cx="146" cy="118" r="34" fill="none" stroke="#DC2626" stroke-width="16"/><circle cx="146" cy="118" r="34" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="2"/>
+      <g transform="translate(96 150) rotate(-18) scale(.36)">${B.dartG({ barrel: '#E5E7EB', ring: '#6B7280', flight: '#111', shaft: '#111' })}</g>`);
   };
 
-  /* ---------- Logo ---------- */
-  B.logo = `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#F59E0B" stroke-width="2.5"/>
-    <circle cx="20" cy="20" r="11.5" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="20" cy="20" r="5" fill="#DC2626"/>
-    <path d="M21.5 18.5 L35 5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M31 4.5 L36 4 L35.5 9 Z M33 2 L38 2 L38 7" fill="#F59E0B" stroke="#F59E0B" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+  /* ---------- Logo: bord met gouden rand en pijl ---------- */
+  B.logo = `<svg viewBox="-230 -230 460 460" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE9A8"/><stop offset=".5" stop-color="#D8961D"/><stop offset="1" stop-color="#FFE08A"/></linearGradient></defs>
+    <circle r="222" fill="#000"/><circle r="214" fill="none" stroke="url(#lg)" stroke-width="18"/><g transform="scale(.96)">${B.boardG({ nums: false })}</g>
+    <g transform="translate(-2 -4) rotate(-135) scale(1.55,1.25) translate(120 0)">${B.dartG({ barrel: '#E7B53C', ring: '#2A1E06', flight: '#F5B82E', shaft: '#111' })}</g></svg>`;
+  B.logoHtml = (tag = true) => `${B.logo}<span class="wm"><b>Bullseye<span>180</span><small>.nl</small></b>${tag ? '<i>SHOP • SPEEL • WIN</i>' : ''}</span>`;
 
-  /* ---------- Hero: arena met bord en drie pijlen in de triple 20 ---------- */
-  B.heroArt = function () {
-    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    let bokeh = '';
-    for (let i = 0; i < 46; i++) {
-      const x = rnd() * 1000, y = 560 + rnd() * 340, r = 3 + rnd() * 13, c = rnd() > .7 ? '#F59E0B' : rnd() > .5 ? '#DC2626' : '#FFFFFF';
-      bokeh += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" fill="${c}" opacity="${(.08 + rnd() * .22).toFixed(2)}"/>`;
-    }
-    const cx = 1150, cy = 430, sc = 1.58;
-    const hit = [[-9, -101], [7, -104], [1, -97]];
-    const darts = hit.map(([x, y], i) => {
-      const X = cx + x * sc, Y = cy + y * sc, ang = 142 + i * 9 - 9;
-      return `<g transform="translate(${X} ${Y}) rotate(${ang}) scale(.95,.7) translate(120 0)">
-        <g transform="translate(14 22)" opacity=".45" filter="url(#hb)"><rect x="-80" y="-6" width="200" height="12" rx="6" fill="#000"/></g>${B.dartG({ barrel: '#C9A24A', ring: '#1A1204', flight: i === 1 ? '#DC2626' : '#F59E0B', shaft: '#0F1115' })}</g>`;
-    }).join('');
-    return `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMaxYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <defs>
-        <radialGradient id="hs" cx="${cx}" cy="${cy - 40}" r="760" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFD9A0" stop-opacity=".22"/><stop offset=".45" stop-color="#F59E0B" stop-opacity=".07"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
-        <linearGradient id="hbm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-        <filter id="hb" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
-        <filter id="hg" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="16"/></filter>
-        <filter id="hk"><feGaussianBlur stdDeviation="4"/></filter>
-      </defs>
-      <rect width="1600" height="900" fill="#07080A"/>
-      <rect width="1600" height="900" fill="url(#hs)"/>
-      <path d="M1040 -40 L1260 -40 L1560 900 L760 900 Z" fill="url(#hbm)" opacity=".55"/>
-      <path d="M560 -40 L660 -40 L420 900 L120 900 Z" fill="url(#hbm)" opacity=".25"/>
-      <path d="M1460 -40 L1560 -40 L1640 900 L1300 900 Z" fill="url(#hbm)" opacity=".3"/>
-      <g filter="url(#hk)">${bokeh}</g>
-      <circle cx="${cx}" cy="${cy}" r="360" fill="#101216"/>
-      <circle cx="${cx}" cy="${cy}" r="342" fill="none" stroke="#F59E0B" stroke-width="10" filter="url(#hg)" opacity=".75"/>
-      <circle cx="${cx}" cy="${cy}" r="342" fill="none" stroke="#FDE68A" stroke-width="2.5" opacity=".9"/>
-      <g transform="translate(${cx} ${cy}) scale(${sc})">${B.boardG()}</g>
-      <circle cx="${cx}" cy="${cy}" r="316" fill="url(#hs)" opacity=".5"/>
-      ${darts}
-    </svg>`;
+  /* ---------- Gouden trofee voor de toernooibanner ---------- */
+  B.trophy = `<svg class="cup" viewBox="0 0 92 110" aria-hidden="true"><defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#9A6A10"/><stop offset=".35" stop-color="#FFE39A"/><stop offset=".6" stop-color="#F2B530"/><stop offset="1" stop-color="#8A5C0C"/></linearGradient></defs>
+    <path d="M22 10h48v20c0 16-10 30-24 30S22 46 22 30z" fill="url(#tg)"/><path d="M22 16H8v6c0 12 8 20 18 21M70 16h14v6c0 12-8 20-18 21" fill="none" stroke="url(#tg)" stroke-width="5"/>
+    <rect x="40" y="58" width="12" height="18" fill="url(#tg)"/><path d="M28 78h36l4 14H24z" fill="url(#tg)"/><rect x="18" y="92" width="56" height="12" rx="2" fill="url(#tg)"/>
+    <path d="m46 20 3.5 7 7.5 1-5.5 5.3 1.3 7.7L46 37.3 39.2 41l1.3-7.7L35 28l7.5-1z" fill="#FFF3CC" opacity=".85"/></svg>`;
+
+  /* ---------- Bord met pijl voor de slogan-banner ---------- */
+  B.promoBoard = () => `<svg class="pb" viewBox="-230 -230 460 460" aria-hidden="true"><circle r="222" fill="none" stroke="#F5B82E" stroke-width="5" opacity=".7"/>${B.boardG()}
+    <g transform="translate(-6 -4) rotate(150) scale(1.15,.85) translate(120 0)">${B.dartG({ barrel: '#C9A24A', ring: '#2A1E06', flight: '#111', shaft: '#111' })}</g></svg>`;
+
+  /* ---------- Podiumlicht en sfeer bovenop de hero-foto ---------- */
+  B.heroFx = function () {
+    let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    let lights = '', bokeh = '';
+    for (let i = 0; i < 9; i++) { const x = 120 + i * 105 + rnd() * 30, y = 40 + rnd() * 50; lights += `<circle cx="${x}" cy="${y}" r="${4 + rnd() * 4}" fill="#FFF4D6"/><circle cx="${x}" cy="${y}" r="26" fill="#F5B82E" opacity=".35" filter="url(#fb)"/><path d="M${x - 6} ${y} L${x - 120 + rnd() * 80} 700 L${x + 60 + rnd() * 80} 700 L${x + 6} ${y}Z" fill="url(#fbeam)" opacity="${.12 + rnd() * .14}"/>`; }
+    for (let i = 0; i < 26; i++) bokeh += `<circle cx="${(rnd() * 900).toFixed(0)}" cy="${(420 + rnd() * 260).toFixed(0)}" r="${(3 + rnd() * 10).toFixed(1)}" fill="${rnd() > .5 ? '#F5B82E' : '#FFFFFF'}" opacity="${(.06 + rnd() * .16).toFixed(2)}"/>`;
+    return `<svg viewBox="0 0 1600 700" preserveAspectRatio="xMinYMin slice" aria-hidden="true"><defs>
+      <linearGradient id="fbeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD98A"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></linearGradient>
+      <radialGradient id="fhaze" cx="420" cy="300" r="620" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F5B82E" stop-opacity=".16"/><stop offset="1" stop-color="#F5B82E" stop-opacity="0"/></radialGradient>
+      <filter id="fb" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="10"/></filter><filter id="fk"><feGaussianBlur stdDeviation="4"/></filter></defs>
+      <rect width="1600" height="700" fill="url(#fhaze)"/>${lights}<g filter="url(#fk)">${bokeh}</g></svg>`;
   };
 })();

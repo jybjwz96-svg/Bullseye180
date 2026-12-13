@@ -29,9 +29,11 @@ assets/js/app.js        routing (#hash), webshop, winkelwagen, platform en formu
 Lokaal bekijken: `python3 -m http.server` in deze map, daarna http://localhost:8000 openen.
 
 ### Design system
-- Basis `#0F1115` / `#181B20`, tekst `#FFFFFF`, kaders `#2B3038`
-- Accenten: goud `#F59E0B` en dartbord-rood `#DC2626`
-- Lettertypes: Barlow Condensed (koppen) en Inter (tekst)
+- Zwart `#08090B` / `#111215` als basis, wit voor tekst
+- Metallic goud (verloop `#FFEAA8` → `#F8C84D` → `#D8961D`, kern `#F5B82E`) voor knoppen, randen en accenten; dartbord-rood `#DC2626`
+- Lettertypes: Barlow Condensed 800 *cursief en in hoofdletters* voor koppen, Inter voor tekst
+- Stijl: arena-sfeer met podiumlicht, gouden kaders rond de categoriekaarten en een gedeelde banner voor toernooien en de slogan
+- Beelden: `assets/img/hero.jpg` (hero) en `assets/img/crowd.jpg` (toernooibanner) zijn gesneden uit het voorbeeldontwerp. Vervang ze door foto's in hoge resolutie voor de scherpste weergave
 
 ## Demo-status: nog te koppelen
 

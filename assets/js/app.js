@@ -40,11 +40,11 @@
      HEADER / FOOTER
      ====================================================== */
   const NAV = [
-    { h: 'home', l: 'Home' },
-    { h: 'webshop', l: 'Webshop', mega: true },
-    { h: 'competitie', l: 'Amateur Competitie', dd: [['uitslagen', 'Uitslagen', 'Wedstrijden, legs & 180\'s', 'chart'], ['standen', 'Standen', 'Actuele competitietabel', 'trophy'], ['toernooien', 'Toernooiplanner', 'Agenda & inschrijven', 'cal']] },
-    { h: 'over-ons', l: 'Over ons' },
-    { h: 'contact', l: 'Contact' }
+    { h: 'home', l: 'Home', ic: 'home' },
+    { h: 'webshop', l: 'Webshop', ic: 'cart', mega: true },
+    { h: 'competitie', l: 'Wedstrijden', ic: 'trophy', dd: [['uitslagen', 'Uitslagen', 'Wedstrijden, legs & 180\'s', 'chart'], ['standen', 'Standen', 'Actuele competitietabel', 'trophy'], ['toernooien', 'Toernooiplanner', 'Agenda & inschrijven', 'cal']] },
+    { h: 'over-ons', l: 'Over ons', ic: 'info' },
+    { h: 'contact', l: 'Contact', ic: 'mail' }
   ];
   const brands = [...new Set(B.products.map(p => p.brand))].sort();
   const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -67,27 +67,27 @@
         <p>Onze eigen goud-gecoate topset in 20 gram.</p><a class="btn btn-gold btn-sm" href="#product-b180-pro-20">Bekijk ${I('arrow')}</a></div>
     </div></div>`;
     const nav = NAV.map(n => {
-      if (n.mega) return `<li><a class="nav-a" data-nav="webshop" href="#webshop">${n.l} ${I('chev')}</a>${mega}</li>`;
-      if (n.dd) return `<li><a class="nav-a" data-nav="competitie" href="#uitslagen">${n.l} ${I('chev')}</a><div class="dd">${n.dd.map(([h, l, s, ic]) => `<a href="#${h}">${I(ic)}<span>${l}<small>${s}</small></span></a>`).join('')}</div></li>`;
-      return `<li><a class="nav-a" data-nav="${n.h}" href="#${n.h}">${n.l}</a></li>`;
+      if (n.mega) return `<li><a class="nav-a" data-nav="webshop" href="#webshop">${I(n.ic)}${n.l}${I('chev', 'cv')}</a>${mega}</li>`;
+      if (n.dd) return `<li><a class="nav-a" data-nav="competitie" href="#uitslagen">${I(n.ic)}${n.l}${I('chev', 'cv')}</a><div class="dd">${n.dd.map(([h, l, s, ic]) => `<a href="#${h}">${I(ic)}<span>${l}<small>${s}</small></span></a>`).join('')}</div></li>`;
+      return `<li><a class="nav-a" data-nav="${n.h}" href="#${n.h}">${I(n.ic)}${n.l}</a></li>`;
     }).join('');
     const search = (id) => `<div class="search" role="search">${I('search')}<label class="sr" for="${id}">Zoeken</label>
       <input id="${id}" type="search" placeholder="Zoek pijlen, borden, toernooien…" autocomplete="off" data-search><div class="sugg" role="listbox"></div></div>`;
     $('#hdr').innerHTML = `<div class="wrap hdr-in">
-      <a class="logo" href="#home" aria-label="Bullseye180.nl home">${B.logo}<b>Bullseye<span>180</span><small>.nl</small></b></a>
+      <a class="logo" href="#home" aria-label="Bullseye180.nl home">${B.logoHtml()}</a>
       <ul class="nav">${nav}</ul>
-      <div class="hdr-tools">${search('q1')}
-        <button class="ibtn only-m" data-a="msearch" aria-label="Zoeken">${I('search')}</button>
+      <div class="hdr-tools">
+        <button class="ibtn" data-a="msearch" aria-label="Zoeken">${I('search')}</button>
         <button class="ibtn" data-a="account" aria-label="Account" id="accBtn"></button>
         <a class="ibtn" href="#winkelwagen" aria-label="Winkelwagen">${I('cart')}<span class="badge" id="cartBadge"></span></a>
         <button class="ibtn only-m" data-a="menu" aria-label="Menu">${I('menu')}</button>
       </div></div>
-      <div class="msearch">${search('q2')}</div>`;
+      <div class="wrap msearch">${search('q2')}</div>`;
     updateBadge(); updateAcc();
-    $('#mnavp').innerHTML = `<div class="panel-h"><a class="logo" href="#home">${B.logo}<b>Bullseye<span>180</span></b></a><button class="ibtn" data-a="close" aria-label="Sluiten">${I('x')}</button></div>
+    $('#mnavp').innerHTML = `<div class="panel-h"><a class="logo" href="#home">${B.logoHtml(false)}</a><button class="ibtn" data-a="close" aria-label="Sluiten">${I('x')}</button></div>
       <nav class="mnav"><a href="#home">Home</a>
       <details><summary>Webshop ${I('chev')}</summary><div class="sub"><a href="#webshop">Alle producten</a>${B.categories.map(c => `<a href="#webshop-${c.id}">${c.name}</a>`).join('')}<a href="#webshop--sale">Aanbiedingen</a></div></details>
-      <details><summary>Amateur Competitie ${I('chev')}</summary><div class="sub"><a href="#uitslagen">Uitslagen</a><a href="#standen">Standen</a><a href="#toernooien">Toernooiplanner</a></div></details>
+      <details><summary>Wedstrijden ${I('chev')}</summary><div class="sub"><a href="#uitslagen">Uitslagen</a><a href="#standen">Standen</a><a href="#toernooien">Toernooiplanner</a></div></details>
       <a href="#over-ons">Over ons</a><a href="#contact">Contact</a><a href="#winkelwagen">Winkelwagen</a></nav>`;
   }
   function updateBadge(bump) {
@@ -102,12 +102,9 @@
 
   function footer() {
     $('#ftr').innerHTML = `
-    <section class="slogan"><svg class="ring" viewBox="-200 -200 400 400"><g fill="none" stroke="#1A1204" stroke-width="6">${[190, 160, 105, 60, 16].map(r => `<circle r="${r}"/>`).join('')}</g></svg>
-      <div class="wrap slogan-in"><div><h2>Jouw darts. Onze passie.</h2><p>Van je eerste set pijlen tot de finale van de Amateur Cup: wij staan naast je aan de oche.</p></div>
-      <a class="btn" href="#webshop">Ontdek de webshop ${I('arrow')}</a></div></section>
     <footer class="ftr"><div class="wrap">
       <div class="ftr-grid">
-        <div class="about"><a class="logo" href="#home">${B.logo}<b>Bullseye<span>180</span><small>.nl</small></b></a>
+        <div class="about"><a class="logo" href="#home">${B.logoHtml()}</a>
           <p>Professionele dartartikelen en hét platform voor amateurdarters in Nederland en België.</p>
           <div class="pay" aria-label="Betaalmethodes"><span><i style="background:#CC0066"></i>iDEAL</span><span><i style="background:#1E6EB7"></i>Bancontact</span><span><i style="background:#111"></i>Creditcard</span></div></div>
         <div><h4>Klantenservice</h4><ul><li><a href="#contact">Contact</a></li><li><a href="#verzending">Verzending &amp; levering</a></li><li><a href="#retourneren">Retourneren</a></li><li><a href="#faq">Veelgestelde vragen</a></li></ul></div>
@@ -161,24 +158,26 @@
     const ups = upcomingT().slice(0, 3);
     const tabs = ['Uitslagen', 'Stand', 'Toernooien'];
     return `
-    <section class="hero"><div class="hero-art">${B.heroArt()}</div>
+    <section class="hero"><div class="hero-img" role="img" aria-label="Drie gouden dartpijlen in de bull van een dartbord, met publiek in een arena"></div><div class="hero-fx">${B.heroFx()}</div>
       <div class="wrap hero-in">
-        <span class="kick"><i></i>Speelronde ${last[0] ? last[0].round : ''} is gespeeld: bekijk de uitslagen</span>
-        <h1>Alles voor jouw volgende <em>180</em></h1>
-        <p class="sub">Professionele dartartikelen &amp; het platform voor amateurdarters</p>
-        <div class="hero-cta"><a class="btn btn-gold" href="#webshop">Naar de Webshop ${I('arrow')}</a><a class="btn btn-ghost" href="#uitslagen">Bekijk Wedstrijden</a></div>
-        <div class="hero-stats"><div><b>${B.products.length}+</b><span>topproducten</span></div><div><b>${B.league.teams.length}</b><span>teams in competitie</span></div><div><b>${upcomingT().length}</b><span>toernooien gepland</span></div></div>
+        <h1><span class="st">Alles voor jouw</span><span class="gt">volgende 180!</span></h1>
+        <p class="sub">Professionele dartartikelen &amp; het platform voor amateurdarters.</p>
+        <div class="hero-cta"><a class="btn btn-gold btn-lg" href="#webshop">${I('cart')} Shop nu ${I('arrow')}</a><a class="btn btn-ghost btn-lg" href="#uitslagen">${I('trophy')} Bekijk wedstrijden</a></div>
       </div></section>
 
     <section class="usp"><div class="wrap usp-in">
-      ${[['truck', 'Snelle levering', 'Gratis vanaf ' + eur(SHIP_FREE)], ['lock', 'Veilig betalen', 'iDEAL, Bancontact, Creditcard'], ['trophy', 'Competitie & Events', 'Uitslagen, standen en toernooien'], ['chat', 'Persoonlijk advies', 'Door ervaren darters']]
+      ${[['truck', 'Snelle levering', 'Gratis vanaf ' + eur(SHIP_FREE)], ['shield', 'Veilig betalen', 'iDEAL, Bancontact, Creditcard'], ['trophy', 'Wedstrijden & events', 'Uitslagen, standen, toernooien'], ['headset', 'Persoonlijk advies', 'Door ervaren darters']]
         .map(([ic, b, s]) => `<div class="usp-i"><span class="ic">${I(ic)}</span><div><b>${b}</b><span>${s}</span></div></div>`).join('')}
     </div></section>
 
-    <section class="sec"><div class="wrap">
-      <div class="sec-head"><div><h2>Shop per categorie</h2><p>Van tungsten barrels tot toernooiborden: alles wat je nodig hebt aan de oche.</p></div><a class="link" href="#webshop">Alle producten ${I('arrow')}</a></div>
-      <div class="cats">${B.categories.map(c => `<a class="cat" href="#webshop-${c.id}"><div class="art">${B.catArt(c.id)}</div><div><h3>${c.name}</h3><span>${c.blurb} ${I('arrow')}</span></div></a>`).join('')}</div>
+    <section class="sec" style="padding-block:44px 56px"><div class="wrap">
+      <div class="cats">${B.categories.map(c => `<a class="cat" href="#webshop-${c.id}" aria-label="${c.name}: ${c.blurb}"><div class="art">${B.catArt(c.id)}</div><h3>${c.name} ${I('arrow')}</h3></a>`).join('')}</div>
     </div></section>
+
+    <section class="promo">
+      <div class="p1"><div class="in">${B.trophy}<div><h2>Darttoernooien <span class="gt">&amp;</span> evenementen</h2><p>Bekijk de agenda en schrijf je in!</p><a class="btn btn-gold" href="#toernooien">Bekijk agenda ${I('arrow')}</a></div></div></div>
+      <div class="p2"><div class="slg"><span class="st">Jouw darts.</span><span class="gt">Onze passie.</span></div>${B.promoBoard()}</div>
+    </section>
 
     <section class="sec hub"><div class="wrap">
       <div class="sec-head"><div><h2>Amateur Darts Hub</h2><p>De nieuwste uitslagen, de actuele stand en de toernooien van de komende weken.</p></div><a class="link" href="#toernooien">Naar de toernooiplanner ${I('arrow')}</a></div>
@@ -202,7 +201,7 @@
 
     <section class="sec" style="padding-top:0"><div class="wrap">
       <div class="sec-head"><div><h2>Populair bij onze darters</h2><p>De best beoordeelde producten van dit moment.</p></div><a class="link" href="#webshop">Bekijk alles ${I('arrow')}</a></div>
-      <div class="pgrid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))">${[...B.products].sort((a, b) => b.reviews * b.rating - a.reviews * a.rating).slice(0, 4).map(pcard).join('')}</div>
+      <div class="pgrid four">${[...B.products].sort((a, b) => b.reviews * b.rating - a.reviews * a.rating).slice(0, 4).map(pcard).join('')}</div>
     </div></section>`;
   }
 
@@ -290,7 +289,7 @@
         <div class="perks"><div>${I('truck')}Gratis verzending vanaf ${eur(SHIP_FREE)}, anders ${eur(SHIP)}</div><div>${I('ret')}30 dagen bedenktijd, gratis retour</div><div>${I('chat')}Twijfel over gewicht of grip? <a class="link" href="#contact">Vraag advies</a></div></div>
         <table class="spec-t"><tbody>${rows.map(([k, v]) => `<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>
       </div></div>
-    ${rel.length ? `<section class="related"><div class="wrap"><div class="sec-head"><h2>Ook interessant</h2></div><div class="pgrid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))">${rel.map(pcard).join('')}</div></div></section>` : ''}`;
+    ${rel.length ? `<section class="related"><div class="wrap"><div class="sec-head"><h2>Ook interessant</h2></div><div class="pgrid four">${rel.map(pcard).join('')}</div></div></section>` : ''}`;
   }
 
   /* ---------- Winkelwagen & afrekenen ---------- */
@@ -347,7 +346,7 @@
      ====================================================== */
   function pageResults() {
     const played = B.league.played(), dates = [...new Set(played.map(m => m.date))].sort().reverse();
-    return phead('Uitslagen', 'Alle gespeelde competitiewedstrijden met legs, gemiddelden, 180\'s en de hoogste finishes.', [['home', 'Home'], ['uitslagen', 'Amateur Competitie'], ['', 'Uitslagen']], compNav('uitslagen'))
+    return phead('Uitslagen', 'Alle gespeelde competitiewedstrijden met legs, gemiddelden, 180\'s en de hoogste finishes.', [['home', 'Home'], ['uitslagen', 'Wedstrijden'], ['', 'Uitslagen']], compNav('uitslagen'))
       + `<div class="wrap" style="padding-bottom:72px"><div class="kpis" id="rkpi"></div>
       <div class="fbar">
         <div class="fld"><label for="rdiv">Divisie</label><select class="sel" id="rdiv" data-r="resDiv"><option value="">Alle divisies</option>${B.divisions.map(d => `<option value="${d.id}" ${S.resDiv === d.id ? 'selected' : ''}>${d.name}</option>`).join('')}</select></div>
@@ -386,7 +385,7 @@
     const rows = B.league.standings(d.id), ld = B.league.leaders(d.id);
     const avgs = [...rows].sort((a, b) => b.avg - a.avg).slice(0, 5);
     const lastRound = Math.max(0, ...rows.map(r => r.g));
-    return phead('Standen', `Seizoen 2026/27 · na speelronde ${lastRound}. Winst levert 2 punten op; bij gelijke stand telt het legsaldo.`, [['home', 'Home'], ['uitslagen', 'Amateur Competitie'], ['', 'Standen']], compNav('standen'))
+    return phead('Standen', `Seizoen 2026/27 · na speelronde ${lastRound}. Winst levert 2 punten op; bij gelijke stand telt het legsaldo.`, [['home', 'Home'], ['uitslagen', 'Wedstrijden'], ['', 'Standen']], compNav('standen'))
       + `<div class="wrap" style="padding:28px 20px 72px">
       <div class="seg" role="tablist" style="margin-bottom:18px">${B.divisions.map(x => `<button class="${x.id === d.id ? 'on' : ''}" data-a="stdiv" data-id="${x.id}">${x.name}</button>`).join('')}</div>
       <div class="tbl-w"><table class="tbl"><thead><tr><th>#</th><th class="tl">Team</th><th>G</th><th>W</th><th>V</th><th>Legs +/-</th><th class="hm">Gem.</th><th class="hm">Vorm</th><th>Ptn</th></tr></thead>
@@ -402,7 +401,7 @@
 
   function pageTournaments() {
     const regions = [...new Set(B.tournaments.map(t => t.region))].sort(), levels = [...new Set(B.tournaments.map(t => t.level))];
-    return phead('Toernooiplanner', 'Alle aankomende amateurtoernooien op één plek. Bekijk de agenda en schrijf je direct in.', [['home', 'Home'], ['uitslagen', 'Amateur Competitie'], ['', 'Toernooiplanner']], compNav('toernooien'))
+    return phead('Toernooiplanner', 'Alle aankomende amateurtoernooien op één plek. Bekijk de agenda en schrijf je direct in.', [['home', 'Home'], ['uitslagen', 'Wedstrijden'], ['', 'Toernooiplanner']], compNav('toernooien'))
       + `<div class="wrap" style="padding:28px 20px 72px">
       <div class="fbar" style="align-items:end">
         <div class="fld"><label for="treg">Regio</label><select class="sel" id="treg" data-t="tRegion"><option value="">Heel Nederland</option>${regions.map(r => `<option ${S.tRegion === r ? 'selected' : ''}>${r}</option>`).join('')}</select></div>
