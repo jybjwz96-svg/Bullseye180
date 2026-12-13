@@ -14,6 +14,7 @@
   <url><loc>https://bullseye180.vercel.app/disclaimer</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://bullseye180.vercel.app/privacy</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://bullseye180.vercel.app/webshop/dartpijlen</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/webshop/sets</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://bullseye180.vercel.app/webshop/flights</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://bullseye180.vercel.app/webshop/shafts</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://bullseye180.vercel.app/webshop/dartborden</loc><lastmod>2026-12-13</lastmod></url>
@@ -23,6 +24,7 @@
   <url><loc>https://bullseye180.vercel.app/webshop/cabinets</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://bullseye180.vercel.app/webshop/verlichting</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://bullseye180.vercel.app/webshop/matten</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/webshop/training</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://bullseye180.vercel.app/webshop/score</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://bullseye180.vercel.app/webshop/kleding</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://bullseye180.vercel.app/webshop/feest</loc><lastmod>2026-12-13</lastmod></url>
@@ -233,6 +235,101 @@
   <url><loc>https://bullseye180.vercel.app/product/kinder-dartshirt</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://bullseye180.vercel.app/product/darts-biografie</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://bullseye180.vercel.app/product/darts-quizboek</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/target-975-darts</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/target-vapor-8-darts</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/target-daytona-fire-darts</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/winmau-sniper-darts</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/winmau-navigator-darts</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/winmau-simon-whitlock-darts</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/harrows-assassin-darts</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/harrows-noble-darts</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/harrows-rapide-darts</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/unicorn-silver-star-darts</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/unicorn-maestro-darts</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/red-dragon-amberjack-darts</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/red-dragon-javelin-darts</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/mission-kuro-darts</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/mission-komodo-darts</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/shot-tribal-weapon-darts</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/shot-zen-darts</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/cosmo-discovery-darts</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/tungsten-darts-21-gram</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/tungsten-darts-25-gram</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/target-agora-softtip-darts</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/harrows-club-brass-softtip-darts</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/unicorn-softtip-darts</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/red-dragon-softtip-darts</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/cosmo-softtip-darts</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/target-vision-ultra-flights</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/winmau-prism-delta-flights</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/winmau-mega-standard-flights</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/harrows-prime-flights</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/harrows-retina-flights</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/unicorn-ultrafly-flights</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/unicorn-maestro-flights</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/red-dragon-snakebite-flights</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/mission-flights</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/shot-flights</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/pentathlon-flights</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/cosmo-fit-flight-air</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/l-style-premium-flights</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/target-pro-grip-spin-shafts</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/harrows-clic-shafts</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/harrows-carbon-360-shafts</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/unicorn-gripper-shafts</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/cosmo-fit-shaft</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/l-style-l-shaft-carbon-lock</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/korte-shafts</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/lange-shafts</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/harrows-pro-matchplay-dartbord</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/harrows-official-competition-dartbord</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/mission-axis-dartbord</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/winmau-pro-sfb-dartbord</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/winmau-diamond-plus-dartbord</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/unicorn-eclipse-hd2-dartbord</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/target-pro-tour-2-dartbord</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/trainingsdartbord</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/scolia-home-camerasysteem</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/target-omni-camerasysteem</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/granboard-granboard-3s</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/elektronische-dart-scorer</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/darts-oefenkaarten</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/dartbord-oefenring</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/tablethouder-voor-dartcounter</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/target-dartbord-surround</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/unicorn-dartbord-surround</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/harrows-dartbord-surround</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/winmau-dartbord-cabinet</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/target-dartmat</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/unicorn-dartmat</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/target-dartbord-standaard</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/target-arc-dartbordverlichting</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/unicorn-dartbordverlichting</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/harrows-dartbordverlichting</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/target-takoma-dartcase</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/winmau-pro-line-dartcase</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/harrows-blaze-dartcase</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/red-dragon-monza-dartcase</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/cosmo-dartcase</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/unicorn-dartcase</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/target-swiss-point-punten</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/harrows-dimplex-punten</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/winmau-puntenslijper</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/dart-tool-set</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/harrows-dartshirt</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/unicorn-dartshirt</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/winmau-polo</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/darts-jas</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/darts-t-shirt-180</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/winmau-dartbord-set-met-pijlen</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/target-dartbord-set</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/harrows-dartbord-set</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/unicorn-dartbord-set</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/dartbord-set-met-verlichting</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/dartbord-set-met-surround</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/starterspakket-darts</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/dartbord-kast-compleet</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://bullseye180.vercel.app/product/elektronisch-dartbord-set</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://bullseye180.vercel.app/wk/speler/luke-littler</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://bullseye180.vercel.app/wk/speler/gian-van-veen</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://bullseye180.vercel.app/wk/speler/gerwyn-price</loc><lastmod>2026-12-13</lastmod></url>

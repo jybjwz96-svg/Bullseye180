@@ -199,7 +199,7 @@
     dartpijlen: { t: 'dart', barrel: '#9CA3AF', ring: '#DC2626', flight: '#16A34A', shaft: '#111' }, softtip: { t: 'softtip', c: '#DC2626' }, flights: { t: 'flight', c1: '#DC2626', c2: '#111', shape: 'std' },
     shafts: { t: 'shaft', c: '#111827', a: '#DC2626' }, punten: { t: 'points' }, dartborden: { t: 'board' }, elektronisch: { t: 'eboard' }, cabinets: { t: 'cabinet' }, verlichting: { t: 'led' },
     matten: { t: 'stand' }, score: { t: 'pad' }, kleding: { t: 'shirt', c: '#111827', a: '#DC2626' }, feest: { t: 'party' }, cases: { t: 'case', c: '#111827', a: '#16A34A' }, cadeaus: { t: 'mug' },
-    boeken: { t: 'book' }, kids: { t: 'kids' }
+    boeken: { t: 'book' }, kids: { t: 'kids' }, sets: { t: 'dart', barrel: '#C9A24A', ring: '#111', flight: '#DC2626', shaft: '#111' }, training: { t: 'eboard' }
   };
   const escA = v => String(v).replace(/"/g, '&quot;');
   B.productArt = p => {

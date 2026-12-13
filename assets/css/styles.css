@@ -1192,3 +1192,52 @@ body.stream .ctr-more{display:none}
 .live-btn,.btn-sm{min-height:40px}
 .mrow{min-height:48px}
 .mrow .pn{padding:6px 0;display:inline-block}
+
+/* =========== Webshop-zoekveld, productpagina, vergelijken =========== */
+.shopq{position:relative;margin-bottom:12px}
+.shopq .ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mute)}
+.shopq input{width:100%;min-height:48px;border-radius:12px;background:var(--bg2);border:1px solid var(--line2);padding:0 14px 0 44px;font-size:16px}
+.shopq input:focus{outline:none;border-color:var(--gold)}
+.pdp-pills{display:flex;gap:6px;flex-wrap:wrap}
+.pdp-price{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:6px}
+.pdp-was{color:var(--mute);font-size:18px}
+.pdp-rating{display:inline-flex;align-items:center;gap:5px;color:var(--ink2);font-size:14px}
+.pdp-rating .ico{width:16px;height:16px;color:var(--gold);fill:var(--gold)}
+.pdp-deliv{display:flex;align-items:center;gap:8px;color:#86EFAC;font-size:14.5px;margin-top:6px}
+.pdp-deliv .ico{width:18px;height:18px}
+.pdp-var{display:grid;gap:10px;margin:16px 0 4px}
+.pdp-var b{display:block;font-size:14px;margin-bottom:6px}
+.vchips{display:flex;flex-wrap:wrap;gap:6px}
+.vchip{min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border-radius:10px;border:1px solid var(--line2);font-size:14px;font-weight:600;color:var(--ink2)}
+.vchip:hover,.vchip.on{border-color:var(--gold);color:var(--gold)}
+.pdp-var .note{margin:0}
+.cmp-btn{margin-top:10px;width:100%;max-width:520px}
+.cmp-btn.on{border-color:var(--gold);color:var(--gold)}
+.pdp-h{font-size:22px;margin:26px 0 8px}
+.pdp-more{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:0 14px}
+.pdp-more summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:600;list-style:none}
+.pdp-more summary::-webkit-details-marker{display:none}
+.pdp-more[open] summary .ico{transform:rotate(180deg)}
+.pdp-more h4{margin:10px 0 4px;font-size:15px;color:var(--gold)}
+.pdp-more p{white-space:pre-line;color:var(--ink2);font-size:14.5px;padding-bottom:14px}
+.pdp-thumbs{display:flex;gap:8px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+.pdp-thumbs button{flex:none;width:64px;height:64px;border-radius:10px;background:#F4F4F2;border:2px solid transparent;padding:4px}
+.pdp-thumbs button.on{border-color:var(--gold)}
+.pdp-thumbs img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.pdp-img.photo{background:#F4F4F2}
+.pdp-img.photo img{mix-blend-mode:multiply;object-fit:contain}
+#cmpbar{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:65;display:flex;gap:6px;align-items:center;background:rgba(15,16,19,.96);border:1px solid var(--line2);border-radius:999px;padding:6px 6px 6px 8px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+#cmpbar[hidden]{display:none}
+@media(max-width:980px){#cmpbar{bottom:calc(72px + env(safe-area-inset-bottom))}}
+body.ctr-on #cmpbar,body.stream #cmpbar{display:none}
+.cmp-wrap{padding:24px 20px 50px}
+.cmp-scroll{overflow-x:auto;margin:0 -20px;padding:0 20px}
+.cmp-t{border-collapse:collapse;min-width:100%}
+.cmp-t th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:10px 10px 10px 0;min-width:110px;vertical-align:top}
+.cmp-t td{padding:10px;border-left:1px solid var(--line);min-width:200px;max-width:260px;vertical-align:top;font-size:14.5px}
+.cmp-t tbody tr{border-top:1px solid var(--line)}
+.cmp-p{display:table-cell}
+.cmp-p .pimg{display:grid;place-items:center;aspect-ratio:1/1;border-radius:12px;overflow:hidden;margin-bottom:8px;padding:12%}
+.cmp-p .pimg svg,.cmp-p .pimg img{width:100%;height:100%;object-fit:contain}
+.cmp-p .pname{display:block;font-weight:700;margin-bottom:4px}
+.cmp-p .btn{margin-top:8px;width:100%}

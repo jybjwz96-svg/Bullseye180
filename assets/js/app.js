@@ -205,62 +205,160 @@
   /* ======================================================
      WEBSHOP (productoverzicht met bol/Amazon-links)
      ====================================================== */
+  /* ---------- Filters: alleen keuzes tonen die in de huidige selectie voorkomen ---------- */
+  const FKEYS = ['b', 't', 'l', 'w', 'pr'];
+  const PRANGE = [['p0', 'Tot € 20', 0, 20], ['p1', '€ 20 – € 50', 20, 50], ['p2', '€ 50 – € 100', 50, 100], ['p3', 'Meer dan € 100', 100, 1e9]];
+  const PRICES = {}; // zoekterm → prijs van bol (of null), gevuld zodra /api/bol antwoordt
+  const priceOf = p => PRICES[p.q];
   function newFilters(cat, extras) {
-    const f = { cat, b: new Set(), t: new Set(), sort: 'pop' };
+    const f = { cat, b: new Set(), t: new Set(), l: new Set(), w: new Set(), pr: new Set(), q: '', sort: 'pop' };
     extras.forEach(x => { if (x.startsWith('b-')) { const b = brands.find(b => slug(b) === x.slice(2)); if (b) f.b.add(b); } });
     return f;
   }
   const scope = () => B.products.filter(p => !S.f.cat || p.cat === S.f.cat);
+  const needPrices = () => S.f.pr.size || /^prijs/.test(S.f.sort);
   function applyF(list) {
-    const f = S.f, r = list.filter(p => (!f.b.size || f.b.has(p.brand)) && (!f.t.size || f.t.has(p.type)));
+    const f = S.f, words = f.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let r = list.filter(p => (!f.b.size || f.b.has(p.brand)) && (!f.t.size || f.t.has(p.type)) && (!f.l.size || f.l.has(p.level)) && (!f.w.size || f.w.has(String(p.weight)))
+      && (!words.length || words.every(w => `${p.brand} ${p.name} ${p.q} ${p.type} ${p.player || ''}`.toLowerCase().includes(w))));
+    if (f.pr.size) r = r.filter(p => { const v = priceOf(p); return v != null && PRANGE.some(([k, , lo, hi]) => f.pr.has(k) && v >= lo && v < hi); });
     if (f.sort === 'az') return r.sort((a, b) => (a.brand + a.name).localeCompare(b.brand + b.name));
     if (f.sort === 'player') return r.sort((a, b) => !!b.player - !!a.player);
+    if (f.sort === 'prijs-op' || f.sort === 'prijs-af') { const d = f.sort === 'prijs-op' ? 1 : -1; return r.sort((a, b) => { const x = priceOf(a), y = priceOf(b); return x == null ? 1 : y == null ? -1 : (x - y) * d; }); }
     return r;
   }
   function filterHtml() {
     const sc = scope(), f = S.f;
-    const grp = (title, key, vals, field) => vals.length > 1 ? `<div class="fgroup"><h4>${title}</h4><div class="opts">${vals.map(v => `<label class="chk"><input type="checkbox" data-f="${key}" value="${esc(v)}" ${f[key].has(v) ? 'checked' : ''}><span>${esc(v)}</span><span class="n">${sc.filter(p => p[field] === v).length}</span></label>`).join('')}</div></div>` : '';
-    const uniq = k => [...new Set(sc.map(p => p[k]))].sort();
-    return grp('Merk', 'b', uniq('brand'), 'brand') + grp('Type', 't', uniq('type'), 'type')
-      + `<div class="fgroup"><p class="note">Prijzen en voorraad zie je bij bol.com en Amazon.</p></div>`;
+    const grp = (title, key, vals, field, lab = v => v) => vals.length > 1 ? `<div class="fgroup"><h4>${title}</h4><div class="opts">${vals.map(v => `<label class="chk"><input type="checkbox" data-f="${key}" value="${esc(v)}" ${f[key].has(String(v)) ? 'checked' : ''}><span>${esc(lab(v))}</span><span class="n">${sc.filter(p => String(p[field]) === String(v)).length}</span></label>`).join('')}</div></div>` : '';
+    const uniq = k => [...new Set(sc.map(p => p[k]).filter(v => v !== undefined && v !== ''))].sort((a, b) => typeof a === 'number' ? a - b : String(a).localeCompare(String(b)));
+    const price = photoOff ? '' : `<div class="fgroup"><h4>Prijs bij bol.com</h4><div class="opts">${PRANGE.map(([k, l]) => `<label class="chk"><input type="checkbox" data-f="pr" value="${k}" ${f.pr.has(k) ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div></div>`;
+    return grp('Niveau', 'l', uniq('level'), 'level') + grp('Merk', 'b', uniq('brand'), 'brand') + grp('Materiaal / soort', 't', uniq('type'), 'type') + grp('Gewicht', 'w', uniq('weight'), 'weight', v => v + ' gram') + price
+      + `<div class="fgroup"><p class="note">Prijzen komen live van bol.com. Producten zonder bol-prijs vallen weg als je op prijs filtert.</p></div>`;
   }
+  let priceJob = 0;
+  function ensurePrices(list) {
+    const todo = list.filter(p => !p.nophoto && !(p.q in PRICES));
+    if (!todo.length || photoOff) return;
+    const job = ++priceJob; let i = 0, done = 0;
+    const step = () => { if (job !== priceJob) return; const p = todo[i++]; if (!p) return; getPhoto(p.q).then(() => { done++; if (job !== priceJob) return; const c = $('#pcount'); if (c) c.textContent = `Prijzen ophalen bij bol.com… ${done} van ${todo.length}`; if (done === todo.length) renderGrid(); else step(); }); };
+    for (let k = 0; k < 6; k++) step();
+  }
+  const FLAB = { b: v => v, t: v => v, l: v => v, w: v => v + ' gram', pr: v => (PRANGE.find(x => x[0] === v) || [, v])[1] };
   function renderGrid() {
+    if (needPrices()) ensurePrices(scope());
     const list = applyF(scope()), lim = S.lim || 24;
-    $('#pgrid').innerHTML = list.length ? list.slice(0, lim).map(pcard).join('') + (list.length > lim ? `<div class="more-wrap"><button class="btn btn-line" data-a="morep">Toon meer producten (${list.length - lim} over)</button></div>` : '') : `<div class="empty"><h3>Geen producten gevonden</h3><p>Pas je filters aan.</p><button class="btn btn-gold" data-a="clearf">Wis filters</button></div>`;
+    $('#pgrid').innerHTML = list.length ? list.slice(0, lim).map(pcard).join('') + (list.length > lim ? `<div class="more-wrap"><button class="btn btn-line" data-a="morep">Toon meer producten (${list.length - lim} over)</button></div>` : '') : `<div class="empty"><h3>Geen producten gevonden</h3><p>${S.f.q ? `Niets gevonden voor “${esc(S.f.q)}”. ` : ''}Pas je zoekwoord of filters aan.</p><button class="btn btn-gold" data-a="clearf">Wis filters</button></div>`;
     $('#pcount').innerHTML = `<b>${list.length}</b> ${list.length === 1 ? 'product' : 'producten'}`;
     enhance();
-    const c = [...S.f.b].map(v => ['b', v]).concat([...S.f.t].map(v => ['t', v]));
-    $('#chips').innerHTML = c.map(([k, v]) => `<button class="chip" data-a="unf" data-k="${k}" data-v="${esc(v)}">${esc(v)} ${I('x')}</button>`).join('') + (c.length ? `<button class="chip clear" data-a="clearf">Wis alle filters</button>` : '');
+    const c = FKEYS.flatMap(k => [...S.f[k]].map(v => [k, v]));
+    $('#chips').innerHTML = c.map(([k, v]) => `<button class="chip" data-a="unf" data-k="${k}" data-v="${esc(v)}">${esc(FLAB[k](v))} ${I('x')}</button>`).join('') + (c.length ? `<button class="chip clear" data-a="clearf">Wis alle filters</button>` : '');
     const fc = $('#fcount'); if (fc) fc.textContent = c.length ? `(${c.length})` : '';
     $('#fsApply') && ($('#fsApply').textContent = `Toon ${list.length} producten`);
   }
   function pageShop(cat, extras) {
     S.f = newFilters(cat, extras); S.lim = 24;
     const c = CAT[cat];
-    return phead(c ? c.name : 'Webshop', c ? c.blurb + '. Klik door naar bol.com of Amazon om te bestellen.' : 'Topmerken op één plek. Je bestelt direct bij bol.com of Amazon.', [['home', 'Home'], ['webshop', 'Webshop']].concat(c ? [['', c.name]] : []),
+    return phead(c ? c.name : 'Webshop', c ? c.blurb + '. Je bestelt bij bol.com of Amazon.' : `${B.products.length} dartproducten van topmerken. Je bestelt direct bij bol.com of Amazon.`, [['home', 'Home'], ['webshop', 'Webshop']].concat(c ? [['', c.name]] : []),
       `<div class="subnav scrollx"><a href="#webshop" class="${!cat ? 'on' : ''}">Alles</a>${B.categories.map(x => `<a href="#webshop-${x.id}" class="${cat === x.id ? 'on' : ''}">${x.name}</a>`).join('')}</div>`)
       + `<div class="wrap shop"><aside class="filters" aria-label="Filters" data-fwrap>${filterHtml()}</aside>
-      <section><div class="tbar"><span class="cnt" id="pcount"></span><div class="r">
+      <section><div class="shopq">${I('search')}<label class="sr" for="shopq">Zoek in ${c ? esc(c.name.toLowerCase()) : 'de webshop'}</label><input id="shopq" type="search" placeholder="Zoek in ${c ? esc(c.name.toLowerCase()) : 'de webshop'}…" data-shopq autocomplete="off"></div>
+        <div class="tbar"><span class="cnt" id="pcount"></span><div class="r">
         <button class="btn btn-line btn-sm fbtn" data-a="fopen">${I('filter')} Filters <span id="fcount"></span></button>
-        <label class="sr" for="sort">Sorteren</label><select class="sel" id="sort" data-sort>${[['pop', 'Aanbevolen'], ['az', 'Merk A–Z'], ['player', 'Spelerssets eerst']].map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></div></div>
+        <label class="sr" for="sort">Sorteren</label><select class="sel" id="sort" data-sort>${[['pop', 'Aanbevolen'], ['prijs-op', 'Prijs: laag naar hoog'], ['prijs-af', 'Prijs: hoog naar laag'], ['az', 'Merk A–Z'], ['player', 'Spelerssets eerst']].filter(([v]) => photoOff ? !/^prijs/.test(v) : true).map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></div></div>
         <div class="chips" id="chips"></div><div class="pgrid" id="pgrid"></div></section></div>`;
+  }
+  /* ---------- Productpagina ---------- */
+  const ACC = { dartpijlen: ['flights', 'shafts', 'cases', 'punten'], softtip: ['flights', 'shafts', 'punten', 'cases'], sets: ['flights', 'shafts', 'verlichting', 'matten'], flights: ['shafts', 'punten', 'cases'], shafts: ['flights', 'punten', 'cases'], punten: ['flights', 'shafts', 'dartpijlen'],
+    dartborden: ['verlichting', 'cabinets', 'matten', 'score'], elektronisch: ['softtip', 'matten', 'verlichting'], cabinets: ['dartborden', 'verlichting', 'matten'], verlichting: ['dartborden', 'cabinets', 'matten'], matten: ['dartborden', 'verlichting', 'cabinets'],
+    score: ['training', 'dartborden'], training: ['dartborden', 'score', 'verlichting'], kleding: ['cadeaus', 'cases'], feest: ['kleding', 'cadeaus'], cases: ['dartpijlen', 'flights', 'shafts'], cadeaus: ['kleding', 'boeken'], boeken: ['training', 'score'], kids: ['dartborden', 'boeken'] };
+  function accessoriesFor(p) {
+    const cats = ACC[p.cat] || [], out = [];
+    for (let i = 0; out.length < 4 && i < 8; i++) cats.forEach(c => { const list = B.products.filter(x => x.cat === c && !out.includes(x)); if (list[i] && out.length < 4) out.push(list[i]); });
+    return out.slice(0, 4);
+  }
+  function similarTo(p) {
+    const sc = x => (x.type === p.type ? 2 : 0) + (x.level && x.level === p.level ? 1 : 0) + (x.brand === p.brand ? .5 : 0);
+    return B.products.filter(x => x.cat === p.cat && x.id !== p.id).sort((a, b) => sc(b) - sc(a)).slice(0, 4);
   }
   function pageProduct(id) {
     const p = P[id]; if (!p || p.hidden) return page404();
-    const c = CAT[p.cat], rel = B.products.filter(x => x.cat === p.cat && x.id !== p.id).slice(0, 4);
-    const rows = [['Merk', p.brand], ['Categorie', c.name], ['Type', p.type], ['Speler', p.player]].filter(r => r[1]);
+    const c = CAT[p.cat], acc = accessoriesFor(p), sim = similarTo(p);
+    const rows = [['Merk', p.brand], ['Categorie', c.name], ['Materiaal / soort', p.type], ['Niveau', p.level], ['Gewicht', p.weight ? p.weight + ' gram' : ''], ['Speler', p.player]].filter(r => r[1]);
     return `<div class="wrap" style="padding-top:24px">${crumb([['home', 'Home'], ['webshop', 'Webshop'], ['webshop-' + c.id, c.name], ['', p.name]])}</div>
-    <div class="wrap pdp" ${p.nophoto ? '' : `data-q="${esc(p.q)}"`} data-name="${esc(p.name)}"><div><div class="pdp-img">${B.productArt(p)}</div></div>
-      <div class="pdp-info"><span class="pill">${esc(p.brand)}</span>${p.tag ? ` <span class="pill ${p.tag === 'WK-favoriet' ? 'live' : 'gold'}">${esc(p.tag)}</span>` : ''}
+    <div class="wrap pdp" ${p.nophoto ? '' : `data-q="${esc(p.q)}"`} data-name="${esc(p.name)}" data-pid="${esc(p.id)}"><div><div class="pdp-img">${B.productArt(p)}</div><div class="pdp-thumbs" hidden></div></div>
+      <div class="pdp-info"><div class="pdp-pills"><span class="pill">${esc(p.brand)}</span>${p.tag ? `<span class="pill gold">${esc(p.tag)}</span>` : ''}${p.level ? `<span class="pill">${esc(p.level)}</span>` : ''}</div>
         <div class="pdp-title"><h1>${esc(p.name)}</h1>${favBtn('p', p.id, p.name)}</div>
-        <span class="bolprice big"></span>
+        <div class="pdp-price"><span class="bolprice big"></span><s class="pdp-was" hidden></s><span class="pdp-rating" hidden></span></div>
+        <p class="pdp-deliv" hidden></p>
         <p class="pdp-desc">${esc(p.desc)}</p>${p.player && PLAYERS.find(x => x.name === p.player) ? `<a class="player-link" href="#wk-speler-${pslug(p.player)}">${I('trophy')} ${esc(p.player)} op het WK Darts 2027 ${I('arrow')}</a>` : ''}
+        <div class="pdp-var" hidden></div>
         ${shopBtns(p, true)}
-        <p class="note" style="margin-top:12px">Je bestelt bij bol.com of Amazon. Daar zie je de actuele prijs, de uitvoeringen en de levertijd. Bullseye180 verkoopt zelf niet.</p>
-        <table class="spec-t"><tbody>${rows.map(([k, v]) => `<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>
-        <div class="perks" style="margin-top:22px"><div>${I('chat')}Twijfel over gewicht of grip? <a class="link" href="#contact">Vraag advies</a></div></div>
+        <button class="btn btn-line btn-sm cmp-btn ${CMP.has(p.id) ? 'on' : ''}" data-a="cmp" data-id="${esc(p.id)}">${I(CMP.has(p.id) ? 'check' : 'plus')} ${CMP.has(p.id) ? 'In vergelijking' : 'Vergelijk met andere producten'}</button>
+        <h2 class="pdp-h">Eigenschappen</h2>
+        <table class="spec-t pdp-specs"><tbody>${rows.map(([k, v]) => `<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>
+        <details class="pdp-more pdp-allspecs" hidden><summary>Alle specificaties van bol.com ${I('chev')}</summary><div></div></details>
+        <details class="pdp-more pdp-bdesc" hidden><summary>Productomschrijving van bol.com ${I('chev')}</summary><p></p></details>
+        <p class="note" style="margin-top:14px">Prijs, levertijd en specificaties komen live van bol.com. Bullseye180 verkoopt zelf niet.</p>
+        <div class="perks" style="margin-top:14px"><div>${I('chat')}Twijfel over gewicht of grip? <a class="link" href="#contact">Vraag advies</a></div></div>
       </div></div>
-    ${rel.length ? `<section class="related"><div class="wrap"><div class="sec-head"><h2>Ook interessant</h2></div><div class="pgrid four">${rel.map(pcard).join('')}</div></div></section>` : ''}`;
+    ${acc.length ? `<section class="related"><div class="wrap"><div class="sec-head"><h2>Past erbij</h2></div><div class="pgrid four">${acc.map(pcard).join('')}</div></div></section>` : ''}
+    ${sim.length ? `<section class="related"><div class="wrap"><div class="sec-head"><h2>Vergelijkbare producten</h2><a class="link" href="#webshop-${c.id}">Alle ${esc(c.name.toLowerCase())} ${I('arrow')}</a></div><div class="pgrid four">${sim.map(pcard).join('')}</div></div></section>` : ''}`;
+  }
+
+  /* ---------- Echte productdetails van bol.com (specificaties, uitvoeringen, foto's) ---------- */
+  const INFO_C = {};
+  const getInfo = ean => INFO_C[ean] || (INFO_C[ean] = fetch('/api/bolinfo?ean=' + encodeURIComponent(ean)).then(r => r.ok ? r.json() : {}).catch(() => ({})));
+  const KEYSPEC = /materiaal|gewicht|lengte|breedte|hoogte|diepte|diameter|afmeting|kleur|grip|vorm|aantal|inhoud|maat|type punt|soort/i;
+  const euro = v => new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' }).format(v);
+  async function fillDetails(el, ean) {
+    const d = await getInfo(ean); if (!d || !d.ean || !el.isConnected) return;
+    if (d.price) $$('.bolprice', el).forEach(pr => { pr.innerHTML = '<small>bij bol.com</small> ' + euro(d.price); });
+    if (d.was && d.price && d.was > d.price) { const w = $('.pdp-was', el); w.textContent = euro(d.was); w.hidden = false; }
+    if (d.rating) { const r = $('.pdp-rating', el); r.innerHTML = `${I('star')} ${String((+d.rating).toFixed(1)).replace('.', ',')} van 5 op bol.com`; r.hidden = false; }
+    if (d.delivery) { const dl = $('.pdp-deliv', el); dl.innerHTML = `${I('truck')} ${esc(d.delivery)}`; dl.hidden = false; }
+    const all = (d.specs || []).flatMap(g => g.items.map(x => ({ ...x, group: g.group })));
+    const have = new Set($$('.pdp-specs th', el).map(th => th.textContent.toLowerCase()));
+    const key = all.filter(x => KEYSPEC.test(x.name) && !have.has(x.name.toLowerCase())).slice(0, 8);
+    if (key.length) $('.pdp-specs tbody', el).insertAdjacentHTML('beforeend', key.map(x => `<tr><th>${esc(x.name)}</th><td>${esc(x.value)}</td></tr>`).join(''));
+    if (all.length) { const box = $('.pdp-allspecs', el); $('div', box).innerHTML = d.specs.map(g => `<h4>${esc(g.group)}</h4><table class="spec-t"><tbody>${g.items.map(x => `<tr><th>${esc(x.name)}</th><td>${esc(x.value)}</td></tr>`).join('')}</tbody></table>`).join(''); box.hidden = false; }
+    if (d.desc) { const box = $('.pdp-bdesc', el); $('p', box).textContent = d.desc; box.hidden = false; }
+    if ((d.variants || []).length) { const v = $('.pdp-var', el); v.innerHTML = d.variants.slice(0, 3).map(g => `<div><b>${esc(g.name || 'Uitvoering')}</b><div class="vchips">${g.options.slice(0, 14).map(o => `<a class="vchip ${o.ean === d.ean ? 'on' : ''}" href="${esc(B.shops.bolLink('https://www.bol.com/nl/nl/s/?searchtext=' + o.ean, el.dataset.name + ' ' + o.label))}" target="_blank" rel="noopener nofollow sponsored" data-click="${esc(el.dataset.pid)}|bol">${esc(o.label)}</a>`).join('')}</div></div>`).join('') + '<p class="note">Kies je uitvoering op bol.com.</p>'; v.hidden = false; }
+    if ((d.images || []).length > 1) { const th = $('.pdp-thumbs', el); th.innerHTML = d.images.map((u, i) => `<button class="${i ? '' : 'on'}" data-a="pimg" data-src="${esc(u)}" aria-label="Foto ${i + 1}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join(''); th.hidden = false; }
+  }
+
+  /* ---------- Vergelijken (max. 3 producten, alleen op dit apparaat) ---------- */
+  const CKEY = 'b180.cmp';
+  const CMP = {
+    all() { try { return (JSON.parse(localStorage.getItem(CKEY) || '[]') || []).filter(id => P[id]); } catch (e) { return []; } },
+    has(id) { return this.all().includes(id); },
+    toggle(id) { let l = this.all(); const on = !l.includes(id); l = on ? l.concat(id) : l.filter(x => x !== id); if (l.length > 3) l = l.slice(-3); try { localStorage.setItem(CKEY, JSON.stringify(l)); } catch (e) { } cmpBar(); return on; },
+    clear() { try { localStorage.removeItem(CKEY); } catch (e) { } cmpBar(); }
+  };
+  function cmpBar() {
+    let bar = $('#cmpbar'); const l = CMP.all();
+    if (!bar) { bar = document.createElement('div'); bar.id = 'cmpbar'; document.body.appendChild(bar); }
+    bar.hidden = !l.length || curKey === 'vergelijk';
+    bar.innerHTML = l.length ? `<a class="btn btn-gold btn-sm" href="/vergelijk">${I('grid')} Vergelijk ${l.length} ${l.length === 1 ? 'product' : 'producten'}</a><button class="ibtn" data-a="cmpclear" aria-label="Vergelijking leegmaken">${I('x')}</button>` : '';
+  }
+  function pageCompare() {
+    const l = CMP.all().map(id => P[id]);
+    if (!l.length) return phead('Vergelijken', 'Zet producten naast elkaar.', [['home', 'Home'], ['', 'Vergelijken']]) + `<div class="wrap"><div class="empty" style="margin:30px 0"><h3>Nog niets om te vergelijken</h3><p>Tik op een productpagina op <b>Vergelijk met andere producten</b>. Je kunt er drie naast elkaar zetten.</p><a class="btn btn-gold" href="#webshop">Naar de webshop</a></div></div>`;
+    const row = (k, f) => `<tr><th>${k}</th>${l.map(p => `<td>${f(p)}</td>`).join('')}</tr>`;
+    return phead('Vergelijken', `${l.length} ${l.length === 1 ? 'product' : 'producten'} naast elkaar. Prijzen en specificaties komen live van bol.com.`, [['home', 'Home'], ['', 'Vergelijken']]) + `<div class="wrap cmp-wrap"><div class="cmp-scroll"><table class="cmp-t" id="cmpT"><thead><tr><th></th>${l.map(p => `<td class="cmp-p" ${p.nophoto ? '' : `data-q="${esc(p.q)}"`} data-name="${esc(p.name)}" data-pid="${esc(p.id)}"><a class="pimg" href="#product-${p.id}">${B.productArt(p)}</a><a class="pname" href="#product-${p.id}">${esc((p.brand === 'Diverse merken' ? '' : p.brand + ' ') + p.name)}</a><span class="bolprice"></span>${shopBtns(p)}<button class="btn btn-line btn-sm" data-a="cmprm" data-id="${esc(p.id)}">Verwijderen</button></td>`).join('')}</tr></thead>
+      <tbody>${row('Categorie', p => esc(CAT[p.cat].name))}${row('Materiaal / soort', p => esc(p.type || '–'))}${row('Niveau', p => esc(p.level || '–'))}${row('Gewicht', p => p.weight ? p.weight + ' gram' : '–')}</tbody></table></div>
+      <p class="note">Rijen met specificaties van bol.com verschijnen zodra ze geladen zijn. Een streepje betekent dat bol.com die informatie niet geeft.</p>
+      <button class="btn btn-line btn-sm" data-a="cmpclear" style="margin-top:10px">Vergelijking leegmaken</button></div>`;
+  }
+  async function fillCompare() {
+    const cells = $$('#cmpT .cmp-p'); if (!cells.length || photoOff) return;
+    const infos = await Promise.all(cells.map(async td => { const q = td.dataset.q; if (!q) return {}; const d = await getPhoto(q); return d && d.ean ? getInfo(d.ean) : {}; }));
+    const names = {}; infos.forEach((d, i) => (d.specs || []).forEach(g => g.items.forEach(x => { if (KEYSPEC.test(x.name)) (names[x.name] = names[x.name] || [])[i] = x.value; })));
+    const rows = Object.entries(names).filter(([, v]) => v.filter(Boolean).length >= Math.min(2, cells.length)).slice(0, 12);
+    const tb = $('#cmpT tbody'); if (!tb) return;
+    const exist = {}; $$('tr', tb).forEach(tr => { exist[tr.firstElementChild.textContent.toLowerCase()] = tr; });
+    const fresh = rows.filter(([k, v]) => { const tr = exist[k.toLowerCase()]; if (!tr) return true; [...tr.children].slice(1).forEach((td, i) => { if (td.textContent === '–' && v[i]) td.textContent = v[i]; }); return false; });
+    tb.insertAdjacentHTML('beforeend', fresh.map(([k, v]) => `<tr><th>${esc(k)}</th>${cells.map((_, i) => `<td>${esc(v[i] || '–')}</td>`).join('')}</tr>`).join('')
+      + (infos.some(d => d.rating) ? `<tr><th>Beoordeling bol.com</th>${infos.map(d => `<td>${d.rating ? String((+d.rating).toFixed(1)).replace('.', ',') + ' / 5' : '–'}</td>`).join('')}</tr>` : ''));
   }
 
   /* ======================================================
@@ -496,7 +594,7 @@
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); loadPhoto(e.target); } }), { rootMargin: '400px' }) : null;
   function enhance() { if (photoOff) return; $$('[data-q]:not([data-done])').forEach(el => { el.dataset.done = '1'; io ? io.observe(el) : loadPhoto(el); }); }
   function getPhoto(q) {
-    if (!PHOTO[q]) PHOTO[q] = fetch('/api/bol?q=' + encodeURIComponent(q)).then(r => { if (r.status === 404 || r.status === 503) photoOff = true; return r.ok ? r.json() : {}; }).catch(() => ({}));
+    if (!PHOTO[q]) PHOTO[q] = fetch('/api/bol?q=' + encodeURIComponent(q)).then(r => { if (r.status === 404 || r.status === 503) photoOff = true; return r.ok ? r.json() : {}; }).catch(() => ({})).then(d => { PRICES[q] = d && d.price ? +d.price : null; return d; });
     return PHOTO[q];
   }
   async function loadPhoto(el) {
@@ -512,6 +610,7 @@
       img.src = big;
     }
     if (d.url) el.querySelectorAll('a.sb.bol').forEach(a => { a.href = B.shops.bolLink(d.url, el.dataset.name); });
+    if (d.ean && el.classList.contains('pdp')) fillDetails(el, d.ean);
     if (d.price) el.querySelectorAll('.bolprice').forEach(pr => { pr.innerHTML = '<small>bij bol.com</small> ' + new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' }).format(d.price); });
   }
 
@@ -586,6 +685,7 @@
     else if (base === 'mijn') { html = pageMijn(); title = 'Favorieten'; desc = 'Je favoriete spelers en producten en je dartcounter-statistieken.'; }
     else if (base === 'wk-landen') { html = pageWKCountries(); nav = 'wk'; title = 'WK Darts spelers per land'; desc = 'Alle 128 spelers van het WK Darts 2027 per land, met Nederland en België voorop.'; }
     else if (base === 'dartcounter') { html = B.pageCounter(); title = 'Dartcounter (501 scorer)'; desc = 'Gratis online dartcounter voor 301, 501 en 701 met checkout-tips, gemiddelden, 180-teller, caller-stem en streammodus met greenscreen.'; }
+    else if (base === 'vergelijk') { html = pageCompare(); title = 'Vergelijken'; desc = 'Zet dartproducten naast elkaar.'; after = () => setTimeout(fillCompare, 50); }
     else if (base === 'beheer') { html = '<div class="wrap adm-wrap" id="adm"><p class="mute" style="padding:60px 0">Beheer wordt geladen…</p></div>'; title = 'Beheer'; after = () => loadAdmin(); }
     else if (base === 'over-ons') { html = pageAbout(); title = 'Over ons'; }
     else if (base === 'contact') { html = pageContact(); title = 'Contact'; }
@@ -601,6 +701,7 @@
     if (ae && ae.closest && ae.closest('.nav')) $('#hdr').classList.add('nomega');
     if (ae && ae !== document.body) ae.blur();
     window.scrollTo(0, 0);
+    cmpBar();
     document.dispatchEvent(new CustomEvent('b180:route', { detail: base }));
   }
 
@@ -685,8 +786,12 @@
       case 'msearch': $('#hdr').classList.toggle('sopen'); $('#hdr').classList.contains('sopen') && $('#q').focus(); break;
       case 'hubtab': S.hubTab = +a.dataset.i; $$('.hub-tabs button').forEach((b, i) => b.classList.toggle('on', i === S.hubTab)); $$('.hub-grid .card').forEach((c, i) => c.classList.toggle('on', i === S.hubTab)); break;
       case 'fopen': openFilters(); break;
+      case 'cmp': { const on = CMP.toggle(a.dataset.id); a.classList.toggle('on', on); a.innerHTML = `${I(on ? 'check' : 'plus')} ${on ? 'In vergelijking' : 'Vergelijk met andere producten'}`; B.toast(on ? `Toegevoegd aan vergelijken (${CMP.all().length} van 3)` : 'Uit de vergelijking gehaald', on && CMP.all().length > 1 ? ['/vergelijk', 'Vergelijk'] : null); break; }
+      case 'cmprm': CMP.toggle(a.dataset.id); route(); break;
+      case 'cmpclear': CMP.clear(); if (curKey === 'vergelijk') route(); break;
+      case 'pimg': { const box = a.closest('.pdp').querySelector('.pdp-img'); let img = box.querySelector('img'); if (!img) { img = new Image(); const sv = box.querySelector('svg'); sv ? sv.replaceWith(img) : box.prepend(img); box.classList.add('photo'); } img.src = a.dataset.src; $$('.pdp-thumbs button', a.closest('.pdp')).forEach(b => b.classList.toggle('on', b === a)); break; }
       case 'morep': { S.lim = (S.lim || 24) + 24; const y = scrollY; renderGrid(); scrollTo(0, y); break; }
-      case 'clearf': S.f.b.clear(); S.f.t.clear(); $$('[data-fwrap]').forEach(w => w.innerHTML = filterHtml()); renderGrid(); break;
+      case 'clearf': FKEYS.forEach(k => S.f[k].clear()); S.f.q = ''; const sq = $('#shopq'); if (sq) sq.value = ''; S.lim = 24; $$('[data-fwrap]').forEach(w => w.innerHTML = filterHtml()); renderGrid(); break;
       case 'unf': S.f[a.dataset.k].delete(a.dataset.v); $$('[data-fwrap]').forEach(w => w.innerHTML = filterHtml()); renderGrid(); break;
     }
   });
@@ -701,6 +806,7 @@
     const t = e.target;
     if (t.dataset.search !== undefined) suggest(t);
     else if (t.dataset.wq !== undefined) { S.wq = t.value; renderWKResults(); }
+    else if (t.dataset.shopq !== undefined) { S.f.q = t.value; S.lim = 24; clearTimeout(S.qT); S.qT = setTimeout(renderGrid, 150); }
     else if (t.dataset.lq !== undefined) { const q = t.value.trim().toLowerCase(); $$('.country').forEach(c => c.style.display = !q || c.dataset.k.includes(q) ? '' : 'none'); }
     const f = t.closest('.fld.err'); if (f && t.value) f.classList.remove('err');
   });

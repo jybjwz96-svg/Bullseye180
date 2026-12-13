@@ -80,3 +80,15 @@ Er is geen functionaliteit verwijderd: alle pagina's, links, favorieten, statist
 **Niet te testen vanuit de ontwikkelomgeving:** echte bol-foto's (bol-API alleen live bereikbaar) en de echte Upstash-opslag; die zijn met een nagebootste opslag getest.
 
 **Open:** nieuwsbrief verzenden gebeurt nog met de hand (adressen kopiëren uit het beheer); eigen bol/Amazon-partnercodes; eigen domein.
+
+## Vervolgfase: assortiment en productpresentatie (13 december 2026)
+
+**Assortiment:** 203 → 298 producten, 2 nieuwe categorieën (Complete sets, Training & elektronica). Nieuwe merken: Mission, Shot, Cosmo (darts/cases/shafts), Pentathlon, Scolia, Granboard (L-Style was er al; uitgebreid). Alleen bestaande producten; prijzen, foto's en specificaties komen live van bol.com — niets verzonnen.
+
+**Productpagina:** foto's (meerdere van bol), prijs en eventuele van-prijs, levertijd, beoordeling, belangrijkste specificaties (materiaal, gewicht, afmetingen, kleur …) plus "Alle specificaties", bol-omschrijving, uitvoeringen (bijv. gewichten) met link naar bol, "Past erbij" (bijpassende accessoires) en "Vergelijkbare producten". Nieuwe API: `api/bolinfo.js` (bol Marketing Catalog API: product, variants, media).
+
+**Vergelijken:** tot 3 producten naast elkaar (/vergelijk) met live specificaties en beoordeling.
+
+**Filters en zoeken:** zoekveld in de webshop, filters Niveau, Merk, Materiaal/soort, Gewicht en Prijs (live bol-prijzen), sorteren op prijs. Filters tonen alleen keuzes die in de selectie voorkomen. Kleur en grip zijn niet als filter toegevoegd: daarvoor is per product geen betrouwbare informatie; die staan wél op de productpagina als bol ze levert.
+
+**Getest:** 400 pagina's mobiel + desktop, alle 298 productpagina's, filters/zoeken/sorteren, vergelijken, plus alle eerdere testsets. Echte bol-specificaties zijn alleen live te controleren (bol-sleutels staan alleen in Production).
