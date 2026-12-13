@@ -868,3 +868,5 @@ body.ctr-on .ctr-wrap{padding-top:14px}
 .only-stream{display:none}
 body.stream .only-stream{display:inline-flex}
 body.nopad .ctr-input{display:none}
+
+.sb.ex{color:#fff;grid-column:1/-1}

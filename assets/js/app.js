@@ -81,8 +81,9 @@
   const crumb = items => `<nav class="crumb" aria-label="Kruimelpad">${items.map((it, i) => i < items.length - 1 ? `<a href="#${it[0]}">${esc(it[1])}</a>${I('chevR')}` : `<span>${esc(it[1])}</span>`).join('')}</nav>`;
   const phead = (title, sub, crumbs, extra = '') => `<section class="phead"><svg class="wm" viewBox="-210 -210 420 420" aria-hidden="true">${B.boardG({ nums: false })}</svg><div class="wrap">${crumbs ? crumb(crumbs) : ''}<h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}${extra}</div></section>`;
   const shopBtns = (p, big) => `<div class="shopb ${big ? 'big' : ''}">
-      <a class="sb bol" href="${B.shops.bol(p.q)}" target="_blank" rel="noopener nofollow" aria-label="${esc(p.name)} bekijken op bol.com">${big ? 'Bekijk op ' : ''}bol.com ${I('arrow')}</a>
-      <a class="sb amz" href="${B.shops.amazon(p.q)}" target="_blank" rel="noopener nofollow" aria-label="${esc(p.name)} bekijken op Amazon">${big ? 'Bekijk op ' : ''}Amazon ${I('arrow')}</a></div>`;
+      <a class="sb bol" href="${B.shops.bol(p.q)}" target="_blank" rel="noopener nofollow sponsored" aria-label="${esc(p.name)} bekijken op bol.com">${big ? 'Bekijk op ' : ''}bol.com ${I('arrow')}</a>
+      <a class="sb amz" href="${B.shops.amazon(p.q)}" target="_blank" rel="noopener nofollow sponsored" aria-label="${esc(p.name)} bekijken op Amazon">${big ? 'Bekijk op ' : ''}Amazon ${I('arrow')}</a>
+      ${B.shops.extra(p.cat).map(x => `<a class="sb ex" style="background:${esc(x.color || '#374151')}" href="${esc(x.url(p.q))}" target="_blank" rel="noopener nofollow sponsored">${big ? 'Bekijk bij ' : ''}${esc(x.name)} ${I('arrow')}</a>`).join('')}</div>`;
   const chips = p => [p.type, p.player && 'Speler: ' + p.player].filter(Boolean);
   function pcard(p) {
     return `<article class="pcard"><a class="pimg" href="#product-${p.id}" aria-label="${esc(p.brand + ' ' + p.name)}">${B.productArt(p)}${p.tag ? `<span class="ptag ${p.tag === 'WK-favoriet' ? '' : 'new'}">${esc(p.tag)}</span>` : ''}</a>

@@ -36,6 +36,6 @@ Lokaal bekijken: `python3 -m http.server` in deze map, daarna http://localhost:8
 ## Bijwerken
 
 - **WK-uitslagen**: zet in `assets/js/wk.js` de score achter een wedstrijd (`['Speler A', 'Speler B', 3, 1]`), voeg nieuwe sessies toe en pas `updated` en `notes` aan.
-- **Affiliate**: pas `B180.shops` in `data.js` aan om je partnercode aan de bol- en Amazon-links toe te voegen.
+- **Partnercodes (affiliate)**: vul in `assets/js/partners.js` je bol-site-ID en Amazon-tracking-ID in. Alle knoppen gebruiken ze automatisch. Extra winkels (bijv. een feestwinkel) voeg je daar toe als derde knop per categorie.
 - **Producten**: voeg een regel `mk(categorie, merk, naam, zoekterm, omschrijving, {extra})` toe aan `B180.products`.
 - **Productfoto's**: zet `foto: 'assets/img/producten/bestand.jpg'` (eigen foto) of een afbeeldings-URL uit de bol- of Amazon-partnerfeed bij een product. Zonder foto toont de site een illustratie.

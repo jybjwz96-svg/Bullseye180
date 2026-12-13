@@ -1,15 +1,24 @@
 /* ==========================================================
    Bullseye180.nl — productoverzicht
    Elk product linkt naar een zoekopdracht op bol.com en Amazon.nl.
-   Nog zonder affiliate-code: voeg die later toe in B180.shops.
+   Partnercodes (affiliate) vul je in via assets/js/partners.js.
    Eigen productfoto? Zet `foto: 'assets/img/producten/naam.jpg'`
    (of een toegestane URL uit een partnerfeed) bij het product.
    ========================================================== */
 window.B180 = window.B180 || {};
 
+/* Links naar de winkels. Partnercodes staan in assets/js/partners.js */
 B180.shops = {
-  bol: q => 'https://www.bol.com/nl/nl/s/?searchtext=' + encodeURIComponent(q),
-  amazon: q => 'https://www.amazon.nl/s?k=' + encodeURIComponent(q)
+  bol: q => {
+    const url = 'https://www.bol.com/nl/nl/s/?searchtext=' + encodeURIComponent(q);
+    const id = ((B180.partners || {}).bol || {}).siteId;
+    return id ? 'https://partner.bol.com/click/click?p=2&t=url&s=' + encodeURIComponent(id) + '&f=TXL&url=' + encodeURIComponent(url) + '&name=' + encodeURIComponent(q) : url;
+  },
+  amazon: q => {
+    const tag = ((B180.partners || {}).amazon || {}).tag;
+    return 'https://www.amazon.nl/s?k=' + encodeURIComponent(q) + (tag ? '&tag=' + encodeURIComponent(tag) : '');
+  },
+  extra: cat => ((B180.partners || {}).extra || []).filter(x => !x.cats || x.cats.includes(cat))
 };
 
 B180.groups = [
