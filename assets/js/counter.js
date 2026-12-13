@@ -42,9 +42,14 @@
   let G = store.get();
   let input = '';
   let pendingFinish = null;
+  let darts = []; // pijlen van de huidige beurt bij invoer via het dartbord
+  let inputMode = (() => { try { return localStorage.getItem('b180.ctrInput') || 'keys'; } catch (e) { return 'keys'; } })();
+  const snd = () => G && G.cfg.sound !== false;
   const hist = [];
 
   function newGame(cfg) {
+    darts = [];
+    if (cfg.mode && cfg.mode !== 'x01') { G = B.games.init(cfg); hist.length = 0; save(); return; }
     G = {
       cfg, started: Date.now(), over: false, legStarter: 0, setStarter: 0, turn: 0,
       p: cfg.names.map(n => ({ name: n, rem: cfg.start, legs: 0, sets: 0, pts: 0, darts: 0, n180: 0, n140: 0, n100: 0, hiCo: 0, last: [], legPts: 0, legDarts: 0, f9pts: 0, f9darts: 0, bestLeg: 0, legsWon: 0, coSum: 0 })),
@@ -80,9 +85,10 @@
     if (pl.legDarts < 9) { pl.f9pts = (pl.f9pts || 0) + score; pl.f9darts = (pl.f9darts || 0) + darts; }
     pl.rem = left; pl.pts += score; pl.darts += darts; pl.legPts += score; pl.legDarts += darts;
     if (score === 180) pl.n180++; else if (score >= 140) pl.n140++; else if (score >= 100) pl.n100++;
+    if (left !== 0) { if (score === 180) B.celebrate('180', '180!', pl.name, snd()); else if (score >= 100) B.celebrate('ton', score >= 140 ? 'Ton-' + (score - 100) : 'Ton!', pl.name + ' · ' + score, snd()); }
     pl.last = [score].concat(pl.last).slice(0, 6);
     G.log.push({ p: G.turn, s: score });
-    if (left === 0) { pl.hiCo = Math.max(pl.hiCo, score); pl.legsWon = (pl.legsWon || 0) + 1; pl.coSum = (pl.coSum || 0) + score; pl.bestLeg = pl.bestLeg ? Math.min(pl.bestLeg, pl.legDarts) : pl.legDarts; call(G.cfg.callerLang === 'nl-NL' ? 'Game shot, en de leg!' : 'Game shot, and the leg!'); legWon(G.turn); }
+    if (left === 0) { pl.hiCo = Math.max(pl.hiCo, score); pl.legsWon = (pl.legsWon || 0) + 1; pl.coSum = (pl.coSum || 0) + score; pl.bestLeg = pl.bestLeg ? Math.min(pl.bestLeg, pl.legDarts) : pl.legDarts; call(G.cfg.callerLang === 'nl-NL' ? 'Game shot, en de leg!' : 'Game shot, and the leg!'); const lp = pl.name; legWon(G.turn); if (!G.over) B.celebrate('finish', 'Game shot!', `${lp} gooit ${score} uit${dartsUsed ? ` in ${dartsUsed} ${dartsUsed === 1 ? 'pijl' : 'pijlen'}` : ''}`, snd()); }
     else { callScore(score); next(); }
     save(); render();
   }
@@ -91,7 +97,7 @@
     if (pl.legDarts < 9) pl.f9darts = (pl.f9darts || 0) + 3;
     pl.darts += 3; pl.legDarts += 3; pl.last = ['BUST'].concat(pl.last).slice(0, 6);
     G.log.push({ p: G.turn, s: 0, bust: true });
-    call(G.cfg.callerLang === 'nl-NL' ? 'Bust' : 'Bust'); flash('Bust! Geen score.');
+    call(G.cfg.callerLang === 'nl-NL' ? 'Bust' : 'Bust'); flash('Bust! Geen score.'); snd() && B.sound('bust');
     next(); save(); render();
   }
   const next = () => { G.turn = (G.turn + 1) % G.p.length; };
@@ -119,12 +125,13 @@
       localStorage.setItem(HKEY, JSON.stringify(h.slice(0, 200)));
     } catch (e) { }
     render();
+    B.celebrate('win', `${G.p[i].name} wint!`, 'Gefeliciteerd met de wedstrijd', snd());
     B.toast && B.toast(`${G.p[i].name} wint! De wedstrijd staat in Mijn Bullseye.`);
   }
   function undo() {
     if (!hist.length) { flash('Niets om terug te zetten'); return; }
     if (G.over && G.histId) B.saveCounterHistory(B.counterHistory().filter(x => x.id !== G.histId));
-    G = JSON.parse(hist.pop()); pendingFinish = null; save(); render();
+    G = JSON.parse(hist.pop()); pendingFinish = null; darts = []; save(); render();
   }
 
   let flashT;
@@ -137,20 +144,26 @@
   const QUICK = [26, 41, 45, 60, 81, 85, 100, 140, 180];
   let moreOpen = false;
   function setupHtml() {
-    const c = (store.get() || {}).cfg || { names: ['Speler 1', 'Speler 2'], start: 501, legs: 3, sets: 0, doubleOut: true, caller: false, callerLang: 'en-GB' };
+    const c = draft();
+    const mode = c.mode || 'x01';
     const opt = (name, vals, cur, lab) => `<div class="seg">${vals.map(v => `<button type="button" data-a="cfg" data-k="${name}" data-v="${v}" class="${String(cur) === String(v) ? 'on' : ''}">${lab ? lab(v) : v}</button>`).join('')}</div>`;
     return `<form class="ctr-setup card" data-form="ctr" novalidate>
       <div class="fld"><span class="lbl">Spelers</span><div id="ctr-names" class="ctr-names">${c.names.map((n, i) => `<div class="cn"><input class="in" name="n${i}" value="${esc(n)}" maxlength="20" aria-label="Naam speler ${i + 1}">${i > 0 ? `<button type="button" class="ibtn" data-a="rmPlayer" data-i="${i}" aria-label="Verwijder speler">${I('x')}</button>` : ''}</div>`).join('')}</div>
         ${c.names.length < 4 ? `<button type="button" class="btn btn-line btn-sm" data-a="addPlayer">${I('plus')} Speler toevoegen</button>` : ''}</div>
+      <div class="fld"><span class="lbl">Spel</span>${opt('mode', ['x01', 'atc', 'cricket', 'killer'], mode, v => v === 'x01' ? '501' : B.gameModes[v].name)}</div>
+      ${mode !== 'x01' ? `<div class="ctr-opts"><p class="rule">${I('info')} ${B.gameModes[mode].rule}</p>
+        ${mode === 'killer' ? `<div class="fld"><span class="lbl">Levens</span>${opt('lives', [3, 5], c.lives || 3)}</div>` : ''}
+        <div class="fld"><span class="lbl">Geluid</span>${opt('sound', [true, false], c.sound !== false, v => v ? 'Aan' : 'Uit')}</div></div>` : `
       <div class="ctr-opts">
         <div class="fld"><span class="lbl">Startscore</span>${opt('start', [301, 501, 701], c.start)}</div>
         <div class="fld"><span class="lbl">Legs om te winnen${c.sets ? ' (per set)' : ''}</span>${opt('legs', [1, 2, 3, 4, 5, 6, 7], c.legs)}</div>
-        <details class="more"${moreOpen || c.sets || !c.doubleOut || c.caller ? ' open' : ''}><summary>${I('plus')} Meer opties <small>sets, uitgooien, caller-stem</small></summary>
+        <details class="more"${moreOpen || c.sets || !c.doubleOut || c.caller ? ' open' : ''}><summary>${I('plus')} Meer opties <small>sets, uitgooien, stem, geluid</small></summary>
         <div class="fld"><span class="lbl">Sets om te winnen</span>${opt('sets', [0, 1, 2, 3, 4, 7], c.sets, v => v ? v : 'Geen')}</div>
         <div class="fld"><span class="lbl">Uitgooien</span>${opt('doubleOut', [true, false], c.doubleOut, v => v ? 'Double out' : 'Single out')}</div>
         <div class="fld"><span class="lbl">Caller-stem</span>${opt('caller', [false, 'en-GB', 'nl-NL'], c.caller ? c.callerLang : false, v => v === false ? 'Uit' : v === 'en-GB' ? 'Engels' : 'Nederlands')}</div>
+        <div class="fld"><span class="lbl">Geluid en feest</span>${opt('sound', [true, false], c.sound !== false, v => v ? 'Aan' : 'Uit')}</div>
         </details>
-      </div>
+      </div>`}
       <button class="btn btn-gold btn-lg btn-block" type="submit">${I('target')} Start wedstrijd</button>
       <p class="note">De stand wordt in deze browser bewaard, dus je raakt niets kwijt als je de pagina ververst.</p>
     </form>`;
@@ -158,8 +171,11 @@
   let cfgDraft = null;
   const draft = () => cfgDraft || (cfgDraft = JSON.parse(JSON.stringify((store.get() || {}).cfg || { names: ['Speler 1', 'Speler 2'], start: 501, legs: 3, sets: 0, doubleOut: true, caller: false, callerLang: 'en-GB' })));
 
+  const topBar = label => `<div class="ctr-top"><span class="pill">${label}</span>
+        <div class="ctr-tools"><button class="btn btn-line btn-sm" data-a="stream">${I('grid')} Streammodus</button><button class="btn btn-line btn-sm" data-a="green">Greenscreen</button><button class="btn btn-line btn-sm" data-a="fs">Volledig scherm</button><button class="btn btn-line btn-sm only-stream" data-a="nopad">Invoer tonen/verbergen</button><button class="btn btn-line btn-sm" data-a="newgame">Nieuw spel</button></div></div>`;
   function boardHtml() {
     const c = G.cfg;
+    if (c.mode && c.mode !== 'x01') return B.games.html(G, topBar);
     const players = G.p.map((p, i) => {
       const co = c.doubleOut && p.rem <= 170 ? B.checkout(p.rem) : null;
       return `<div class="cp ${i === G.turn && !G.over ? 'on' : ''}">
@@ -173,13 +189,16 @@
     const cur = G.p[G.turn];
     const pad = pendingFinish
       ? `<div class="ctr-fin"><p>Uitgegooid met <b>${pendingFinish.score}</b>! Met hoeveel pijlen?</p><div>${[1, 2, 3].map(n => `<button class="btn ${n >= pendingFinish.md ? 'btn-gold' : 'btn-line'}" data-a="fin" data-n="${n}" ${n < pendingFinish.md ? 'disabled' : ''}>${n}</button>`).join('')}</div><button class="btn btn-line btn-sm" data-a="finCancel">Annuleren</button></div>`
+      : `<div class="imode seg"><button data-a="imode" data-v="keys" class="${inputMode === 'keys' ? 'on' : ''}">Totaal intikken</button><button data-a="imode" data-v="board" class="${inputMode === 'board' ? 'on' : ''}">Per pijl op het bord</button></div>`
+      + (inputMode === 'board' ? `<div class="ctr-in"><span class="ctr-who">${esc(cur.name)} gooit</span><span class="dchips">${[0, 1, 2].map(i => `<i class="${darts[i] ? 'on' : ''}">${darts[i] ? B.seg.label(darts[i]) : i + 1}</i>`).join('')}</span><span class="ctr-val">${darts.reduce((t, d) => t + B.seg.val(d), 0)}</span></div>
+        ${B.tapBoard()}
+        <div class="tap-row"><button class="btn btn-line btn-sm" data-a="seg" data-seg="M">Mis</button><button class="btn btn-line btn-sm" data-a="bback">Pijl terug</button><button class="btn btn-line btn-sm" data-a="undo">${I('ret')} Beurt terug</button></div>`
       : `<div class="ctr-in"><span class="ctr-who">${esc(cur.name)} gooit</span><span class="ctr-val">${input || '<span class="mute">0</span>'}</span></div>
         <div class="ctr-quick">${QUICK.map(q => `<button data-a="quick" data-v="${q}">${q}</button>`).join('')}<button data-a="quick" data-v="0" class="bz">Bust / 0</button></div>
         <div class="ctr-pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-a="key" data-v="${n}">${n}</button>`).join('')}<button data-a="undo" class="u" aria-label="Laatste beurt terugzetten">${I('ret')}</button><button data-a="key" data-v="0">0</button><button data-a="del" class="u" aria-label="Wissen">⌫</button></div>
-        <button class="btn btn-gold btn-lg btn-block ctr-ok" data-a="ok">Invoeren ${I('check')}</button>`;
+        <button class="btn btn-gold btn-lg btn-block ctr-ok" data-a="ok">Invoeren ${I('check')}</button>`);
     return `<div class="ctr-game">
-      <div class="ctr-top"><span class="pill">${c.start} · ${c.sets ? `first to ${c.sets} sets (${c.legs} legs)` : `first to ${c.legs} legs`} · ${c.doubleOut ? 'double out' : 'single out'}</span>
-        <div class="ctr-tools"><button class="btn btn-line btn-sm" data-a="stream">${I('grid')} Streammodus</button><button class="btn btn-line btn-sm" data-a="green">Greenscreen</button><button class="btn btn-line btn-sm" data-a="fs">Volledig scherm</button><button class="btn btn-line btn-sm only-stream" data-a="nopad">Invoer tonen/verbergen</button><button class="btn btn-line btn-sm" data-a="newgame">Nieuw spel</button></div></div>
+      ${topBar(`${c.start} · ${c.sets ? `first to ${c.sets} sets (${c.legs} legs)` : `first to ${c.legs} legs`} · ${c.doubleOut ? 'double out' : 'single out'}`)}
       <div class="ctr-players n${G.p.length}">${players}</div>
       <div id="ctr-flash" class="ctr-flash" aria-live="assertive"></div>
       ${G.over ? overHtml() : `<div class="ctr-input">${pad}</div>`}
@@ -187,9 +206,9 @@
   }
   function overHtml() {
     const w = G.p[G.winner];
-    return `<div class="ctr-over card"><span class="pill gold">Wedstrijd voorbij</span><h2>${esc(w.name)} wint!</h2>
+    return `<div class="ctr-over card"><div class="over-trophy">${I('trophy')}</div><span class="pill gold">Wedstrijd voorbij · ${G.p.map(p => G.cfg.sets ? p.sets : p.legs).join(' – ')}</span><h2>${esc(w.name)} wint!</h2>
       <div class="ctr-stats">${G.p.map((p, i) => `<div class="${i === G.winner ? 'win' : ''}"><b>${esc(p.name)}</b>${[['Gemiddelde', avg(p.pts, p.darts)], ['First 9', avg(p.f9pts || 0, p.f9darts || 0)], ['Beste leg', p.bestLeg ? p.bestLeg + ' pijlen' : '–'], ['180\'s', p.n180], ['140+', p.n140], ['100+', p.n100], ['Hoogste finish', p.hiCo || '–'], [G.cfg.sets ? 'Sets' : 'Legs', G.cfg.sets ? p.sets : p.legs]].map(([k, v]) => `<span>${k}<i>${v}</i></span>`).join('')}</div>`).join('')}</div>
-      <div class="hero-cta" style="margin-top:18px"><a class="btn btn-line" href="/mijn">Bekijk je statistieken</a><button class="btn btn-gold" data-a="rematch">${I('ret')} Rematch</button><button class="btn btn-line" data-a="newgame">Nieuw spel</button><button class="btn btn-line" data-a="undo">Laatste beurt terug</button></div></div>`;
+      <div class="hero-cta" style="margin-top:18px"><button class="btn btn-gold" data-a="rematch">${I('ret')} Rematch</button><button class="btn btn-line" data-a="share">Deel uitslag</button><a class="btn btn-line" href="/mijn">Je statistieken</a><button class="btn btn-line" data-a="newgame">Nieuw spel</button><button class="btn btn-line" data-a="undo">Laatste beurt terug</button></div></div>`;
   }
   function render() {
     const host = $('#ctr'); if (!host) return;
@@ -215,13 +234,37 @@
         <li>Op een toetsenbord: cijfers, Enter om in te voeren, Backspace om te wissen en U om terug te zetten.</li></ul></details></div>`;
   };
 
+  /* ---------- Invoer per pijl (dartbord) ---------- */
+  function boardDart(seg) {
+    if (!G || G.over || pendingFinish) return;
+    const pl = G.p[G.turn], dOut = G.cfg.doubleOut;
+    darts.push(seg);
+    const total = darts.reduce((t, x) => t + B.seg.val(x), 0), left = pl.rem - total;
+    if (left < 0 || (dOut && left === 1) || (left === 0 && dOut && !B.seg.isDouble(seg))) { darts = []; bust(pl, total); return; }
+    if (left === 0) { const n = darts.length; darts = []; submit(total, n); return; }
+    if (darts.length >= 3) { darts = []; submit(total); return; }
+    snd() && B.sound('hit'); render();
+  }
+  function shareX01(btn) {
+    btn.disabled = true;
+    const mini = G.cfg.mode && G.cfg.mode !== 'x01';
+    const rows = mini ? B.games.rows(G) : G.p.map((p, i) => ({ name: p.name, win: i === G.winner, vals: [G.cfg.sets ? p.sets : p.legs, avg(p.pts, p.darts), p.n180, p.hiCo || '–'] }));
+    (mini ? B.shareResult(`${G.p[G.winner].name} wint!`, B.gameModes[G.cfg.mode].name + ' · ' + G.round + ' rondes', rows, B.games.cols(G)) : B.shareResult(`${G.p[G.winner].name} wint!`, `${G.cfg.start} · ${G.p.map(p => G.cfg.sets ? p.sets : p.legs).join(' – ')} in ${G.cfg.sets ? 'sets' : 'legs'}`, rows, [G.cfg.sets ? 'Sets' : 'Legs', 'Gem.', "180's", 'Finish']))
+      .then(r => { btn.disabled = false; if (r === 'download') B.toast && B.toast('Uitslag opgeslagen als plaatje'); }).catch(() => { btn.disabled = false; });
+  }
+
   /* ---------- Events ---------- */
   document.addEventListener('click', e => {
     const a = e.target.closest('#ctr [data-a], .ctr-exit'); if (!a) return;
     const k = a.dataset.a;
     if (a.classList.contains('ctr-exit')) { document.body.classList.remove('stream', 'green', 'nopad'); return; }
     const d = draft();
+    if (G && !G.setup && G.cfg.mode && G.cfg.mode !== 'x01' && B.games.act(G, k, a, flash)) { save(); render(); return; }
     switch (k) {
+      case 'imode': inputMode = a.dataset.v; darts = []; try { localStorage.setItem('b180.ctrInput', inputMode); } catch (err) { } render(); break;
+      case 'seg': boardDart(a.dataset.seg); break;
+      case 'bback': darts.pop(); render(); break;
+      case 'share': shareX01(a); break;
       case 'cfg': { if (a.closest('.more')) moreOpen = true; let v = a.dataset.v; v = v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v;
         if (a.dataset.k === 'caller') { d.caller = v !== false; if (v) d.callerLang = v; } else d[a.dataset.k] = v;
         readNames(); G = { setup: true, cfg: d }; store.set(G); render(); break; }
@@ -248,7 +291,7 @@
     e.preventDefault(); readNames(); const c = draft(); cfgDraft = null; newGame(c); input = ''; render();
   });
   document.addEventListener('keydown', e => {
-    if (!$('#ctr') || !G || G.setup || G.over || e.target.closest('input,textarea,select')) return;
+    if (!$('#ctr') || !G || G.setup || G.over || (G.cfg.mode && G.cfg.mode !== 'x01') || e.target.closest('input,textarea,select')) return;
     if (pendingFinish) { if (['1', '2', '3'].includes(e.key) && +e.key >= pendingFinish.md) { const s = pendingFinish.score; pendingFinish = null; submit(s, +e.key); } else if (e.key === 'Escape') { pendingFinish = null; render(); } return; }
     if (/^\d$/.test(e.key)) { if (input.length < 3) input = (input + e.key).replace(/^0+(?=\d)/, ''); render(); }
     else if (e.key === 'Backspace') { input = input.slice(0, -1); render(); }

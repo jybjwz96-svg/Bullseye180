@@ -14,5 +14,5 @@ const today = new Date().toISOString().slice(0, 10);
 const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   urls.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${today}</lastmod></url>`).join('\n') + '\n</urlset>\n';
 fs.writeFileSync(path.join(__dirname, '..', 'sitemap.xml'), xml);
-fs.writeFileSync(path.join(__dirname, '..', 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
+fs.writeFileSync(path.join(__dirname, '..', 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /beheer\n\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log(urls.length + ' URL\'s in sitemap.xml');

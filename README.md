@@ -40,3 +40,23 @@ Lokaal bekijken: `python3 -m http.server` in deze map, daarna http://localhost:8
 - **Producten**: voeg een regel `mk(categorie, merk, naam, zoekterm, omschrijving, {extra})` toe aan `B180.products`.
 - **Echte productfoto's van bol**: maak in je bol-partneraccount API-gegevens aan (Account → Open API → Toevoegen) en zet ze in Vercel bij Settings → Environment Variables als `BOL_CLIENT_ID` en `BOL_CLIENT_SECRET`. Doe daarna een nieuwe deploy. De functie `api/bol.js` haalt dan per product de foto, de directe productlink (met je partnercode) en de prijs op. Zonder die gegevens toont de site illustraties.
 - **Eigen productfoto's**: zet `foto: 'assets/img/producten/bestand.jpg'` (eigen foto) of een afbeeldings-URL uit de bol- of Amazon-partnerfeed bij een product. Zonder foto toont de site een illustratie.
+
+## Beheer (/beheer)
+
+Op `/beheer` beheer je zonder code:
+- **Producten:** toevoegen, bewerken (naam, bol-zoekterm, omschrijving, label), verbergen en uitlichten op de homepage (max. 4).
+- **WK-uitslagen:** sets invullen en nieuwe sessies toevoegen ("Speler A - Speler B" per regel).
+- **Statistieken:** kliks naar bol.com/Amazon per product en per dag (alleen product, winkel en dag: geen persoonsgegevens).
+
+Eenmalig instellen in Vercel:
+1. Storage → Create Database → **Upstash for Redis** (gratis) → koppelen aan `bullseye180`.
+2. Settings → Environment Variables → **ADMIN_PASSWORD** (sterk wachtwoord, nooit delen).
+3. Redeploy.
+
+Technisch: `api/admin.js` (beveiligd), `api/content.js` (openbaar, 15 s cache), `api/click.js`, opslag-helper `api/_store.js`. De site past de opgeslagen wijzigingen toe bovenop `data.js` en `wk.js`.
+
+## Dartcounter
+- 501/301/701 met invoer per beurt of **per pijl op een tikbaar dartbord**.
+- Feest-animatie en geluid bij 180, ton+, finish en winst (uit te zetten).
+- Extra spellen: **Rond de klok, Cricket en Killer**.
+- Uitslagscherm met statistieken en **Deel uitslag** (plaatje voor WhatsApp/socials).
