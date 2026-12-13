@@ -135,7 +135,7 @@
   const sessLabel = s => {
     if (sessPlayed(s) || s.date !== today) return '';
     const [h, mi] = s.time.split(':').map(Number), now = new Date();
-    return now.getHours() * 60 + now.getMinutes() >= h * 60 + mi ? '<span class="pill live"><i class="dot"></i>Nu bezig</span>' : '<span class="pill gold">Vandaag</span>';
+    return now.getHours() * 60 + now.getMinutes() >= h * 60 + mi ? `<span class="live-wrap"><span class="pill live"><i class="dot"></i>Nu bezig</span>${W.liveUrl ? `<a class="btn btn-red btn-sm live-btn" href="${W.liveUrl}" target="_blank" rel="noopener">Volg live ${I('arrow')}</a>` : ''}</span>` : '<span class="pill gold">Vandaag</span>';
   };
   const sessHead = s => `<div class="sess-h"><div><b>${fDate(s.date, true)}</b><span>${s.time === '13:30' ? 'Middagsessie' : 'Avondsessie'} · ${s.time} uur · ${s.round}</span></div>${sessLabel(s)}</div>`;
   const sessCard = s => `<article class="sess">${sessHead(s)}${s.m.map(mrow).join('')}</article>`;

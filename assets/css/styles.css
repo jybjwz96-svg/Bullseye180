@@ -821,3 +821,9 @@ body.nopad .ctr-input{display:none}
 @keyframes fadein{from{opacity:0;transform:translateY(6px)}}
 .pdp-info h1,.phead h1{overflow-wrap:anywhere;hyphens:auto}
 @media(max-width:480px){.pdp-info h1{font-size:32px}}
+
+.live-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.btn-red{background:var(--red);color:#fff}
+.btn-red:hover{background:var(--red2)}
+.live-btn{min-height:34px;padding:0 12px;font-size:13px}
+.live-btn .ico{width:14px;height:14px}

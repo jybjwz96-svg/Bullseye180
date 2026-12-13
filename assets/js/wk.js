@@ -13,6 +13,7 @@ B180.wk = {
   dates: '11 december 2026 – 3 januari 2027',
   champion: 'Luke Littler (2025 & 2026)',
   sources: 'Uitslagen via Sky Sports, ESPN, Sporting Life en NOS',
+  liveUrl: 'https://www.flashscore.nl/darts/', // live standen tijdens een sessie (externe site)
 
   sessions: [
     { date: '2026-12-11', time: '20:00', round: 'Ronde 1', m: [
