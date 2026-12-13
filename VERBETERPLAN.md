@@ -4,7 +4,7 @@
 
 | Onderdeel | Bevinding |
 |---|---|
-| Pagina's | Home, webshop (17 categorieën, 88 producten), productpagina's, WK-overzicht, uitslagen, programma, spelers per land, dartcounter, over ons, contact, FAQ, disclaimer, privacy |
+| Pagina's | Home, webshop (17 categorieën, 142 producten), productpagina's, WK-overzicht, uitslagen, programma, spelers per land, dartcounter, over ons, contact, FAQ, disclaimer, privacy |
 | Werkt goed | Dartcounter, bol-koppeling (foto, prijs, productlink), partnercodes, filters, zoeken, WK-data |
 | SEO | Alle pagina's op één URL met `#`-adressen: Google ziet maar één pagina. Geen per-pagina titels, deelafbeelding of sitemap |
 | Code | Ongeveer 25% van de CSS was ongebruikt (oude winkelwagen, competitie, modals) |
@@ -38,3 +38,17 @@
 - `bullseye180.nl` koppelen en `SITE` in `scripts/sitemap.js` aanpassen
 - Eigen bol- en Amazon-partnercodes voor Bullseye180
 - Automatische WK-updates (geplande taak)
+
+## Vereenvoudiging (13 december 2026)
+
+**Analyse:** de homepage was op mobiel 7.650 px lang, met 10 blokken (hero, USP-balk, 5 grote categorieën + 12 tegels, dartcounter-demo, WK-promo, slogan-banner, WK-hub met tabbladen en 8 producten). Op het scherm stonden veel kleuren tegelijk (rood/groen strepen, goud, blauw en oranje knoppen). Het menu had 6 punten plus 3 iconen, met dubbele links.
+
+**Wat is veranderd:**
+- Homepage: korte intro met drie startknoppen (Webshop, WK Darts, Dartcounter), daarna het WK-blok (vandaag + laatste uitslagen), 8 categorieën, 4 populaire producten en een dartcounter-balk. Mobiel nu ongeveer half zo lang.
+- Navigatie: desktop-menu met Webshop, WK Darts en Dartcounter. Op mobiel een vaste onderbalk (Webshop, WK Darts, Counter, Favorieten, Meer). Over ons, Contact en Vragen staan onder "Meer" en in de footer.
+- Design: één accentkleur (goud), rustige achtergrond, het rood-groene dartbordstreepje alleen nog onder de header. Rood en groen alleen voor 'live' en winst/verlies.
+- Productkaarten: zonder labels, met een rustige prijs en twee gelijke knoppen (bol.com en Amazon met een gekleurd stipje).
+- Dartcounter: sets, uitgooien en caller-stem achter "Meer opties".
+- WK: feiten als één compacte regel, submenu horizontaal scrollbaar op mobiel.
+
+Er is geen functionaliteit verwijderd: alle pagina's, links, favorieten, statistieken, filters en de dartcounter werken zoals voorheen (crawl van 247 pagina's en alle flowtests groen).

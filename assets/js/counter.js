@@ -135,6 +135,7 @@
 
   /* ---------- Weergave ---------- */
   const QUICK = [26, 41, 45, 60, 81, 85, 100, 140, 180];
+  let moreOpen = false;
   function setupHtml() {
     const c = (store.get() || {}).cfg || { names: ['Speler 1', 'Speler 2'], start: 501, legs: 3, sets: 0, doubleOut: true, caller: false, callerLang: 'en-GB' };
     const opt = (name, vals, cur, lab) => `<div class="seg">${vals.map(v => `<button type="button" data-a="cfg" data-k="${name}" data-v="${v}" class="${String(cur) === String(v) ? 'on' : ''}">${lab ? lab(v) : v}</button>`).join('')}</div>`;
@@ -144,9 +145,11 @@
       <div class="ctr-opts">
         <div class="fld"><span class="lbl">Startscore</span>${opt('start', [301, 501, 701], c.start)}</div>
         <div class="fld"><span class="lbl">Legs om te winnen${c.sets ? ' (per set)' : ''}</span>${opt('legs', [1, 2, 3, 4, 5, 6, 7], c.legs)}</div>
+        <details class="more"${moreOpen || c.sets || !c.doubleOut || c.caller ? ' open' : ''}><summary>${I('plus')} Meer opties <small>sets, uitgooien, caller-stem</small></summary>
         <div class="fld"><span class="lbl">Sets om te winnen</span>${opt('sets', [0, 1, 2, 3, 4, 7], c.sets, v => v ? v : 'Geen')}</div>
         <div class="fld"><span class="lbl">Uitgooien</span>${opt('doubleOut', [true, false], c.doubleOut, v => v ? 'Double out' : 'Single out')}</div>
         <div class="fld"><span class="lbl">Caller-stem</span>${opt('caller', [false, 'en-GB', 'nl-NL'], c.caller ? c.callerLang : false, v => v === false ? 'Uit' : v === 'en-GB' ? 'Engels' : 'Nederlands')}</div>
+        </details>
       </div>
       <button class="btn btn-gold btn-lg btn-block" type="submit">${I('target')} Start wedstrijd</button>
       <p class="note">De stand wordt in deze browser bewaard, dus je raakt niets kwijt als je de pagina ververst.</p>
@@ -219,7 +222,7 @@
     if (a.classList.contains('ctr-exit')) { document.body.classList.remove('stream', 'green', 'nopad'); return; }
     const d = draft();
     switch (k) {
-      case 'cfg': { let v = a.dataset.v; v = v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v;
+      case 'cfg': { if (a.closest('.more')) moreOpen = true; let v = a.dataset.v; v = v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v;
         if (a.dataset.k === 'caller') { d.caller = v !== false; if (v) d.callerLang = v; } else d[a.dataset.k] = v;
         readNames(); G = { setup: true, cfg: d }; store.set(G); render(); break; }
       case 'addPlayer': readNames(); d.names.push('Speler ' + (d.names.length + 1)); G = { setup: true, cfg: d }; store.set(G); render(); break;
