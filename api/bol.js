@@ -44,8 +44,14 @@ function best(q, results) {
   results.forEach((r, i) => {
     const t = norm(r.title || '');
     if (!r.image || !r.image.url) return;
+    // De productlink moet óók bij de zoekterm passen: bol geeft soms een titel die niet bij het product hoort.
+    const slug = norm(decodeURIComponent(((r.url || '').match(/\/p\/([^/]+)/) || [])[1] || '').replace(/-/g, ' '));
+    if (!slug) return;
     if (needDart && !/dart/.test(t)) return;
-    if (BAD.some(b => t.includes(b) && !nq.includes(b))) return;
+    if (BAD.some(b => (t.includes(b) || slug.includes(b)) && !nq.includes(b))) return;
+    if (/schoonheid|beauty|cosmetica|verzorging/.test(slug)) return;
+    const slugHits = must.filter(w => hit(slug, w)).length;
+    if (must.length && slugHits < Math.ceil(must.length / 2)) return;
     const got = must.filter(w => hit(t, w)).length;
     const nums = must.filter(w => /^\d/.test(w));
     if (nums.some(w => !hit(t, w))) return;                       // gewicht/aantal moet kloppen
