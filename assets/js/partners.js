@@ -10,11 +10,11 @@ B180.partners = {
   /* bol.com Partnerprogramma: je site-ID (alleen cijfers).
      Tip: maak in je bol-partneraccount een aparte site voor Bullseye180,
      dan zie je de kliks en verdiensten los van De Feestplanner. */
-  bol: { siteId: '' },
+  bol: { siteId: '1567929' }, // tijdelijk: site-ID van De Feestplanner (www.defeestplanners.nl)
 
   /* Amazon PartnerNet: je tracking-ID, bijvoorbeeld 'bullseye180-21'.
      Ook hier kun je een extra tracking-ID naast die van De Feestplanner aanmaken. */
-  amazon: { tag: '' },
+  amazon: { tag: 'defeestplanne-21' }, // tijdelijk: tracking-ID van De Feestplanner
 
   /* Optioneel: extra winkels als derde knop, per categorie.
      Voorbeeld (haal de // weg en vul je eigen gegevens in):
