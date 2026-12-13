@@ -10,6 +10,7 @@
   --gg:linear-gradient(180deg,#FFEAA8 0%,#F8C84D 36%,#D8961D 70%,#F6CC6C 100%);
   --gline:linear-gradient(135deg,#FFE08A,#C98A17 45%,#FFE6A0 70%,#B47A12);
   --red:#DC2626; --red2:#EF4444; --green:#22C55E;
+  --bred:#C81E1E; --bgreen:#0E7A3C; --cream:#E9DCBF;
   --r:12px; --r-sm:8px;
   --h:'Barlow Condensed','Arial Narrow',Arial,sans-serif;
   --b:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
@@ -18,7 +19,7 @@
 }
 *,*::before,*::after{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:84px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--b);overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{margin:0;background:radial-gradient(1100px 700px at 105% -5%,rgba(14,122,60,.16),transparent 60%),radial-gradient(900px 700px at -10% 45%,rgba(200,30,30,.13),transparent 60%),radial-gradient(900px 600px at 110% 95%,rgba(14,122,60,.12),transparent 60%),var(--bg);color:var(--ink);font:16px/1.55 var(--b);overflow-x:clip;-webkit-font-smoothing:antialiased}
 img,svg{display:block;max-width:100%}
 a{color:inherit;text-decoration:none}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -619,3 +620,103 @@ textarea.in{padding:12px 14px;min-height:120px;resize:vertical}
 .ok-msg{display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:var(--r-sm);background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);color:#BBF7D0}
 .ok-msg .ico{color:var(--green);flex:none}
 .related{padding:0 0 72px}
+
+
+/* ==========================================================
+   Dartsstijl: rood / groen / zwart
+   ========================================================== */
+/* Dubbel-ring streep zoals de buitenrand van een dartbord */
+.dr{height:6px;background:repeating-linear-gradient(90deg,var(--bred) 0 44px,#0B0C0E 44px 48px,var(--bgreen) 48px 92px,#0B0C0E 92px 96px);box-shadow:0 0 18px rgba(200,30,30,.25)}
+.hdr .dr{height:4px;position:absolute;left:0;right:0;bottom:-4px}
+.hdr::after{display:none}
+.usp{border:0;background:linear-gradient(90deg,rgba(200,30,30,.12),#000 30%,#000 70%,rgba(14,122,60,.14))}
+.gr{color:#4ADE80}
+.pill .dot{width:7px;height:7px;border-radius:9px;background:var(--red2);box-shadow:0 0 0 3px rgba(239,68,68,.3);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+/* Paginakop met bordmotief */
+.phead{position:relative;overflow:hidden;background:radial-gradient(700px 360px at 90% 10%,rgba(14,122,60,.32),transparent 70%),radial-gradient(600px 320px at 0% 120%,rgba(200,30,30,.25),transparent 70%),#050506;border-bottom:0}
+.phead .wm{position:absolute;right:-90px;top:50%;width:420px;transform:translateY(-50%) rotate(-9deg);opacity:.14;pointer-events:none}
+.phead .wrap{position:relative}
+.phead h1 .gt{padding-right:.06em}
+.phead+.wrap,.phead+div{position:relative}
+.subnav a.on{background:var(--gg);color:var(--gold-ink);border-color:transparent}
+@media(max-width:700px){.phead .wm{width:260px;right:-80px;opacity:.12}}
+
+/* Categoriesectie & hub met bordkleuren */
+.cats-sec{padding-block:44px 56px;background:repeating-conic-gradient(from -9deg at 50% 130%,rgba(200,30,30,.05) 0 18deg,rgba(14,122,60,.05) 18deg 36deg)}
+.hub{background:linear-gradient(180deg,#04130B 0%,#07080A 100%);border-top:0}
+.hub .card{background:#0A0C0B;border-color:#17311F}
+.hub-tabs button.on{background:var(--gg)}
+.cat:nth-child(odd):hover{box-shadow:0 18px 40px -14px rgba(200,30,30,.55)}
+.cat:nth-child(even):hover{box-shadow:0 18px 40px -14px rgba(14,122,60,.6)}
+
+/* Productkaart met winkelknoppen */
+.ptag{background:var(--bred)}
+.shopb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto;padding-top:12px}
+.sb{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 10px;border-radius:8px;font-weight:700;font-size:14px;transition:filter .2s,transform .15s;white-space:nowrap}
+.sb .ico{width:16px;height:16px;stroke-width:2.4}
+.sb:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.sb.bol{background:#0000A4;color:#fff}
+.sb.amz{background:#FF9900;color:#111}
+.shopb.big{max-width:520px;padding-top:4px}
+.shopb.big .sb{min-height:54px;font-size:16px}
+@media(max-width:480px){.shopb{grid-template-columns:1fr}.sb{min-height:40px;font-size:13px}}
+.pcard{background:linear-gradient(180deg,#111215,#0C0D0F)}
+.pimg{background:radial-gradient(circle at 50% 40%,#262A31 0%,#121316 70%)}
+
+/* WK: wedstrijdrijen en sessies */
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+.mrow:last-child{border-bottom:0}
+.mrow .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow .t.r{text-align:right}
+.mrow .t.w{color:#fff;font-weight:700}
+.mrow .t.l{color:var(--mute);font-weight:500}
+.mrow sup{color:var(--gold);font-size:10px;font-weight:700;margin-left:3px}
+.mrow .sc{display:flex;align-items:center;gap:6px;font-family:var(--h);font-weight:800;font-size:22px;line-height:1}
+.mrow .sc b{min-width:30px;height:32px;display:grid;place-items:center;border-radius:6px;background:#1A1B1F;color:var(--mute)}
+.mrow .sc b.w{background:var(--bgreen);color:#fff}
+.mrow .sc i{font-style:normal;color:var(--mute);font-size:16px}
+.mrow .sc.vs{font-size:14px;color:var(--mute);background:#1A1B1F;border-radius:6px;padding:8px 12px;font-family:var(--b);font-weight:700}
+.mini{border-bottom:1px solid var(--line)}
+.mini:last-of-type{border-bottom:0}
+.mini .mrow{border:0;padding-bottom:2px}
+.mini .md{display:block;text-align:center;font-size:12px;color:var(--mute);padding-bottom:10px}
+.sess{background:#0B0C0E;border:1px solid var(--line);border-left:3px solid var(--bgreen);border-radius:var(--r);padding:6px 18px 8px;margin-bottom:14px}
+.sess:nth-child(even){border-left-color:var(--bred)}
+.sess-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0 10px;border-bottom:1px solid var(--line)}
+.sess-h b{display:block;font-family:var(--h);font-size:22px}
+.sess-h b::first-letter,.tl-d::first-letter{text-transform:uppercase}
+.sess-h span{color:var(--mute);font-size:13px}
+.sess-list{max-width:820px}
+.wk{padding-block:32px 72px}
+.wk-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-bottom:24px;align-items:start}
+.wk-grid h2{font-size:clamp(26px,3vw,34px)}
+.wk-grid .sec-head{margin-bottom:14px}
+@media(max-width:900px){.wk-grid{grid-template-columns:minmax(0,1fr)}}
+.notes{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.notes li{position:relative;padding-left:22px;color:var(--ink2);font-size:15px}
+.notes li::before{content:"";position:absolute;left:0;top:7px;width:10px;height:10px;border-radius:9px;background:var(--bred);box-shadow:0 0 0 3px rgba(14,122,60,.55)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+.facts>div{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:var(--r);background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.08)}
+.facts .ico{color:var(--gold);margin-top:2px}
+.facts span{font-size:12px;color:var(--mute)}
+.facts b{display:block;color:#fff;font-size:15px;line-height:1.3}
+@media(max-width:900px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.facts{grid-template-columns:minmax(0,1fr)}}
+.bars{display:grid;gap:10px}
+.bar-r{display:grid;grid-template-columns:104px minmax(0,1fr) 96px;gap:12px;align-items:center;font-size:14px}
+.bar-r>div{height:10px;border-radius:9px;background:#1A1B1F;overflow:hidden}
+.bar-r i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--bgreen),#22C55E)}
+.bar-r:first-child i{background:var(--gg)}
+.bar-r b{text-align:right;font-family:var(--h);font-size:18px}
+@media(max-width:480px){.bar-r{grid-template-columns:86px minmax(0,1fr) 82px;font-size:13px}}
+.tline{display:grid;gap:0;max-width:820px;border-left:3px solid var(--bred);margin-left:6px}
+.tl{display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px;padding:14px 0 14px 22px;position:relative;border-bottom:1px solid var(--line)}
+.tl::before{content:"";position:absolute;left:-9px;top:20px;width:15px;height:15px;border-radius:99px;background:var(--bgreen);border:3px solid #000}
+.tl:last-child::before{background:var(--gold)}
+.tl-d{display:block;color:var(--gold2);font-weight:600;font-size:14px}
+.tl b{display:block;font-family:var(--h);font-size:22px}
+.tl span{color:var(--mute);font-size:14px}
+@media(max-width:560px){.tl{grid-template-columns:minmax(0,1fr);gap:2px}}
+.ftr{border-top:0}

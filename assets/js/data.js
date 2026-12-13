@@ -1,129 +1,107 @@
 /* ==========================================================
-   Bullseye180.nl — voorbeelddata
-   Vervang deze data later door een echte backend / CMS / API.
+   Bullseye180.nl — productoverzicht
+   Elk product linkt naar een zoekopdracht op bol.com en Amazon.nl.
+   Nog zonder affiliate-code: voeg die later toe in B180.shops.
    ========================================================== */
 window.B180 = window.B180 || {};
 
+B180.shops = {
+  bol: q => 'https://www.bol.com/nl/nl/s/?searchtext=' + encodeURIComponent(q),
+  amazon: q => 'https://www.amazon.nl/s?k=' + encodeURIComponent(q)
+};
+
 B180.categories = [
-  { id: 'dartpijlen',  name: 'Dartpijlen',  blurb: 'Tungsten & messing, 18–26 gram', art: 'dart' },
-  { id: 'flights',     name: 'Flights',     blurb: 'Standard, kite, slim & pear',     art: 'flight' },
-  { id: 'shafts',      name: 'Shafts',      blurb: 'Nylon, aluminium & carbon',       art: 'shaft' },
-  { id: 'dartborden',  name: 'Dartborden',  blurb: 'Sisal bristle & elektronisch',    art: 'board' },
-  { id: 'accessoires', name: 'Accessoires', blurb: 'Verlichting, cases & oche-matten', art: 'case' }
+  { id: 'dartpijlen',  name: 'Dartpijlen',  blurb: 'Signature-sets van de toppers' },
+  { id: 'flights',     name: 'Flights',     blurb: 'Standard, slim en meer' },
+  { id: 'shafts',      name: 'Shafts',      blurb: 'Nylon, aluminium en carbon' },
+  { id: 'dartborden',  name: 'Dartborden',  blurb: 'Bristle borden van sisal' },
+  { id: 'accessoires', name: 'Accessoires', blurb: 'Verlichting, cases en matten' }
 ];
 
-/* img: type + kleuren voor de SVG-productweergave */
+/* q = zoekterm voor bol en Amazon; img = kleuren van de illustratie */
 B180.products = [
   // Dartpijlen
-  { id: 'apex-phantom-22', cat: 'dartpijlen', name: 'Phantom 90% Tungsten', brand: 'Apex', price: 89.95, weight: 22, material: '90% Tungsten', grip: 'Ring grip', rating: 4.8, reviews: 126, stock: 18, tag: 'Bestseller',
-    img: { t: 'dart', barrel: '#9AA3AD', ring: '#DC2626', flight: '#DC2626', shaft: '#111' },
-    desc: 'Slanke, rechte barrel met diepe ringgrip voor een consistente release. De favoriet van competitiespelers die een strakke, voorspelbare worp zoeken.' },
-  { id: 'apex-phantom-24', cat: 'dartpijlen', name: 'Phantom 90% Tungsten', brand: 'Apex', price: 89.95, weight: 24, material: '90% Tungsten', grip: 'Ring grip', rating: 4.7, reviews: 84, stock: 11,
-    img: { t: 'dart', barrel: '#9AA3AD', ring: '#DC2626', flight: '#111', shaft: '#DC2626' },
-    desc: 'Dezelfde Phantom-barrel in 24 gram: iets meer massa naar voren voor spelers met een rustige, vloeiende worp.' },
-  { id: 'nordline-storm-21', cat: 'dartpijlen', name: 'Storm 95% Tungsten', brand: 'Nordline', price: 119.95, weight: 21, material: '95% Tungsten', grip: 'Micro grip', rating: 4.9, reviews: 52, stock: 6, tag: 'Nieuw',
-    img: { t: 'dart', barrel: '#6B7380', ring: '#3B82F6', flight: '#1E3A8A', shaft: '#E5E7EB' },
-    desc: 'Ultradunne 95% tungsten barrel voor strakke groepering op de triple 20. De micro-grip geeft houvast zonder dat de pijl blijft plakken.' },
-  { id: 'vortex-pulse-23', cat: 'dartpijlen', name: 'Pulse 80% Tungsten', brand: 'Vortex', price: 54.95, oldPrice: 64.95, weight: 23, material: '80% Tungsten', grip: 'Shark grip', rating: 4.5, reviews: 203, stock: 34, tag: 'Sale',
-    img: { t: 'dart', barrel: '#A8A29E', ring: '#F59E0B', flight: '#F59E0B', shaft: '#111' },
-    desc: 'Agressieve shark-grip met een uitstekende prijs-kwaliteitverhouding. Ideaal voor de amateur die de stap naar tungsten zet.' },
-  { id: 'kronos-titan-26', cat: 'dartpijlen', name: 'Titan 90% Tungsten', brand: 'Kronos', price: 74.95, weight: 26, material: '90% Tungsten', grip: 'Knurled', rating: 4.6, reviews: 61, stock: 9,
-    img: { t: 'dart', barrel: '#4B5563', ring: '#9CA3AF', flight: '#16A34A', shaft: '#111' },
-    desc: 'Zware, torpedo-vormige barrel met fijne knurling over de hele lengte. Voor spelers die van een stevige pijl in de hand houden.' },
-  { id: 'b180-pro-20', cat: 'dartpijlen', name: 'Pro Series 95% Tungsten', brand: 'Bullseye180', price: 109.95, weight: 20, material: '95% Tungsten', grip: 'Ring grip', rating: 4.9, reviews: 38, stock: 4, tag: 'Nieuw',
-    img: { t: 'dart', barrel: '#C9A24A', ring: '#0F1115', flight: '#F59E0B', shaft: '#0F1115' },
-    desc: 'Ons eigen topmodel: titanium-nitride coating in goud, precisiegefreesde ringen en een perfecte balans in 20 gram.' },
-  { id: 'vortex-junior-18', cat: 'dartpijlen', name: 'Junior Brass Starter', brand: 'Vortex', price: 19.95, weight: 18, material: 'Messing', grip: 'Smooth', rating: 4.2, reviews: 97, stock: 50,
-    img: { t: 'dart', barrel: '#D4A84B', ring: '#B45309', flight: '#8B5CF6', shaft: '#E5E7EB' },
-    desc: 'Lichte messing set om mee te beginnen. Inclusief extra flights en shafts. Perfect voor jeugd en de eerste avondjes darten.' },
-  { id: 'nordline-glacier-25', cat: 'dartpijlen', name: 'Glacier 90% Tungsten', brand: 'Nordline', price: 84.95, weight: 25, material: '90% Tungsten', grip: 'Micro grip', rating: 4.6, reviews: 44, stock: 13,
-    img: { t: 'dart', barrel: '#CBD5E1', ring: '#38BDF8', flight: '#E0F2FE', shaft: '#0EA5E9' },
-    desc: 'Lichtgrijze PVD-coating met ijsblauwe accenten. Gelijkmatige gewichtsverdeling en een fijne micro-grip.' },
+  { id: 'target-littler', cat: 'dartpijlen', brand: 'Target', name: 'Luke Littler steeltip darts', type: 'Tungsten', player: 'Luke Littler', tag: 'WK-favoriet', q: 'Target Luke Littler steeltip darts',
+    img: { t: 'dart', barrel: '#C9A24A', ring: '#14532D', flight: '#16A34A', shaft: '#0B0C0E' },
+    desc: 'De signature-darts van de tweevoudig wereldkampioen. Verkrijgbaar in meerdere gewichten en uitvoeringen.' },
+  { id: 'winmau-vangerwen', cat: 'dartpijlen', brand: 'Winmau', name: 'Michael van Gerwen darts', type: 'Tungsten', player: 'Michael van Gerwen', q: 'Winmau Michael van Gerwen darts',
+    img: { t: 'dart', barrel: '#9AA3AD', ring: '#16A34A', flight: '#22C55E', shaft: '#0B0C0E' },
+    desc: 'De sets van "Mighty Mike" in het kenmerkende groen. Een vaste keuze voor veel Nederlandse darters.' },
+  { id: 'winmau-vanveen', cat: 'dartpijlen', brand: 'Winmau', name: 'Gian van Veen darts', type: 'Tungsten', player: 'Gian van Veen', tag: 'Nieuw', q: 'Winmau Gian van Veen darts',
+    img: { t: 'dart', barrel: '#B8BEC7', ring: '#EA580C', flight: '#F97316', shaft: '#0B0C0E' },
+    desc: 'De signature-darts van de nummer twee van de wereld en finalist van het vorige WK.' },
+  { id: 'winmau-humphries', cat: 'dartpijlen', brand: 'Winmau', name: 'Luke Humphries darts', type: 'Tungsten', player: 'Luke Humphries', q: 'Winmau Luke Humphries darts',
+    img: { t: 'dart', barrel: '#6B7280', ring: '#2563EB', flight: '#1D4ED8', shaft: '#0B0C0E' },
+    desc: 'De nieuwe range van "Cool Hand Luke", die hij zelf mee ontwierp.' },
+  { id: 'reddragon-price', cat: 'dartpijlen', brand: 'Red Dragon', name: 'Gerwyn Price darts', type: 'Tungsten', player: 'Gerwyn Price', q: 'Red Dragon Gerwyn Price darts',
+    img: { t: 'dart', barrel: '#4B5563', ring: '#DC2626', flight: '#B91C1C', shaft: '#0B0C0E' },
+    desc: 'Signature-darts van "The Iceman", de wereldkampioen van 2021.' },
+  { id: 'target-power9five', cat: 'dartpijlen', brand: 'Target', name: 'Phil Taylor Power 9Five', type: 'Tungsten', player: 'Phil Taylor', q: 'Target Power 9Five darts',
+    img: { t: 'dart', barrel: '#9CA3AF', ring: '#111827', flight: '#111827', shaft: '#9CA3AF' },
+    desc: 'De klassieke serie van zestienvoudig wereldkampioen Phil "The Power" Taylor.' },
+  { id: 'harrows-supergrip', cat: 'dartpijlen', brand: 'Harrows', name: 'Supergrip steeltip darts', type: 'Tungsten', q: 'Harrows Supergrip darts',
+    img: { t: 'dart', barrel: '#A8A29E', ring: '#DC2626', flight: '#DC2626', shaft: '#111' },
+    desc: 'Populaire allround-set met veel grip. Een goede stap voor wie van messing naar tungsten gaat.' },
+  { id: 'unicorn-anderson', cat: 'dartpijlen', brand: 'Unicorn', name: 'Gary Anderson darts', type: 'Tungsten', player: 'Gary Anderson', q: 'Unicorn Gary Anderson darts',
+    img: { t: 'dart', barrel: '#CBD5E1', ring: '#1E3A8A', flight: '#1E40AF', shaft: '#0B0C0E' },
+    desc: 'De sets van "The Flying Scotsman", tweevoudig PDC-wereldkampioen.' },
 
   // Flights
-  { id: 'b180-flights-std', cat: 'flights', name: 'Logo Flights Standard (3 sets)', brand: 'Bullseye180', price: 6.95, material: 'Polyester 100 micron', rating: 4.7, reviews: 211, stock: 120, tag: 'Bestseller',
-    img: { t: 'flight', c1: '#0F1115', c2: '#F59E0B', shape: 'std' },
-    desc: 'Stevige 100 micron flights met het Bullseye180-logo. Standaardvorm voor maximale stabiliteit.' },
-  { id: 'apex-ultrax-kite', cat: 'flights', name: 'Ultra-X Kite Flights', brand: 'Apex', price: 4.95, material: 'Polyester 100 micron', rating: 4.4, reviews: 58, stock: 80,
-    img: { t: 'flight', c1: '#DC2626', c2: '#111', shape: 'kite' },
-    desc: 'Kite-vorm voor een iets snellere vlucht met behoud van stabiliteit.' },
-  { id: 'vortex-slim-neon', cat: 'flights', name: 'Slim Neon Flights', brand: 'Vortex', price: 3.95, material: 'Nylon', rating: 4.3, reviews: 77, stock: 65,
-    img: { t: 'flight', c1: '#84CC16', c2: '#111', shape: 'slim' },
-    desc: 'Slanke nylon flights in neon. Minder luchtweerstand, ideaal voor strakke groeperingen.' },
-  { id: 'nordline-pear-pro', cat: 'flights', name: 'Pear Pro Flights', brand: 'Nordline', price: 5.49, material: 'Polyester 100 micron', rating: 4.5, reviews: 31, stock: 40,
-    img: { t: 'flight', c1: '#1E3A8A', c2: '#93C5FD', shape: 'pear' },
-    desc: 'Peervorm: het midden tussen standard en slim. Populair bij spelers met een vlakke worp.' },
+  { id: 'harrows-marathon', cat: 'flights', brand: 'Harrows', name: 'Marathon flights', type: 'Polyester', q: 'Harrows Marathon flights',
+    img: { t: 'flight', c1: '#DC2626', c2: '#111', shape: 'std' },
+    desc: 'Extra stevige flights die lang meegaan, ook bij strakke groeperingen.' },
+  { id: 'target-proultra', cat: 'flights', brand: 'Target', name: 'Pro Ultra flights', type: 'Polyester', q: 'Target Pro Ultra flights',
+    img: { t: 'flight', c1: '#111827', c2: '#16A34A', shape: 'kite' },
+    desc: 'Populaire flights in veel vormen en kleuren.' },
+  { id: 'winmau-prism', cat: 'flights', brand: 'Winmau', name: 'Prism Alpha flights', type: 'Polyester', q: 'Winmau Prism Alpha flights',
+    img: { t: 'flight', c1: '#16A34A', c2: '#F8FAFC', shape: 'std' },
+    desc: 'Dikke, duurzame flights van Winmau in diverse designs.' },
+  { id: 'reddragon-hardcore', cat: 'flights', brand: 'Red Dragon', name: 'Hardcore flights', type: 'Polyester', q: 'Red Dragon Hardcore flights',
+    img: { t: 'flight', c1: '#7F1D1D', c2: '#F87171', shape: 'slim' },
+    desc: 'Robuuste flights in standaard- en slimvorm.' },
 
   // Shafts
-  { id: 'kronos-carbon-m', cat: 'shafts', name: 'Carbon Shafts Medium', brand: 'Kronos', price: 9.95, material: 'Carbon', rating: 4.6, reviews: 49, stock: 30,
-    img: { t: 'shaft', c: '#1F2937', a: '#F59E0B' },
-    desc: 'Lichte en buigzame carbon shafts met aluminium top. Lange levensduur en strakke flightgrip.' },
-  { id: 'apex-alu-short', cat: 'shafts', name: 'Aluminium 2BA Short', brand: 'Apex', price: 7.95, material: 'Aluminium', rating: 4.3, reviews: 66, stock: 44,
+  { id: 'target-progrip', cat: 'shafts', brand: 'Target', name: 'Pro Grip shafts', type: 'Nylon', q: 'Target Pro Grip shafts',
+    img: { t: 'shaft', c: '#111827', a: '#16A34A' },
+    desc: 'Sterke polycarbonaat shafts die niet snel losdraaien.' },
+  { id: 'harrows-supergrip-shafts', cat: 'shafts', brand: 'Harrows', name: 'Supergrip shafts', type: 'Nylon', q: 'Harrows Supergrip shafts',
     img: { t: 'shaft', c: '#DC2626', a: '#E5E7EB' },
-    desc: 'Geanodiseerd aluminium in matrood. Inclusief O-ringen tegen het losdraaien.' },
-  { id: 'vortex-nylon-5', cat: 'shafts', name: 'Nylon Shafts (5 sets)', brand: 'Vortex', price: 4.95, material: 'Nylon', rating: 4.1, reviews: 150, stock: 90,
-    img: { t: 'shaft', c: '#E5E7EB', a: '#9CA3AF' },
-    desc: 'Voordelige voorraadverpakking nylon shafts in medium lengte.' },
-  { id: 'nordline-spin-ti', cat: 'shafts', name: 'Spinning Titanium Shafts', brand: 'Nordline', price: 24.95, material: 'Titanium', rating: 4.8, reviews: 22, stock: 7, tag: 'Nieuw',
-    img: { t: 'shaft', c: '#94A3B8', a: '#38BDF8' },
-    desc: 'Titanium shafts met spinning top: de flight draait weg bij contact, minder deflecties.' },
+    desc: 'Betaalbare shafts in meerdere lengtes en kleuren.' },
+  { id: 'reddragon-nitrotech', cat: 'shafts', brand: 'Red Dragon', name: 'Nitrotech shafts', type: 'Aluminium', q: 'Red Dragon Nitrotech shafts',
+    img: { t: 'shaft', c: '#9CA3AF', a: '#DC2626' },
+    desc: 'Aluminium shafts met een harde coating.' },
+  { id: 'winmau-vecta', cat: 'shafts', brand: 'Winmau', name: 'Vecta shafts', type: 'Composiet', q: 'Winmau Vecta shafts',
+    img: { t: 'shaft', c: '#14532D', a: '#22C55E' },
+    desc: 'Composiet shafts van Winmau: licht en stevig.' },
 
   // Dartborden
-  { id: 'b180-arena-pro', cat: 'dartborden', name: 'Arena Pro Bristle Dartbord', brand: 'Bullseye180', price: 64.95, material: 'Sisal', rating: 4.9, reviews: 172, stock: 22, tag: 'Bestseller',
+  { id: 'winmau-blade6', cat: 'dartborden', brand: 'Winmau', name: 'Blade 6 dartbord', type: 'Sisal', tag: 'Toernooibord', q: 'Winmau Blade 6 dartbord',
     img: { t: 'board' },
-    desc: 'Toernooikwaliteit Keniaans sisal met ultradunne bladspider voor minder bounce-outs. Draaibare nummerring voor een langere levensduur.' },
-  { id: 'nordline-blade', cat: 'dartborden', name: 'Blade Elite Dartbord', brand: 'Nordline', price: 79.95, material: 'Sisal', rating: 4.8, reviews: 95, stock: 15,
+    desc: 'Het bekende toernooibord van Winmau, met dunne spider voor minder bounce-outs.' },
+  { id: 'winmau-blade6-triple', cat: 'dartborden', brand: 'Winmau', name: 'Blade 6 Triple Core', type: 'Sisal', q: 'Winmau Blade 6 Triple Core dartbord',
     img: { t: 'board' },
-    desc: 'Extra dichte sisal en een geïntegreerde spider zonder nietjes. Gebouwd voor intensief clubgebruik.' },
-  { id: 'vortex-starter', cat: 'dartborden', name: 'Starter Dartbord', brand: 'Vortex', price: 34.95, oldPrice: 39.95, material: 'Sisal', rating: 4.2, reviews: 140, stock: 40, tag: 'Sale',
+    desc: 'Variant van de Blade 6 met een extra dichte kern voor een langere levensduur.' },
+  { id: 'unicorn-eclipse', cat: 'dartborden', brand: 'Unicorn', name: 'Eclipse Pro 2 dartbord', type: 'Sisal', q: 'Unicorn Eclipse Pro 2 dartbord',
     img: { t: 'board' },
-    desc: 'Degelijk instapbord voor thuis, inclusief ophangset en checkout-tabel.' },
-  { id: 'kronos-eboard', cat: 'dartborden', name: 'E-Board Elektronisch', brand: 'Kronos', price: 149.95, material: 'Kunststof', rating: 4.4, reviews: 36, stock: 8,
-    img: { t: 'eboard' },
-    desc: 'Elektronisch softtip-bord met 40+ spellen, automatische score en online play via de app.' },
+    desc: 'Professioneel bristle bord van Unicorn met dunne bedrading.' },
+  { id: 'target-protour', cat: 'dartborden', brand: 'Target', name: 'Pro Tour dartbord', type: 'Sisal', q: 'Target Pro Tour dartbord',
+    img: { t: 'board' },
+    desc: 'Degelijk sisal bord van Target voor thuis en in de club.' },
 
   // Accessoires
-  { id: 'b180-led-ring', cat: 'accessoires', name: 'LED Verlichtingsring 360°', brand: 'Bullseye180', price: 59.95, material: 'Aluminium', rating: 4.8, reviews: 88, stock: 19,
+  { id: 'target-corona', cat: 'accessoires', brand: 'Target', name: 'Corona Vision LED-verlichting', type: 'Verlichting', q: 'Target Corona Vision dartbord verlichting',
     img: { t: 'led' },
-    desc: 'Schaduwvrije verlichting rondom je bord. Eenvoudige montage, past op alle standaard dartborden.' },
-  { id: 'apex-case-pro', cat: 'accessoires', name: 'Dartcase Pro', brand: 'Apex', price: 29.95, material: 'Kunststof', rating: 4.6, reviews: 54, stock: 27,
-    img: { t: 'case', c: '#111827', a: '#DC2626' },
-    desc: 'Hard-shell case met ruimte voor twee sets, extra flights, shafts en een checkoutkaart.' },
-  { id: 'b180-oche-mat', cat: 'accessoires', name: 'Oche-mat met afstandsmarkering', brand: 'Bullseye180', price: 39.95, material: 'Rubber', rating: 4.7, reviews: 63, stock: 14,
+    desc: 'Ringverlichting rond je bord voor schaduwvrij darten.' },
+  { id: 'winmau-plasma', cat: 'accessoires', brand: 'Winmau', name: 'Plasma dartbordverlichting', type: 'Verlichting', q: 'Winmau Plasma dartbord verlichting',
+    img: { t: 'led' },
+    desc: 'LED-verlichting van Winmau die om het bord heen valt.' },
+  { id: 'dartmat', cat: 'accessoires', brand: 'Diverse merken', name: 'Dartmat met oche', type: 'Rubber', q: 'dartmat met oche',
     img: { t: 'mat' },
-    desc: 'Antislip dartmat van 300 × 60 cm met officiële werplijn op 237 cm. Beschermt je vloer tegen vallende pijlen.' },
-  { id: 'kronos-scoreboard', cat: 'accessoires', name: 'Krijtscorebord 501', brand: 'Kronos', price: 24.95, material: 'Hout', rating: 4.3, reviews: 29, stock: 21,
+    desc: 'Beschermt je vloer en geeft meteen de juiste werpafstand aan.' },
+  { id: 'dartcase', cat: 'accessoires', brand: 'Diverse merken', name: 'Dartcase', type: 'Case', q: 'dartcase darts etui',
+    img: { t: 'case', c: '#111827', a: '#DC2626' },
+    desc: 'Bewaar je pijlen, flights en shafts veilig onderweg.' },
+  { id: 'scorebord', cat: 'accessoires', brand: 'Diverse merken', name: 'Krijtscorebord', type: 'Scorebord', q: 'darts scorebord krijt',
     img: { t: 'score' },
-    desc: 'Klassiek krijtbord met voorgedrukte kolommen voor 501 en cricket, inclusief krijt en wisser.' },
-  { id: 'vortex-sharpener', cat: 'accessoires', name: 'Puntenslijper', brand: 'Vortex', price: 5.95, material: 'Steen', rating: 4.4, reviews: 71, stock: 60,
-    img: { t: 'sharp' },
-    desc: 'Compacte slijpsteen om je steeltips scherp en grijpvast te houden.' }
-];
-
-/* ---------- Amateur competitie ---------- */
-B180.divisions = [
-  { id: 'hoofdklasse', name: 'Hoofdklasse', teams: [
-    ['De Dubbel Tops', 'Utrecht', .82], ['Triple Twenty Tilburg', 'Tilburg', .78], ["Bull's Inn", 'Breda', .7],
-    ['Checkout Kings', 'Eindhoven', .66], ['DC De Pijl', 'Zwolle', .6], ['The Oche Brothers', 'Arnhem', .52],
-    ["Café 't Hoekje", 'Amersfoort', .45], ['Darts Club Noord', 'Groningen', .38]
-  ]},
-  { id: '1e-klasse', name: '1e Klasse', teams: [
-    ['Shanghai Shooters', 'Nijmegen', .75], ['DV De Treble', 'Apeldoorn', .66], ['Busted!', 'Den Bosch', .58],
-    ['Madhouse Darts', 'Leiden', .5], ['Pijl & Boog', 'Deventer', .42], ['Dartsteam Oost', 'Enschede', .35]
-  ]}
-];
-
-/* Spelersnamen worden per team samengesteld uit deze lijsten (fictief) */
-B180.firsts = ['Mark','Kevin','Jeroen','Sanne','Danny','Rick','Tom','Lisa','Bas','Niels','Joost','Peter','Ruud','Femke','Stefan','Wesley','Martijn','Robin','Gert','Anouk','Erik','Mike','Yvonne'];
-B180.lasts = ['de Vries','Jansen','Bakker','Visser','Smit','Meijer','de Boer','Mulder','de Groot','Bos','Vos','Peters','Hendriks','van Dijk','Dekker','Brouwer','de Wit','Dijkstra','Smits','de Graaf','van der Meer','Kok'];
-
-B180.tournaments = [
-  { id: 'kerst-utrecht', name: 'Kersttoernooi Utrecht', date: '2026-12-19', time: '13:00', city: 'Utrecht', venue: 'Dartcafé De Dubbel Top', fee: 10, spots: 64, taken: 57, format: 'Singles · 501 · best of 5', level: 'Open', region: 'Midden' },
-  { id: 'oliebollen-tilburg', name: 'Oliebollen Koppeltoernooi', date: '2026-12-27', time: '12:30', city: 'Tilburg', venue: 'Sportcafé De Triple', fee: 15, feeNote: 'per koppel', spots: 32, taken: 30, format: 'Koppels · 501 · best of 3', level: 'Open', region: 'Zuid', pairs: true },
-  { id: 'nieuwjaar-zwolle', name: 'Nieuwjaars Open', date: '2027-01-10', time: '11:00', city: 'Zwolle', venue: 'Sporthal Het Oche', fee: 12.5, spots: 96, taken: 41, format: 'Singles · 501 · best of 5', level: 'Open', region: 'Oost' },
-  { id: 'dames-breda', name: 'Dames Masters', date: '2027-01-24', time: '13:00', city: 'Breda', venue: "Bull's Inn", fee: 10, spots: 32, taken: 12, format: 'Dames · 501 · best of 5', level: 'Dames', region: 'Zuid' },
-  { id: 'jeugd-amersfoort', name: 'Jeugd Dartsdag', date: '2027-02-07', time: '10:00', city: 'Amersfoort', venue: "Café 't Hoekje", fee: 5, spots: 48, taken: 9, format: 'Jeugd t/m 17 jaar · 301', level: 'Jeugd', region: 'Midden' },
-  { id: 'cup-noord', name: 'Bullseye180 Amateur Cup · Kwalificatie Noord', date: '2027-02-21', time: '11:00', city: 'Groningen', venue: 'Darts Club Noord', fee: 15, spots: 128, taken: 77, format: 'Singles · 501 · best of 7', level: 'Open', region: 'Noord' },
-  { id: 'cup-zuid', name: 'Bullseye180 Amateur Cup · Kwalificatie Zuid', date: '2027-03-07', time: '11:00', city: 'Eindhoven', venue: 'Checkout Kings Arena', fee: 15, spots: 128, taken: 64, format: 'Singles · 501 · best of 7', level: 'Open', region: 'Zuid' },
-  { id: 'voorjaar-arnhem', name: 'Voorjaarstoernooi Arnhem', date: '2027-03-20', time: '12:00', city: 'Arnhem', venue: 'The Oche Brothers', fee: 10, spots: 64, taken: 18, format: 'Singles · 501 · best of 5', level: 'Open', region: 'Oost' }
+    desc: 'Klassiek krijtbord voor 501 en cricket.' }
 ];
