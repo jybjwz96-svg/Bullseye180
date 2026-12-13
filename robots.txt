@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /beheer
 
 Sitemap: https://bullseye180.vercel.app/sitemap.xml

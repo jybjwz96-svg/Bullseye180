@@ -14,6 +14,8 @@
   const today = (() => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; })();
   const pDate = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
   const fDate = (s, long) => { const d = pDate(s); return long ? `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}` : `${d.getDate()} ${MON[d.getMonth()]}`; };
+  B.baseProducts = JSON.parse(JSON.stringify(B.products));
+  B.wkBase = JSON.parse(JSON.stringify(B180.wk.sessions));
   const P = Object.fromEntries(B.products.map(p => [p.id, p]));
   const CAT = Object.fromEntries(B.categories.map(c => [c.id, c]));
   const brands = [...new Set(B.products.map(p => p.brand))].filter(b => b !== 'Diverse merken').sort();
@@ -117,9 +119,9 @@
   const crumb = items => `<nav class="crumb" aria-label="Kruimelpad">${items.map((it, i) => i < items.length - 1 ? `<a href="#${it[0]}">${esc(it[1])}</a>${I('chevR')}` : `<span>${esc(it[1])}</span>`).join('')}</nav>`;
   const phead = (title, sub, crumbs, extra = '') => `<section class="phead"><svg class="wm" viewBox="-210 -210 420 420" aria-hidden="true">${B.boardG({ nums: false })}</svg><div class="wrap">${crumbs ? crumb(crumbs) : ''}<h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}${extra}</div></section>`;
   const shopBtns = (p, big) => `<div class="shopb ${big ? 'big' : ''}">
-      <a class="sb bol" href="${B.shops.bol(p.q)}" target="_blank" rel="noopener nofollow sponsored" aria-label="${esc(p.name)} bekijken op bol.com">${big ? 'Bekijk op ' : ''}bol.com ${I('arrow')}</a>
-      <a class="sb amz" href="${B.shops.amazon(p.q)}" target="_blank" rel="noopener nofollow sponsored" aria-label="${esc(p.name)} bekijken op Amazon">${big ? 'Bekijk op ' : ''}Amazon ${I('arrow')}</a>
-      ${B.shops.extra(p.cat).map(x => `<a class="sb ex" style="background:${esc(x.color || '#374151')}" href="${esc(x.url(p.q))}" target="_blank" rel="noopener nofollow sponsored">${big ? 'Bekijk bij ' : ''}${esc(x.name)} ${I('arrow')}</a>`).join('')}</div>`;
+      <a class="sb bol" href="${B.shops.bol(p.q)}" target="_blank" rel="noopener nofollow sponsored" data-click="${esc(p.id)}|bol" aria-label="${esc(p.name)} bekijken op bol.com">Bekijk op bol.com ${I('arrow')}</a>
+      <a class="sb amz" href="${B.shops.amazon(p.q)}" target="_blank" rel="noopener nofollow sponsored" data-click="${esc(p.id)}|amazon" aria-label="${esc(p.name)} bekijken op Amazon">${big ? 'Of bekijk op Amazon' : 'of bij Amazon'}</a>
+      ${B.shops.extra(p.cat).map(x => `<a class="sb ex" href="${esc(x.url(p.q))}" target="_blank" rel="noopener nofollow sponsored" data-click="${esc(p.id)}|${esc(x.name)}">${big ? 'Bekijk bij ' : 'of bij '}${esc(x.name)}</a>`).join('')}</div>`;
   const chips = p => [p.type, p.player && 'Speler: ' + p.player].filter(Boolean);
   function pcard(p) {
     return `<article class="pcard" data-q="${esc(p.q)}" data-name="${esc(p.name)}">${favBtn('p', p.id, p.name)}<a class="pimg" href="#product-${p.id}" aria-label="${esc(p.brand + ' ' + p.name)}">${B.productArt(p)}${p.tag ? `<span class="ptag ${p.tag === 'WK-favoriet' ? '' : 'new'}">${esc(p.tag)}</span>` : ''}</a>
@@ -154,7 +156,7 @@
   function pageHome() {
     const last = playedSessions().slice(0, 2).flatMap(s => s.m.filter(played).map(m => [m, s])).slice(0, 5);
     const next = upcomingSessions()[0];
-    const featured = ['target-luke-littler-steeltip-darts', 'winmau-michael-van-gerwen-darts', 'winmau-blade-6-dartbord', 'darts-scoreblok', 'dartshirt-heren', 'target-corona-vision-led-verlichting', 'opblaasbaar-kostuum', 'darts-mok'].map(id => P[id]).filter(Boolean);
+    const featured = (B.featured && B.featured.length ? B.featured : ['target-luke-littler-steeltip-darts', 'winmau-michael-van-gerwen-darts', 'winmau-blade-6-dartbord', 'darts-scoreblok', 'dartshirt-heren', 'target-corona-vision-led-verlichting', 'opblaasbaar-kostuum', 'darts-mok']).map(id => P[id]).filter(p => p && !p.hidden);
     const mainCats = ['dartpijlen', 'dartborden', 'flights', 'shafts', 'kleding', 'score', 'verlichting', 'cadeaus'].map(id => CAT[id]);
     const live = next ? sessLabel(next) : '';
     return `
@@ -244,7 +246,7 @@
         <div class="chips" id="chips"></div><div class="pgrid" id="pgrid"></div></section></div>`;
   }
   function pageProduct(id) {
-    const p = P[id]; if (!p) return page404();
+    const p = P[id]; if (!p || p.hidden) return page404();
     const c = CAT[p.cat], rel = B.products.filter(x => x.cat === p.cat && x.id !== p.id).slice(0, 4);
     const rows = [['Merk', p.brand], ['Categorie', c.name], ['Type', p.type], ['Speler', p.player]].filter(r => r[1]);
     return `<div class="wrap" style="padding-top:24px">${crumb([['home', 'Home'], ['webshop', 'Webshop'], ['webshop-' + c.id, c.name], ['', p.name]])}</div>
@@ -574,7 +576,7 @@
     let html, nav = base, title, after = null, desc = '';
     if (base === 'home') { html = pageHome(); title = 'Dartartikelen, WK Darts & dartcounter'; desc = 'Dartartikelen van topmerken via bol.com en Amazon, alles over het WK Darts 2027 en een gratis dartcounter met streammodus.'; }
     else if (base === 'webshop' || base.startsWith('webshop-')) { const cat = CAT[base.slice(8)] ? base.slice(8) : null; html = pageShop(cat, extras); nav = 'webshop'; title = cat ? CAT[cat].name : 'Webshop'; desc = cat ? `${CAT[cat].name}: ${CAT[cat].blurb.toLowerCase()}. Vergelijk en bestel direct via bol.com of Amazon.` : `${B.products.length} dartproducten van topmerken: pijlen, borden, shirts, scoreblokken en meer, via bol.com en Amazon.`; after = () => { $('#sort').value = S.f.sort; renderGrid(); }; }
-    else if (base.startsWith('product-')) { const p = P[base.slice(8)]; html = pageProduct(base.slice(8)); nav = 'webshop'; title = p ? (p.brand === 'Diverse merken' ? '' : p.brand + ' ') + p.name : 'Product'; desc = p ? p.desc + ' Bekijk prijs en levering bij bol.com of Amazon.' : ''; }
+    else if (base.startsWith('product-')) { const p0 = P[base.slice(8)], p = p0 && !p0.hidden ? p0 : null; html = pageProduct(base.slice(8)); nav = 'webshop'; title = p ? (p.brand === 'Diverse merken' ? '' : p.brand + ' ') + p.name : 'Product'; desc = p ? p.desc + ' Bekijk prijs en levering bij bol.com of Amazon.' : ''; }
     else if (base === 'wk') { html = pageWK(); title = 'WK Darts 2027'; desc = 'WK Darts 2027 in Alexandra Palace: laatste uitslagen, programma, opvallende momenten en prijzengeld.'; }
     else if (base === 'wk-uitslagen') { html = pageWKResults(); nav = 'wk'; title = 'WK Darts uitslagen'; desc = 'Alle uitslagen van het WK Darts 2027, de nieuwste bovenaan. Zoek op speler.'; after = renderWKResults; }
     else if (base === 'wk-programma') { html = pageWKProgram(); nav = 'wk'; title = 'WK Darts programma'; desc = 'Het programma van het WK Darts 2027: wie speelt wanneer, in Nederlandse tijd.'; }
@@ -583,6 +585,7 @@
     else if (base === 'mijn') { html = pageMijn(); title = 'Mijn Bullseye'; desc = 'Je favoriete spelers en producten en je dartcounter-statistieken.'; }
     else if (base === 'wk-landen') { html = pageWKCountries(); nav = 'wk'; title = 'WK Darts spelers per land'; desc = 'Alle 128 spelers van het WK Darts 2027 per land, met Nederland en België voorop.'; }
     else if (base === 'dartcounter') { html = B.pageCounter(); title = 'Dartcounter (501 scorer)'; desc = 'Gratis online dartcounter voor 301, 501 en 701 met checkout-tips, gemiddelden, 180-teller, caller-stem en streammodus met greenscreen.'; }
+    else if (base === 'beheer') { html = '<div class="wrap adm-wrap" id="adm"><p class="mute" style="padding:60px 0">Beheer wordt geladen…</p></div>'; title = 'Beheer'; after = () => loadAdmin(); }
     else if (base === 'over-ons') { html = pageAbout(); title = 'Over ons'; }
     else if (base === 'contact') { html = pageContact(); title = 'Contact'; }
     else if (INFO[base]) { html = pageInfo(base); title = INFO[base][0]; }
@@ -590,7 +593,7 @@
     $('#main').innerHTML = html;
     after && after();
     enhance();
-    setMeta(`${title} | Bullseye180`, desc || 'Bullseye180: dartartikelen, WK Darts en een gratis dartcounter.', html === page404() ? 'noindex' : '');
+    setMeta(`${title} | Bullseye180`, desc || 'Bullseye180: dartartikelen, WK Darts en een gratis dartcounter.', html === page404() || base === 'beheer' ? 'noindex' : '');
     $$('.nav-a, #tabbar a').forEach(a => a.classList.toggle('on', a.dataset.nav === nav));
     closeAll(); $('#hdr').classList.remove('sopen');
     const ae = document.activeElement;
@@ -723,8 +726,51 @@
   });
   document.addEventListener('mousemove', e => { const h = $('#hdr'); if (h.classList.contains('nomega') && !e.target.closest('.nav')) h.classList.remove('nomega'); });
 
+  /* ---------- Beheer-aanpassingen (uit /api/content) ---------- */
+  const OK_ID = /^[a-z0-9-]{1,90}$/;
+  function applyContent(c) {
+    if (!c || typeof c !== 'object') return false;
+    const pr = c.products || {}, wk = c.wk || {};
+    // producten opnieuw opbouwen vanaf de basislijst
+    const list = JSON.parse(JSON.stringify(B.baseProducts));
+    (pr.added || []).forEach(a => { if (a && OK_ID.test(a.id || '') && CAT[a.cat] && !list.some(x => x.id === a.id)) list.push({ id: a.id, cat: a.cat, brand: a.brand || 'Diverse merken', name: String(a.name || a.id), q: String(a.q || a.name || ''), desc: String(a.desc || ''), type: String(a.type || ''), tag: a.tag || '', added: true }); });
+    list.forEach(p => { const e = (pr.edit || {})[p.id]; if (!e) return; ['name', 'desc', 'q', 'tag', 'brand', 'type'].forEach(k => { if (typeof e[k] === 'string') p[k] = e[k]; }); p.hidden = !!e.hidden; });
+    B.products.length = 0; list.forEach(p => B.products.push(p));
+    Object.keys(P).forEach(k => delete P[k]); B.products.forEach(p => { P[p.id] = p; });
+    for (let i = B.products.length - 1; i >= 0; i--) if (B.products[i].hidden) B.products.splice(i, 1);
+    B.featured = Array.isArray(pr.featured) ? pr.featured.filter(id => P[id]) : [];
+    // WK: uitslagen en extra sessies
+    const ses = JSON.parse(JSON.stringify(B.wkBase));
+    (wk.extra || []).forEach(x => { if (x && /^\d{4}-\d{2}-\d{2}$/.test(x.date) && /^\d{2}:\d{2}$/.test(x.time) && Array.isArray(x.m)) ses.push({ date: x.date, time: x.time, round: String(x.round || ''), m: x.m.filter(m => Array.isArray(m) && m.length >= 2).map(m => m.slice(0, 2).map(String)) }); });
+    ses.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    ses.forEach(se => se.m.forEach((m, i) => { const sc = (wk.scores || {})[`${se.date}|${se.time}|${i}`]; if (Array.isArray(sc)) { m.length = 2; if (sc[0] !== '' && sc[0] != null && sc[1] !== '' && sc[1] != null) m.push(+sc[0], +sc[1]); } }));
+    W.sessions.length = 0; ses.forEach(x => W.sessions.push(x));
+    if (wk.updated) W.updated = wk.updated;
+    if (Array.isArray(wk.notes) && wk.notes.length) W.notes = wk.notes.map(String);
+    return true;
+  }
+  B.applyContent = applyContent;
+  // Klik naar bol.com/Amazon tellen (alleen product + winkel, geen persoonsgegevens)
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[data-click]'); if (!a) return;
+    const [id, shop] = a.dataset.click.split('|');
+    try { const body = JSON.stringify({ id, shop: (shop || '').toLowerCase() }); navigator.sendBeacon ? navigator.sendBeacon('/api/click', body) : fetch('/api/click', { method: 'POST', body, keepalive: true }); } catch (err) { }
+  }, true);
+  function loadAdmin() {
+    const go2 = () => B.admin && B.admin.mount($('#adm'), { P, CAT, route: () => route(), applyContent });
+    if (B.admin) return go2();
+    const sc = document.createElement('script'); sc.src = '/assets/js/admin.js'; sc.onload = go2; document.head.appendChild(sc);
+  }
+
   header(); footer();
   fixLinks(document.body);
   favCount();
   route();
+  fetch('/api/content').then(r => r.ok ? r.json() : {}).then(c => {
+    if (!c || !Object.keys(c).length || curKey === 'beheer') return;
+    applyContent(c);
+    const ae = document.activeElement;
+    if (ae && ae.closest && ae.closest('form,input,textarea,select')) return;
+    const y = scrollY; route(); scrollTo(0, y);
+  }).catch(() => { });
 })();
