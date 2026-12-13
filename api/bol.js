@@ -33,7 +33,8 @@ function best(q, results) {
     const t = (r.title || '').toLowerCase();
     if (!r.image || !r.image.url) return;
     if (needDart && !/dart/.test(t)) return;
-    const score = words.reduce((s, w) => s + (t.includes(w) ? 2 : 0), 0) - i * 0.3;
+    const extra = ['dartbord', 'cabinet', 'kabinet', 'cadeau', 'surround', 'dobbel', 'poker'].filter(w => t.includes(w) && !q.toLowerCase().includes(w)).length;
+    const score = words.reduce((s, w) => s + (t.includes(w) ? 2 : 0), 0) - extra * 2.5 - i * 0.3 - t.length / 400;
     if (score > topScore) { top = r; topScore = score; }
   });
   return top;
