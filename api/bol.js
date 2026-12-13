@@ -22,18 +22,35 @@ async function getToken() {
   return token;
 }
 
+/* Kies uit de resultaten het product waarvan de titel het best bij de zoekterm past.
+   Resultaten zonder foto of zonder 'dart' in de titel (als de zoekterm over darts gaat) vallen af. */
+const STOP = new Set(['met', 'voor', 'van', 'de', 'het', 'een', 'en']);
+function best(q, results) {
+  const words = q.toLowerCase().split(/[^a-z0-9à-ü%]+/).filter(w => w.length > 2 && !STOP.has(w));
+  const needDart = /dart/.test(q.toLowerCase());
+  let top = null, topScore = -1;
+  results.forEach((r, i) => {
+    const t = (r.title || '').toLowerCase();
+    if (!r.image || !r.image.url) return;
+    if (needDart && !/dart/.test(t)) return;
+    const score = words.reduce((s, w) => s + (t.includes(w) ? 2 : 0), 0) - i * 0.3;
+    if (score > topScore) { top = r; topScore = score; }
+  });
+  return top;
+}
+
 module.exports = async (req, res) => {
   const q = String((req.query && req.query.q) || '').trim().slice(0, 120);
   if (!q) { res.status(400).json({ error: 'zoekterm (q) ontbreekt' }); return; }
   try {
     const t = await getToken();
-    const params = new URLSearchParams({ 'search-term': q, 'country-code': 'NL', 'page-size': '1', 'include-image': 'true', 'include-offer': 'true' });
+    const params = new URLSearchParams({ 'search-term': q, 'country-code': 'NL', 'page-size': '12', 'include-image': 'true', 'include-offer': 'true' });
     const r = await fetch('https://api.bol.com/marketing/catalog/v1/products/search?' + params, {
       headers: { Authorization: 'Bearer ' + t, 'Accept-Language': 'nl' }
     });
     if (!r.ok) { res.status(502).json({ error: 'bol antwoordde met ' + r.status }); return; }
     const j = await r.json();
-    const p = (j.results || [])[0];
+    const p = best(q, j.results || []);
     res.setHeader('Cache-Control', 'public, s-maxage=21600, stale-while-revalidate=86400');
     res.status(200).json(p ? {
       title: p.title || '',

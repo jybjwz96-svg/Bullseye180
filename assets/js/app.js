@@ -370,7 +370,10 @@
     if (d.image && box && !box.querySelector('img')) {
       const img = new Image(); img.alt = el.dataset.name || ''; img.decoding = 'async';
       img.onload = () => { const svg = box.querySelector('svg'); svg ? svg.replaceWith(img) : box.prepend(img); box.classList.add('photo'); };
-      img.src = d.image;
+      // Probeer een grotere versie van de bol-foto; lukt dat niet, dan de standaardmaat
+      const big = d.image.replace(/\/\d+x\d+\.(jpg|png|webp)$/i, '/550x550.$1');
+      img.onerror = () => { if (img.src !== d.image) img.src = d.image; };
+      img.src = big;
     }
     if (d.url) el.querySelectorAll('a.sb.bol').forEach(a => { a.href = B.shops.bolLink(d.url, el.dataset.name); });
     if (d.price) el.querySelectorAll('.bolprice').forEach(pr => { pr.textContent = 'Bij bol: ' + new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' }).format(d.price); });
