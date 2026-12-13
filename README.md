@@ -6,7 +6,8 @@ Webshop en communityplatform voor de dartsport: professionele dartartikelen plus
 
 - **Homepage**: arena-hero, USP-balk, categoriekaarten, WK-banner, WK Darts live-blok en populaire producten
 - **Webshop (productoverzicht)**: producten van topmerken met filters op merk en type. Elke kaart heeft knoppen naar **bol.com** en **Amazon.nl** (zoeklinks, nog zonder affiliate). Bullseye180 verkoopt zelf niet
-- **WK Darts 2027**: overzicht (info, highlights, prijzengeld), uitslagen met spelerzoeker en programma per sessie
+- **WK Darts 2027**: overzicht (info, highlights, prijzengeld), uitslagen met spelerzoeker, programma per sessie en alle 128 spelers per land met hun status
+- **Dartcounter** (`#dartcounter`): X01-scorer voor 301/501/701 met legs/sets, double out, checkout-tips, gemiddelden, 180's, undo, caller-stem en streammodus met greenscreen voor OBS/Streamlabs
 - Over ons, Contact, FAQ, Disclaimer en Privacy
 
 ## Techniek
@@ -17,7 +18,8 @@ Een statische site in plain HTML, CSS en JavaScript zonder build-stap. Je kunt h
 index.html
 assets/css/styles.css   design system en alle componenten
 assets/js/data.js       producten + zoektermen voor bol/Amazon (B180.shops)
-assets/js/wk.js         WK Darts: sessies, uitslagen, programma, prijzengeld
+assets/js/wk.js         WK Darts: sessies, uitslagen, programma, prijzengeld, spelers per land
+assets/js/counter.js    dartcounter (X01) met checkout-tabel
 assets/js/art.js        iconen, logo en SVG-illustraties (dartbord, pijlen, enz.)
 assets/js/app.js        routing (#hash), productoverzicht, WK-pagina's, zoeken en formulieren
 ```
@@ -35,4 +37,5 @@ Lokaal bekijken: `python3 -m http.server` in deze map, daarna http://localhost:8
 
 - **WK-uitslagen**: zet in `assets/js/wk.js` de score achter een wedstrijd (`['Speler A', 'Speler B', 3, 1]`), voeg nieuwe sessies toe en pas `updated` en `notes` aan.
 - **Affiliate**: pas `B180.shops` in `data.js` aan om je partnercode aan de bol- en Amazon-links toe te voegen.
-- **Producten**: voeg een object toe aan `B180.products` met een `q` (zoekterm voor de winkels).
+- **Producten**: voeg een regel `mk(categorie, merk, naam, zoekterm, omschrijving, {extra})` toe aan `B180.products`.
+- **Productfoto's**: zet `foto: 'assets/img/producten/bestand.jpg'` (eigen foto) of een afbeeldings-URL uit de bol- of Amazon-partnerfeed bij een product. Zonder foto toont de site een illustratie.

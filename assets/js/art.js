@@ -147,7 +147,62 @@
     sharp: () => wrap(`<g transform="rotate(-20 100 100)"><rect x="40" y="80" width="120" height="44" rx="10" fill="#6B7280"/><rect x="40" y="80" width="120" height="16" rx="8" fill="#9CA3AF"/>
       <rect x="54" y="66" width="92" height="20" rx="6" fill="#DC2626"/></g>`)
   };
-  B.productArt = p => (R[p.img.t] || R.case)(p.img);
+  /* ---------- Extra productillustraties ---------- */
+  Object.assign(R, {
+    softtip: o => wrap(`<g transform="translate(100 100) rotate(-40) scale(.78)">${B.dartG({ barrel: '#9CA3AF', ring: o.c || '#DC2626', flight: o.c || '#DC2626', shaft: '#111' })}<path d="M-124 0 L-82 -3.6 L-82 3.6Z" fill="${o.c || '#DC2626'}"/></g>`),
+    points: o => wrap([-30, -15, 0, 15, 30].map((a, i) => `<g transform="rotate(${a} 100 170)"><path d="M100 30 L103 120 L97 120Z" fill="#D8DCE2"/><rect x="95" y="118" width="10" height="34" rx="3" fill="${i % 2 ? '#9CA3AF' : (o.c || '#DC2626')}"/></g>`).join('') + `<circle cx="100" cy="166" r="14" fill="#1A1B1F" stroke="${o.c || '#DC2626'}" stroke-width="3"/>`),
+    cabinet: () => wrap(`<rect x="44" y="26" width="112" height="148" rx="6" fill="#5B3416"/><rect x="50" y="32" width="100" height="136" rx="3" fill="#120A05"/>
+      <g transform="translate(100 96) scale(.22)">${B.boardG({ nums: false })}</g>
+      <path d="M44 26 L10 38 L10 162 L44 174Z" fill="#7A4A22"/><path d="M156 26 L190 38 L190 162 L156 174Z" fill="#7A4A22"/>
+      <rect x="16" y="50" width="22" height="100" fill="#1B2A22"/><rect x="162" y="50" width="22" height="100" fill="#1B2A22"/>
+      <path d="M20 66h14M20 80h14M20 94h14M166 66h14M166 80h14M166 94h14" stroke="#E5E7EB" stroke-opacity=".5" stroke-width="2"/>`),
+    stand: () => wrap(`<g transform="translate(100 62) scale(.2)">${B.boardG({ nums: false })}</g><rect x="96" y="100" width="8" height="70" fill="#4B5563"/>
+      <path d="M100 168 L56 188 M100 168 L144 188 M100 168 L100 190" stroke="#6B7280" stroke-width="7" stroke-linecap="round"/><circle cx="100" cy="168" r="7" fill="#9CA3AF"/>`),
+    pad: () => wrap(`<g transform="rotate(-6 100 100)"><rect x="46" y="24" width="108" height="150" rx="6" fill="#F3EEDF"/><rect x="46" y="24" width="108" height="22" rx="6" fill="#C81E1E"/>
+      ${[56, 70, 84, 98, 112].map(x => `<circle cx="${x}" cy="24" r="4" fill="none" stroke="#6B7280" stroke-width="2.5"/>`).join('')}
+      <path d="M100 52V164M54 66H146" stroke="#0E7A3C" stroke-width="2"/>${[84, 100, 116, 132, 148].map(y => `<path d="M54 ${y}H146" stroke="#CBD5E1"/>`).join('')}
+      <g font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="15" fill="#1F2937" text-anchor="middle"><text x="77" y="62">THUIS</text><text x="123" y="62">UIT</text>
+      <text x="77" y="80">501</text><text x="123" y="80">501</text><text x="77" y="96" fill="#C81E1E">321</text><text x="123" y="96">401</text><text x="77" y="112">181</text><text x="123" y="112">261</text></g></g>
+      <g transform="rotate(32 150 150)"><rect x="140" y="80" width="10" height="90" rx="2" fill="#F5B82E"/><path d="M140 170 L145 182 L150 170Z" fill="#E9DCBF"/></g>`),
+    shirt: o => wrap(`<path d="M70 30 L100 40 L130 30 L170 52 L156 86 L140 80 L140 176 L60 176 L60 80 L44 86 L30 52Z" fill="${o.c || '#111827'}" stroke="rgba(255,255,255,.15)" stroke-width="2"/>
+      ${o.hood ? `<path d="M74 30 Q100 6 126 30 Q100 48 74 30Z" fill="${o.c}" stroke="rgba(255,255,255,.2)" stroke-width="2"/>` : o.polo ? `<path d="M84 32 L100 54 L116 32" fill="none" stroke="${o.a}" stroke-width="5"/><circle cx="100" cy="62" r="2.5" fill="${o.a}"/><circle cx="100" cy="72" r="2.5" fill="${o.a}"/>` : `<path d="M84 33 Q100 48 116 33" fill="none" stroke="${o.a || '#DC2626'}" stroke-width="5"/>`}
+      <path d="M34 60 L60 72 M166 60 L140 72" stroke="${o.a || '#DC2626'}" stroke-width="6"/><path d="M60 140 L140 108 L140 124 L60 156Z" fill="${o.a || '#DC2626'}" opacity=".9"/>
+      <g transform="translate(116 84) scale(.07)">${B.boardG({ nums: false })}</g>`),
+    cap: () => wrap(`<path d="M40 120 Q42 52 104 50 Q160 52 164 120Z" fill="#111827"/><path d="M40 120 Q100 108 196 132 Q150 146 40 128Z" fill="#1F2937"/>
+      <path d="M100 50 L104 120" stroke="#374151" stroke-width="2"/><circle cx="104" cy="50" r="5" fill="#DC2626"/><g transform="translate(86 92) scale(.1)">${B.boardG({ nums: false })}</g>`),
+    party: () => wrap(`${[['1', 56, 78, '#DC2626'], ['8', 100, 62, '#F5B82E'], ['0', 144, 80, '#16A34A']].map(([t, x, y, c]) => `<path d="M${x} ${y + 40} Q${x - 6} ${y + 80} ${100} 188" stroke="#9CA3AF" fill="none" stroke-width="1.5"/><ellipse cx="${x}" cy="${y}" rx="28" ry="36" fill="${c}"/><ellipse cx="${x - 9}" cy="${y - 14}" rx="7" ry="10" fill="#fff" opacity=".35"/><text x="${x}" y="${y + 14}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="40" fill="#0B0C0E">${t}</text>`).join('')}
+      ${[[24, 30, '#F5B82E'], [176, 24, '#DC2626'], [30, 150, '#16A34A'], [172, 150, '#F5B82E'], [150, 30, '#16A34A']].map(([x, y, c]) => `<rect x="${x}" y="${y}" width="8" height="4" fill="${c}" transform="rotate(30 ${x} ${y})"/>`).join('')}`),
+    mug: o => o.glass ? wrap(`<path d="M64 30 L136 30 L128 176 L72 176Z" fill="#F5B82E" opacity=".9"/><path d="M64 30 L136 30 L134 54 L66 54Z" fill="#FFF7E0"/><path d="M64 30 L136 30 L128 176 L72 176Z" fill="none" stroke="#E5E7EB" stroke-width="3"/><g transform="translate(100 116) scale(.12)">${B.boardG({ nums: false })}</g>`)
+      : wrap(`<rect x="48" y="48" width="92" height="118" rx="10" fill="#F8FAFC"/><path d="M140 74 Q178 74 178 106 Q178 138 140 138" fill="none" stroke="#F8FAFC" stroke-width="12"/><g transform="translate(94 106) scale(.16)">${B.boardG({ nums: false })}</g><path d="M70 30 q8 -10 0 -20 M94 32 q8 -10 0 -20 M118 30 q8 -10 0 -20" stroke="#9CA3AF" stroke-width="3" fill="none"/>`),
+    book: () => wrap(`<g transform="rotate(-8 100 100)"><rect x="50" y="22" width="100" height="150" rx="4" fill="#14532D"/><rect x="50" y="22" width="12" height="150" fill="#0B3B20"/>
+      <g transform="translate(106 74) scale(.15)">${B.boardG({ nums: false })}</g><rect x="72" y="118" width="68" height="8" rx="2" fill="#F5B82E"/><rect x="78" y="134" width="56" height="5" rx="2" fill="#E5E7EB" opacity=".7"/><rect x="82" y="146" width="48" height="5" rx="2" fill="#E5E7EB" opacity=".5"/></g>`),
+    kids: o => o.alt ? wrap(`<circle cx="100" cy="100" r="80" fill="#2563EB"/><circle cx="100" cy="100" r="60" fill="#F5B82E"/><circle cx="100" cy="100" r="40" fill="#16A34A"/><circle cx="100" cy="100" r="20" fill="#DC2626"/><circle cx="70" cy="70" r="13" fill="#F97316"/><circle cx="132" cy="112" r="13" fill="#A855F7"/><circle cx="96" cy="142" r="13" fill="#F97316"/>`)
+      : wrap(`<circle cx="100" cy="100" r="82" fill="#111"/>${['#DC2626', '#F5B82E', '#16A34A', '#2563EB', '#F97316', '#A855F7'].map((c, i) => `<circle cx="100" cy="100" r="${76 - i * 12}" fill="${c}"/>`).join('')}<circle cx="100" cy="100" r="6" fill="#fff"/>
+        <g transform="translate(140 60) rotate(135) scale(.32)"><circle cx="-120" cy="0" r="12" fill="#6B7280"/><rect x="-110" y="-6" width="90" height="12" rx="6" fill="#F5B82E"/><path d="M-20 -2 L20 -26 L40 -26 L30 -2Z M-20 2 L20 26 L40 26 L30 2Z" fill="#DC2626"/></g>`),
+    clock: () => wrap(`<g transform="translate(100 100) scale(.44)">${B.boardG()}</g><path d="M100 100 L100 52" stroke="#F8FAFC" stroke-width="6" stroke-linecap="round"/><path d="M100 100 L132 116" stroke="#F8FAFC" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="100" r="7" fill="#F5B82E"/>`),
+    cup: o => o.medal ? wrap(`<path d="M70 20 L100 90 L130 20 L114 20 L100 60 L86 20Z" fill="#DC2626"/><path d="M86 20 L100 60 L114 20" fill="#16A34A"/><circle cx="100" cy="128" r="44" fill="#F5B82E"/><circle cx="100" cy="128" r="34" fill="none" stroke="#B7791F" stroke-width="3"/><g transform="translate(100 128) scale(.14)">${B.boardG({ nums: false })}</g>`)
+      : `<svg viewBox="-14 -10 120 130" aria-hidden="true">${B.trophy.replace(/<svg[^>]*>|<\/svg>/g, '')}</svg>`
+  });
+  const ledOrig = R.led;
+  R.led = o => o && o.off ? wrap(`<circle cx="100" cy="100" r="88" fill="#0B0C0E" stroke="#26282D" stroke-width="2"/><g transform="translate(100 100) scale(.36)">${B.boardG({ nums: false })}</g><circle cx="100" cy="100" r="78" fill="none" stroke="#000" stroke-width="10" opacity=".6"/>`) : ledOrig(o);
+  const scoreOrig = R.score;
+  R.score = o => o && o.w ? wrap(`<rect x="28" y="28" width="144" height="144" rx="8" fill="#9CA3AF"/><rect x="34" y="34" width="132" height="132" rx="4" fill="#F8FAFC"/><path d="M100 42V158M44 62H156" stroke="#1F2937" stroke-width="2"/>
+      <g font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="16" text-anchor="middle"><text x="72" y="56" fill="#C81E1E">THUIS</text><text x="128" y="56" fill="#0E7A3C">UIT</text><text x="72" y="84" fill="#111">501</text><text x="128" y="84" fill="#111">501</text><text x="72" y="108" fill="#111">321</text><text x="128" y="108" fill="#111">360</text></g>
+      <rect x="128" y="148" width="40" height="8" rx="3" fill="#0E7A3C" transform="rotate(-20 148 152)"/>`) : scoreOrig(o);
+
+  const DEF = {
+    dartpijlen: { t: 'dart', barrel: '#9CA3AF', ring: '#DC2626', flight: '#16A34A', shaft: '#111' }, softtip: { t: 'softtip', c: '#DC2626' }, flights: { t: 'flight', c1: '#DC2626', c2: '#111', shape: 'std' },
+    shafts: { t: 'shaft', c: '#111827', a: '#DC2626' }, punten: { t: 'points' }, dartborden: { t: 'board' }, elektronisch: { t: 'eboard' }, cabinets: { t: 'cabinet' }, verlichting: { t: 'led' },
+    matten: { t: 'stand' }, score: { t: 'pad' }, kleding: { t: 'shirt', c: '#111827', a: '#DC2626' }, feest: { t: 'party' }, cases: { t: 'case', c: '#111827', a: '#16A34A' }, cadeaus: { t: 'mug' },
+    boeken: { t: 'book' }, kids: { t: 'kids' }
+  };
+  const escA = v => String(v).replace(/"/g, '&quot;');
+  B.productArt = p => {
+    if (p.foto) return `<img src="${escA(p.foto)}" alt="${escA(p.name)}" loading="lazy" decoding="async">`;
+    const o = p.img || DEF[p.cat] || { t: 'case', c: '#111827', a: '#DC2626' };
+    return (R[o.t] || R.case)(o);
+  };
+  B.catArtOf = id => (R[(DEF[id] || {}).t] || R.case)(DEF[id] || {});
   /* ---------- Categoriebeelden (composities zoals in een productfoto) ---------- */
   const GOLD = { barrel: '#C9A24A', ring: '#2A1E06', shaft: '#0F1115' };
   const flightShape = 'M100 28 L168 70 L160 150 L100 176 L40 150 L32 70 Z';
@@ -200,4 +255,7 @@
       <filter id="fb" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="10"/></filter><filter id="fk"><feGaussianBlur stdDeviation="4"/></filter></defs>
       <rect width="1600" height="700" fill="url(#fhaze)"/>${lights}<g filter="url(#fk)">${bokeh}</g></svg>`;
   };
+  /* Categoriebeelden voor alle categorieën */
+  const catMain = B.catArt;
+  B.catArt = id => ['dartpijlen', 'flights', 'shafts', 'dartborden', 'accessoires'].includes(id) ? catMain(id) : B.catArtOf(id);
 })();

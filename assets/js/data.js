@@ -2,6 +2,8 @@
    Bullseye180.nl — productoverzicht
    Elk product linkt naar een zoekopdracht op bol.com en Amazon.nl.
    Nog zonder affiliate-code: voeg die later toe in B180.shops.
+   Eigen productfoto? Zet `foto: 'assets/img/producten/naam.jpg'`
+   (of een toegestane URL uit een partnerfeed) bij het product.
    ========================================================== */
 window.B180 = window.B180 || {};
 
@@ -10,98 +12,157 @@ B180.shops = {
   amazon: q => 'https://www.amazon.nl/s?k=' + encodeURIComponent(q)
 };
 
+B180.groups = [
+  { name: 'Darts & onderdelen', cats: ['dartpijlen', 'softtip', 'flights', 'shafts', 'punten'] },
+  { name: 'Borden & opstelling', cats: ['dartborden', 'elektronisch', 'cabinets', 'verlichting', 'matten'] },
+  { name: 'Scoren & oefenen', cats: ['score', 'boeken', 'kids'] },
+  { name: 'Kleding & cadeaus', cats: ['kleding', 'feest', 'cases', 'cadeaus'] }
+];
+
 B180.categories = [
-  { id: 'dartpijlen',  name: 'Dartpijlen',  blurb: 'Signature-sets van de toppers' },
-  { id: 'flights',     name: 'Flights',     blurb: 'Standard, slim en meer' },
-  { id: 'shafts',      name: 'Shafts',      blurb: 'Nylon, aluminium en carbon' },
-  { id: 'dartborden',  name: 'Dartborden',  blurb: 'Bristle borden van sisal' },
-  { id: 'accessoires', name: 'Accessoires', blurb: 'Verlichting, cases en matten' }
-];
+  { id: 'dartpijlen', name: 'Dartpijlen', blurb: 'Signature-sets van de toppers', art: 'dart' },
+  { id: 'flights', name: 'Flights', blurb: 'Standard, slim en bedrukt', art: 'flight' },
+  { id: 'shafts', name: 'Shafts', blurb: 'Nylon, aluminium en carbon', art: 'shaft' },
+  { id: 'dartborden', name: 'Dartborden', blurb: 'Bristle borden van sisal', art: 'board' },
+  { id: 'accessoires', name: 'Accessoires', blurb: 'Alles rond je bord', art: 'case', hidden: true },
+  { id: 'softtip', name: 'Softtip darts', blurb: 'Voor elektronische borden', art: 'softtip' },
+  { id: 'punten', name: 'Punten & onderhoud', blurb: 'Punten, slijpers en tools', art: 'points' },
+  { id: 'elektronisch', name: 'Elektronische borden', blurb: 'Automatisch scoren', art: 'eboard' },
+  { id: 'cabinets', name: 'Cabinets & surrounds', blurb: 'Bescherm je muur in stijl', art: 'cabinet' },
+  { id: 'verlichting', name: 'Verlichting', blurb: 'Schaduwvrij darten', art: 'led' },
+  { id: 'matten', name: 'Matten & standaards', blurb: 'Oche, mat en statief', art: 'stand' },
+  { id: 'score', name: 'Scoreborden & blokken', blurb: 'Krijt, whiteboard en scoreblokken', art: 'pad' },
+  { id: 'kleding', name: 'Shirts & kleding', blurb: 'Dartshirts, polo\'s en petten', art: 'shirt' },
+  { id: 'feest', name: 'Ally Pally-feest', blurb: 'Verkleden en WK-sfeer thuis', art: 'party' },
+  { id: 'cases', name: 'Cases & tassen', blurb: 'Je set veilig mee', art: 'case' },
+  { id: 'cadeaus', name: 'Cadeaus & gadgets', blurb: 'Voor elke dartsfan', art: 'mug' },
+  { id: 'boeken', name: 'Boeken & training', blurb: 'Leer van de besten', art: 'book' },
+  { id: 'kids', name: 'Darts voor kinderen', blurb: 'Veilig beginnen', art: 'kids' }
+].filter(c => !c.hidden);
 
-/* q = zoekterm voor bol en Amazon; img = kleuren van de illustratie */
+/* Snelle notatie: [categorie, merk, naam, zoekterm, omschrijving, extra] */
+const mk = (cat, brand, name, q, desc, x = {}) => ({ id: (brand === 'Diverse merken' ? '' : brand + '-') + name, cat, brand, name, q, desc, type: x.type || '', ...x });
+
 B180.products = [
-  // Dartpijlen
-  { id: 'target-littler', cat: 'dartpijlen', brand: 'Target', name: 'Luke Littler steeltip darts', type: 'Tungsten', player: 'Luke Littler', tag: 'WK-favoriet', q: 'Target Luke Littler steeltip darts',
-    img: { t: 'dart', barrel: '#C9A24A', ring: '#14532D', flight: '#16A34A', shaft: '#0B0C0E' },
-    desc: 'De signature-darts van de tweevoudig wereldkampioen. Verkrijgbaar in meerdere gewichten en uitvoeringen.' },
-  { id: 'winmau-vangerwen', cat: 'dartpijlen', brand: 'Winmau', name: 'Michael van Gerwen darts', type: 'Tungsten', player: 'Michael van Gerwen', q: 'Winmau Michael van Gerwen darts',
-    img: { t: 'dart', barrel: '#9AA3AD', ring: '#16A34A', flight: '#22C55E', shaft: '#0B0C0E' },
-    desc: 'De sets van "Mighty Mike" in het kenmerkende groen. Een vaste keuze voor veel Nederlandse darters.' },
-  { id: 'winmau-vanveen', cat: 'dartpijlen', brand: 'Winmau', name: 'Gian van Veen darts', type: 'Tungsten', player: 'Gian van Veen', tag: 'Nieuw', q: 'Winmau Gian van Veen darts',
-    img: { t: 'dart', barrel: '#B8BEC7', ring: '#EA580C', flight: '#F97316', shaft: '#0B0C0E' },
-    desc: 'De signature-darts van de nummer twee van de wereld en finalist van het vorige WK.' },
-  { id: 'winmau-humphries', cat: 'dartpijlen', brand: 'Winmau', name: 'Luke Humphries darts', type: 'Tungsten', player: 'Luke Humphries', q: 'Winmau Luke Humphries darts',
-    img: { t: 'dart', barrel: '#6B7280', ring: '#2563EB', flight: '#1D4ED8', shaft: '#0B0C0E' },
-    desc: 'De nieuwe range van "Cool Hand Luke", die hij zelf mee ontwierp.' },
-  { id: 'reddragon-price', cat: 'dartpijlen', brand: 'Red Dragon', name: 'Gerwyn Price darts', type: 'Tungsten', player: 'Gerwyn Price', q: 'Red Dragon Gerwyn Price darts',
-    img: { t: 'dart', barrel: '#4B5563', ring: '#DC2626', flight: '#B91C1C', shaft: '#0B0C0E' },
-    desc: 'Signature-darts van "The Iceman", de wereldkampioen van 2021.' },
-  { id: 'target-power9five', cat: 'dartpijlen', brand: 'Target', name: 'Phil Taylor Power 9Five', type: 'Tungsten', player: 'Phil Taylor', q: 'Target Power 9Five darts',
-    img: { t: 'dart', barrel: '#9CA3AF', ring: '#111827', flight: '#111827', shaft: '#9CA3AF' },
-    desc: 'De klassieke serie van zestienvoudig wereldkampioen Phil "The Power" Taylor.' },
-  { id: 'harrows-supergrip', cat: 'dartpijlen', brand: 'Harrows', name: 'Supergrip steeltip darts', type: 'Tungsten', q: 'Harrows Supergrip darts',
-    img: { t: 'dart', barrel: '#A8A29E', ring: '#DC2626', flight: '#DC2626', shaft: '#111' },
-    desc: 'Populaire allround-set met veel grip. Een goede stap voor wie van messing naar tungsten gaat.' },
-  { id: 'unicorn-anderson', cat: 'dartpijlen', brand: 'Unicorn', name: 'Gary Anderson darts', type: 'Tungsten', player: 'Gary Anderson', q: 'Unicorn Gary Anderson darts',
-    img: { t: 'dart', barrel: '#CBD5E1', ring: '#1E3A8A', flight: '#1E40AF', shaft: '#0B0C0E' },
-    desc: 'De sets van "The Flying Scotsman", tweevoudig PDC-wereldkampioen.' },
+  // ---------- Dartpijlen ----------
+  mk('dartpijlen', 'Target', 'Luke Littler steeltip darts', 'Target Luke Littler steeltip darts', 'De signature-darts van de tweevoudig wereldkampioen, in meerdere gewichten.', { type: 'Tungsten', player: 'Luke Littler', tag: 'WK-favoriet', img: { t: 'dart', barrel: '#C9A24A', ring: '#14532D', flight: '#16A34A', shaft: '#0B0C0E' } }),
+  mk('dartpijlen', 'Winmau', 'Michael van Gerwen darts', 'Winmau Michael van Gerwen darts', 'De sets van "Mighty Mike" in het kenmerkende groen.', { type: 'Tungsten', player: 'Michael van Gerwen', img: { t: 'dart', barrel: '#9AA3AD', ring: '#16A34A', flight: '#22C55E', shaft: '#0B0C0E' } }),
+  mk('dartpijlen', 'Winmau', 'Gian van Veen darts', 'Winmau Gian van Veen darts', 'De signature-darts van de nummer twee van de wereld.', { type: 'Tungsten', player: 'Gian van Veen', tag: 'Nieuw', img: { t: 'dart', barrel: '#B8BEC7', ring: '#EA580C', flight: '#F97316', shaft: '#0B0C0E' } }),
+  mk('dartpijlen', 'Winmau', 'Luke Humphries darts', 'Winmau Luke Humphries darts', 'De nieuwe range van "Cool Hand Luke", die hij zelf mee ontwierp.', { type: 'Tungsten', player: 'Luke Humphries', img: { t: 'dart', barrel: '#6B7280', ring: '#2563EB', flight: '#1D4ED8', shaft: '#0B0C0E' } }),
+  mk('dartpijlen', 'Red Dragon', 'Gerwyn Price darts', 'Red Dragon Gerwyn Price darts', 'Signature-darts van "The Iceman", wereldkampioen in 2021.', { type: 'Tungsten', player: 'Gerwyn Price', img: { t: 'dart', barrel: '#4B5563', ring: '#DC2626', flight: '#B91C1C', shaft: '#0B0C0E' } }),
+  mk('dartpijlen', 'Red Dragon', 'Peter Wright Snakebite darts', 'Red Dragon Peter Wright Snakebite darts', 'De kleurrijke sets van "Snakebite", tweevoudig wereldkampioen.', { type: 'Tungsten', player: 'Peter Wright', img: { t: 'dart', barrel: '#A3E635', ring: '#7C3AED', flight: '#22C55E', shaft: '#0B0C0E' } }),
+  mk('dartpijlen', 'Target', 'Phil Taylor Power 9Five', 'Target Power 9Five darts', 'De klassieke serie van zestienvoudig wereldkampioen Phil "The Power" Taylor.', { type: 'Tungsten', player: 'Phil Taylor', img: { t: 'dart', barrel: '#9CA3AF', ring: '#111827', flight: '#111827', shaft: '#9CA3AF' } }),
+  mk('dartpijlen', 'Unicorn', 'Gary Anderson darts', 'Unicorn Gary Anderson darts', 'De sets van "The Flying Scotsman", tweevoudig PDC-wereldkampioen.', { type: 'Tungsten', player: 'Gary Anderson', img: { t: 'dart', barrel: '#CBD5E1', ring: '#1E3A8A', flight: '#1E40AF', shaft: '#0B0C0E' } }),
+  mk('dartpijlen', 'Harrows', 'Supergrip steeltip darts', 'Harrows Supergrip darts', 'Populaire allround-set met veel grip.', { type: 'Tungsten', img: { t: 'dart', barrel: '#A8A29E', ring: '#DC2626', flight: '#DC2626', shaft: '#111' } }),
+  mk('dartpijlen', 'Harrows', 'Club Brass darts', 'Harrows messing darts', 'Betaalbare messing darts voor de kroeg of als reserveset.', { type: 'Messing', img: { t: 'dart', barrel: '#D4A84B', ring: '#92400E', flight: '#111', shaft: '#E5E7EB' } }),
+  mk('dartpijlen', 'Diverse merken', '90% tungsten darts 22 gram', 'tungsten darts 22 gram 90%', 'Veel keus in slanke 90% tungsten sets rond de 22 gram.', { type: 'Tungsten', img: { t: 'dart', barrel: '#6B7280', ring: '#DC2626', flight: '#111', shaft: '#0B0C0E' } }),
 
-  // Flights
-  { id: 'harrows-marathon', cat: 'flights', brand: 'Harrows', name: 'Marathon flights', type: 'Polyester', q: 'Harrows Marathon flights',
-    img: { t: 'flight', c1: '#DC2626', c2: '#111', shape: 'std' },
-    desc: 'Extra stevige flights die lang meegaan, ook bij strakke groeperingen.' },
-  { id: 'target-proultra', cat: 'flights', brand: 'Target', name: 'Pro Ultra flights', type: 'Polyester', q: 'Target Pro Ultra flights',
-    img: { t: 'flight', c1: '#111827', c2: '#16A34A', shape: 'kite' },
-    desc: 'Populaire flights in veel vormen en kleuren.' },
-  { id: 'winmau-prism', cat: 'flights', brand: 'Winmau', name: 'Prism Alpha flights', type: 'Polyester', q: 'Winmau Prism Alpha flights',
-    img: { t: 'flight', c1: '#16A34A', c2: '#F8FAFC', shape: 'std' },
-    desc: 'Dikke, duurzame flights van Winmau in diverse designs.' },
-  { id: 'reddragon-hardcore', cat: 'flights', brand: 'Red Dragon', name: 'Hardcore flights', type: 'Polyester', q: 'Red Dragon Hardcore flights',
-    img: { t: 'flight', c1: '#7F1D1D', c2: '#F87171', shape: 'slim' },
-    desc: 'Robuuste flights in standaard- en slimvorm.' },
+  // ---------- Softtip ----------
+  mk('softtip', 'Target', 'Softtip darts', 'Target softtip darts', 'Lichte darts met kunststof punten voor elektronische borden.', { type: 'Softtip' }),
+  mk('softtip', 'Winmau', 'Softtip darts', 'Winmau softtip darts', 'Softtip-sets van Winmau, ook in spelersuitvoering.', { type: 'Softtip', img: { t: 'softtip', c: '#16A34A' } }),
+  mk('softtip', 'Diverse merken', 'Softtip punten (100 stuks)', 'softtip punten 2BA', 'Reservepunten voor softtip darts. Altijd handig om op voorraad te hebben.', { type: 'Punten', img: { t: 'points', c: '#DC2626' } }),
+  mk('softtip', 'Diverse merken', 'Softtip darts set voor beginners', 'softtip darts set', 'Complete instapset voor het elektronische bord.', { type: 'Softtip', img: { t: 'softtip', c: '#2563EB' } }),
 
-  // Shafts
-  { id: 'target-progrip', cat: 'shafts', brand: 'Target', name: 'Pro Grip shafts', type: 'Nylon', q: 'Target Pro Grip shafts',
-    img: { t: 'shaft', c: '#111827', a: '#16A34A' },
-    desc: 'Sterke polycarbonaat shafts die niet snel losdraaien.' },
-  { id: 'harrows-supergrip-shafts', cat: 'shafts', brand: 'Harrows', name: 'Supergrip shafts', type: 'Nylon', q: 'Harrows Supergrip shafts',
-    img: { t: 'shaft', c: '#DC2626', a: '#E5E7EB' },
-    desc: 'Betaalbare shafts in meerdere lengtes en kleuren.' },
-  { id: 'reddragon-nitrotech', cat: 'shafts', brand: 'Red Dragon', name: 'Nitrotech shafts', type: 'Aluminium', q: 'Red Dragon Nitrotech shafts',
-    img: { t: 'shaft', c: '#9CA3AF', a: '#DC2626' },
-    desc: 'Aluminium shafts met een harde coating.' },
-  { id: 'winmau-vecta', cat: 'shafts', brand: 'Winmau', name: 'Vecta shafts', type: 'Composiet', q: 'Winmau Vecta shafts',
-    img: { t: 'shaft', c: '#14532D', a: '#22C55E' },
-    desc: 'Composiet shafts van Winmau: licht en stevig.' },
+  // ---------- Flights ----------
+  mk('flights', 'Harrows', 'Marathon flights', 'Harrows Marathon flights', 'Extra stevige flights die lang meegaan.', { type: 'Polyester', img: { t: 'flight', c1: '#DC2626', c2: '#111', shape: 'std' } }),
+  mk('flights', 'Target', 'Pro Ultra flights', 'Target Pro Ultra flights', 'Populaire flights in veel vormen en kleuren.', { type: 'Polyester', img: { t: 'flight', c1: '#111827', c2: '#16A34A', shape: 'kite' } }),
+  mk('flights', 'Winmau', 'Prism Alpha flights', 'Winmau Prism Alpha flights', 'Dikke, duurzame flights van Winmau.', { type: 'Polyester', img: { t: 'flight', c1: '#16A34A', c2: '#F8FAFC', shape: 'std' } }),
+  mk('flights', 'Red Dragon', 'Hardcore flights', 'Red Dragon Hardcore flights', 'Robuuste flights in standaard- en slimvorm.', { type: 'Polyester', img: { t: 'flight', c1: '#7F1D1D', c2: '#F87171', shape: 'slim' } }),
+  mk('flights', 'Diverse merken', 'Flights met eigen tekst of foto', 'darts flights bedrukken eigen tekst', 'Laat je naam, teamlogo of foto op je flights drukken.', { type: 'Bedrukt', tag: 'Uniek', img: { t: 'flight', c1: '#F5B82E', c2: '#111', shape: 'std' } }),
+  mk('flights', 'Diverse merken', 'Flight protectors', 'darts flight protector', 'Beschermt de achterkant van je flights tegen inslagen.', { type: 'Accessoire', img: { t: 'flight', c1: '#374151', c2: '#9CA3AF', shape: 'slim' } }),
 
-  // Dartborden
-  { id: 'winmau-blade6', cat: 'dartborden', brand: 'Winmau', name: 'Blade 6 dartbord', type: 'Sisal', tag: 'Toernooibord', q: 'Winmau Blade 6 dartbord',
-    img: { t: 'board' },
-    desc: 'Het bekende toernooibord van Winmau, met dunne spider voor minder bounce-outs.' },
-  { id: 'winmau-blade6-triple', cat: 'dartborden', brand: 'Winmau', name: 'Blade 6 Triple Core', type: 'Sisal', q: 'Winmau Blade 6 Triple Core dartbord',
-    img: { t: 'board' },
-    desc: 'Variant van de Blade 6 met een extra dichte kern voor een langere levensduur.' },
-  { id: 'unicorn-eclipse', cat: 'dartborden', brand: 'Unicorn', name: 'Eclipse Pro 2 dartbord', type: 'Sisal', q: 'Unicorn Eclipse Pro 2 dartbord',
-    img: { t: 'board' },
-    desc: 'Professioneel bristle bord van Unicorn met dunne bedrading.' },
-  { id: 'target-protour', cat: 'dartborden', brand: 'Target', name: 'Pro Tour dartbord', type: 'Sisal', q: 'Target Pro Tour dartbord',
-    img: { t: 'board' },
-    desc: 'Degelijk sisal bord van Target voor thuis en in de club.' },
+  // ---------- Shafts ----------
+  mk('shafts', 'Target', 'Pro Grip shafts', 'Target Pro Grip shafts', 'Sterke shafts die niet snel losdraaien.', { type: 'Nylon', img: { t: 'shaft', c: '#111827', a: '#16A34A' } }),
+  mk('shafts', 'Harrows', 'Supergrip shafts', 'Harrows Supergrip shafts', 'Betaalbare shafts in meerdere lengtes en kleuren.', { type: 'Nylon', img: { t: 'shaft', c: '#DC2626', a: '#E5E7EB' } }),
+  mk('shafts', 'Red Dragon', 'Nitrotech shafts', 'Red Dragon Nitrotech shafts', 'Aluminium shafts met een harde coating.', { type: 'Aluminium', img: { t: 'shaft', c: '#9CA3AF', a: '#DC2626' } }),
+  mk('shafts', 'Winmau', 'Vecta shafts', 'Winmau Vecta shafts', 'Composiet shafts van Winmau: licht en stevig.', { type: 'Composiet', img: { t: 'shaft', c: '#14532D', a: '#22C55E' } }),
+  mk('shafts', 'Diverse merken', 'Carbon shafts', 'carbon darts shafts', 'Lichte, buigzame carbon shafts.', { type: 'Carbon', img: { t: 'shaft', c: '#1F2937', a: '#F5B82E' } }),
 
-  // Accessoires
-  { id: 'target-corona', cat: 'accessoires', brand: 'Target', name: 'Corona Vision LED-verlichting', type: 'Verlichting', q: 'Target Corona Vision dartbord verlichting',
-    img: { t: 'led' },
-    desc: 'Ringverlichting rond je bord voor schaduwvrij darten.' },
-  { id: 'winmau-plasma', cat: 'accessoires', brand: 'Winmau', name: 'Plasma dartbordverlichting', type: 'Verlichting', q: 'Winmau Plasma dartbord verlichting',
-    img: { t: 'led' },
-    desc: 'LED-verlichting van Winmau die om het bord heen valt.' },
-  { id: 'dartmat', cat: 'accessoires', brand: 'Diverse merken', name: 'Dartmat met oche', type: 'Rubber', q: 'dartmat met oche',
-    img: { t: 'mat' },
-    desc: 'Beschermt je vloer en geeft meteen de juiste werpafstand aan.' },
-  { id: 'dartcase', cat: 'accessoires', brand: 'Diverse merken', name: 'Dartcase', type: 'Case', q: 'dartcase darts etui',
-    img: { t: 'case', c: '#111827', a: '#DC2626' },
-    desc: 'Bewaar je pijlen, flights en shafts veilig onderweg.' },
-  { id: 'scorebord', cat: 'accessoires', brand: 'Diverse merken', name: 'Krijtscorebord', type: 'Scorebord', q: 'darts scorebord krijt',
-    img: { t: 'score' },
-    desc: 'Klassiek krijtbord voor 501 en cricket.' }
-];
+  // ---------- Punten & onderhoud ----------
+  mk('punten', 'Diverse merken', 'Steeltip vervangpunten', 'darts steeltip punten vervangen', 'Nieuwe punten voor je tungsten set, met of zonder grip.', { type: 'Punten' }),
+  mk('punten', 'Diverse merken', 'Puntenslijper', 'darts puntenslijper', 'Houd je punten scherp en grijpvast.', { type: 'Onderhoud', img: { t: 'sharp' } }),
+  mk('punten', 'Diverse merken', 'Darts tool (puntentrekker)', 'darts tool point remover', 'Om punten te verwisselen en vastzittende shafts los te krijgen.', { type: 'Onderhoud', img: { t: 'points', c: '#F5B82E' } }),
+  mk('punten', 'Diverse merken', 'O-ringen voor shafts', 'darts o-ringen shafts', 'Voorkomt dat je shafts losdraaien tijdens het gooien.', { type: 'Onderhoud', img: { t: 'points', c: '#16A34A' } }),
+
+  // ---------- Dartborden ----------
+  mk('dartborden', 'Winmau', 'Blade 6 dartbord', 'Winmau Blade 6 dartbord', 'Het bekende toernooibord, met dunne spider voor minder bounce-outs.', { type: 'Sisal', tag: 'Toernooibord', img: { t: 'board' } }),
+  mk('dartborden', 'Winmau', 'Blade 6 Triple Core', 'Winmau Blade 6 Triple Core dartbord', 'Variant met een extra dichte kern voor een langere levensduur.', { type: 'Sisal', img: { t: 'board' } }),
+  mk('dartborden', 'Winmau', 'Blade 6 Dual Core', 'Winmau Blade 6 Dual Core dartbord', 'Twee lagen sisal voor betere grip van je pijlen.', { type: 'Sisal', img: { t: 'board' } }),
+  mk('dartborden', 'Unicorn', 'Eclipse Pro 2 dartbord', 'Unicorn Eclipse Pro 2 dartbord', 'Professioneel bristle bord met dunne bedrading.', { type: 'Sisal', img: { t: 'board' } }),
+  mk('dartborden', 'Target', 'Pro Tour dartbord', 'Target Pro Tour dartbord', 'Degelijk sisal bord voor thuis en in de club.', { type: 'Sisal', img: { t: 'board' } }),
+  mk('dartborden', 'Harrows', 'Dartbord', 'Harrows dartbord sisal', 'Sisal borden van Harrows in verschillende prijsklassen.', { type: 'Sisal', img: { t: 'board' } }),
+
+  // ---------- Elektronisch ----------
+  mk('elektronisch', 'Diverse merken', 'Elektronisch dartbord met display', 'elektronisch dartbord', 'Houdt automatisch de score bij, met tientallen spellen.', { type: 'Elektronisch' }),
+  mk('elektronisch', 'Granboard', 'Smart dartbord met app', 'Granboard dartbord', 'Speel online tegen anderen via de app.', { type: 'Elektronisch', tag: 'Online spelen' }),
+  mk('elektronisch', 'Diverse merken', 'Elektronisch dartbord met cabinet', 'elektronisch dartbord cabinet', 'Bord en kast in één, ideaal voor de mancave.', { type: 'Elektronisch' }),
+
+  // ---------- Cabinets & surrounds ----------
+  mk('cabinets', 'Diverse merken', 'Houten dartbord cabinet', 'dartbord cabinet hout', 'Een kast met deurtjes rond je bord, vaak met krijtbord erin.', { type: 'Cabinet' }),
+  mk('cabinets', 'Winmau', 'Dartbord surround', 'Winmau dartbord surround', 'Ring om je bord die je muur en pijlen beschermt.', { type: 'Surround', img: { t: 'led', off: true } }),
+  mk('cabinets', 'Diverse merken', 'Complete dartset met cabinet', 'dartbord set compleet cabinet pijlen', 'Bord, kast en pijlen in één pakket. Direct beginnen.', { type: 'Set', tag: 'Compleet' }),
+  mk('cabinets', 'Diverse merken', 'Muurbescherming', 'dartbord muurbescherming', 'Bescherm je muur tegen missers buiten het bord.', { type: 'Bescherming' }),
+
+  // ---------- Verlichting ----------
+  mk('verlichting', 'Target', 'Corona Vision LED-verlichting', 'Target Corona Vision dartbord verlichting', 'Ringverlichting rond je bord voor schaduwvrij darten.', { type: 'LED-ring' }),
+  mk('verlichting', 'Winmau', 'Plasma dartbordverlichting', 'Winmau Plasma dartbord verlichting', 'LED-verlichting die om het bord heen valt.', { type: 'LED-ring' }),
+  mk('verlichting', 'Diverse merken', 'LED-ring voor dartbord', 'dartbord verlichting led ring', 'Betaalbare LED-ringen in allerlei uitvoeringen.', { type: 'LED-ring' }),
+  mk('verlichting', 'Diverse merken', 'Dartbord spot', 'dartbord lamp spot', 'Losse spot boven je bord.', { type: 'Spot' }),
+
+  // ---------- Matten & standaards ----------
+  mk('matten', 'Diverse merken', 'Dartmat met oche', 'dartmat met oche', 'Beschermt je vloer en geeft meteen de juiste werpafstand aan.', { type: 'Mat', img: { t: 'mat' } }),
+  mk('matten', 'Diverse merken', 'Mobiele dartstandaard', 'dartbord standaard verrijdbaar', 'Darten zonder te boren: zet je bord op een standaard.', { type: 'Standaard', tag: 'Zonder boren' }),
+  mk('matten', 'Diverse merken', 'Oche-lijn sticker', 'darts oche sticker werplijn', 'Werplijn om op de vloer te plakken.', { type: 'Oche', img: { t: 'mat' } }),
+
+  // ---------- Scoren ----------
+  mk('score', 'Diverse merken', 'Darts scoreblok', 'darts scoreblok', 'Schrijfblokken met kolommen voor 501 en andere spellen.', { type: 'Schrijfblok', tag: 'Populair' }),
+  mk('score', 'Diverse merken', 'Scorekaarten 501', 'darts scorekaarten 501', 'Losse scorekaarten voor competitie en toernooien.', { type: 'Schrijfblok' }),
+  mk('score', 'Diverse merken', 'Krijtscorebord', 'darts scorebord krijt', 'Klassiek krijtbord voor 501 en cricket.', { type: 'Krijtbord', img: { t: 'score' } }),
+  mk('score', 'Diverse merken', 'Whiteboard scorebord', 'darts whiteboard scorebord', 'Uitwisbaar scorebord met stiften, zonder krijtstof.', { type: 'Whiteboard', img: { t: 'score', w: true } }),
+  mk('score', 'Diverse merken', 'Elektronisch scorebord', 'elektronisch darts scorebord', 'Digitaal scorebord dat zelf aftelt.', { type: 'Elektronisch' }),
+  mk('score', 'Diverse merken', 'Checkout-tabel poster', 'darts checkout poster', 'Alle finishes van 170 tot 2 aan de muur.', { type: 'Poster' }),
+  mk('score', 'Diverse merken', 'Krijt en stiften', 'krijt voor krijtbord', 'Voorraad voor je scorebord.', { type: 'Toebehoren' }),
+
+  // ---------- Kleding ----------
+  mk('kleding', 'Diverse merken', 'Dartshirt heren', 'darts shirt heren', 'Sportieve dartshirts in de stijl van de profs.', { type: 'Shirt', img: { t: 'shirt', c: '#111827', a: '#DC2626' } }),
+  mk('kleding', 'Diverse merken', 'Dartshirt dames', 'darts shirt dames', 'Dartshirts in dameslijn.', { type: 'Shirt', img: { t: 'shirt', c: '#14532D', a: '#F5B82E' } }),
+  mk('kleding', 'Diverse merken', 'Darts polo', 'darts polo shirt', 'Nette polo voor competitie of toernooi.', { type: 'Polo', img: { t: 'shirt', c: '#1E3A8A', a: '#F8FAFC', polo: true } }),
+  mk('kleding', 'Diverse merken', 'Teamshirts laten bedrukken', 'darts teamshirt bedrukken', 'Zet je teamnaam en bijnamen op de rug.', { type: 'Teamshirt', tag: 'Voor teams', img: { t: 'shirt', c: '#7F1D1D', a: '#F5B82E' } }),
+  mk('kleding', 'Diverse merken', 'Grappig darts T-shirt', 'darts t-shirt grappig', 'Voor op de dartsavond of als cadeau.', { type: 'T-shirt', img: { t: 'shirt', c: '#F5B82E', a: '#111' } }),
+  mk('kleding', 'Diverse merken', 'Darts hoodie', 'darts hoodie', 'Lekker warm in de kroeg of op de tribune.', { type: 'Hoodie', img: { t: 'shirt', c: '#1F2937', a: '#16A34A', hood: true } }),
+  mk('kleding', 'Diverse merken', 'Darts pet', 'darts pet', 'Petten met dartsprint.', { type: 'Pet', img: { t: 'cap' } }),
+
+  // ---------- Ally Pally-feest ----------
+  mk('feest', 'Diverse merken', 'Opblaasbaar kostuum', 'opblaasbaar kostuum volwassenen', 'Het echte Ally Pally-gevoel: hoe gekker, hoe beter.', { type: 'Verkleden', tag: 'WK-sfeer' }),
+  mk('feest', 'Diverse merken', 'Verkleedpak heren', 'verkleedkleding heren', 'Superhelden, bananen of kerstmannen: kies je outfit voor de WK-avond.', { type: 'Verkleden' }),
+  mk('feest', 'Diverse merken', '180-bordjes voor supporters', 'darts 180 bord supporter', 'Houd ze omhoog bij elke maximum.', { type: 'Supporter' }),
+  mk('feest', 'Diverse merken', 'Darts feestversiering', 'darts feest versiering', 'Slingers, ballonnen en meer voor een dartsfeest.', { type: 'Versiering' }),
+  mk('feest', 'Diverse merken', 'Kerstmuts met lampjes', 'kerstmuts met lampjes', 'Onmisbaar tijdens het WK rond de kerst.', { type: 'Verkleden' }),
+
+  // ---------- Cases & tassen ----------
+  mk('cases', 'Diverse merken', 'Dartcase', 'dartcase darts etui', 'Bewaar je pijlen, flights en shafts veilig onderweg.', { type: 'Case', img: { t: 'case', c: '#111827', a: '#DC2626' } }),
+  mk('cases', 'Diverse merken', 'Darts koffer', 'darts koffer', 'Ruime koffer voor meerdere sets en accessoires.', { type: 'Koffer', img: { t: 'case', c: '#1F2937', a: '#F5B82E' } }),
+  mk('cases', 'Diverse merken', 'Darts wallet', 'darts wallet', 'Plat etui dat in je jaszak past.', { type: 'Wallet', img: { t: 'case', c: '#14532D', a: '#22C55E' } }),
+  mk('cases', 'Diverse merken', 'Darts rugzak', 'darts tas rugzak', 'Neem je spullen mee naar de club.', { type: 'Tas' }),
+
+  // ---------- Cadeaus ----------
+  mk('cadeaus', 'Diverse merken', 'Darts mok', 'darts mok', 'Je koffie in dartsstijl.', { type: 'Mok' }),
+  mk('cadeaus', 'Diverse merken', 'Dartbord klok', 'dartbord klok', 'Wandklok in de vorm van een dartbord.', { type: 'Klok', img: { t: 'clock' } }),
+  mk('cadeaus', 'Diverse merken', 'Darts bierglas', 'darts bierglas', 'Proost op je volgende 180.', { type: 'Glas', img: { t: 'mug', glass: true } }),
+  mk('cadeaus', 'Diverse merken', 'Darts sleutelhanger', 'darts sleutelhanger', 'Kleine pijl of mini-dartbord aan je sleutels.', { type: 'Gadget' }),
+  mk('cadeaus', 'Diverse merken', 'Darts trofee', 'darts trofee', 'Prijzen voor je eigen toernooi of competitie.', { type: 'Trofee', img: { t: 'cup' } }),
+  mk('cadeaus', 'Diverse merken', 'Darts medailles', 'darts medaille', 'Medailles voor winnaars en kampioenen.', { type: 'Trofee', img: { t: 'cup', medal: true } }),
+  mk('cadeaus', 'Diverse merken', 'Darts cadeaupakket', 'darts cadeau', 'Leuke cadeaus voor elke dartsliefhebber.', { type: 'Cadeau', tag: 'Cadeautip' }),
+
+  // ---------- Boeken & training ----------
+  mk('boeken', 'Diverse merken', 'Boeken over darts', 'darts boek', 'Biografieën en verhalen uit de dartswereld.', { type: 'Boek' }),
+  mk('boeken', 'Diverse merken', 'Phil Taylor boek', 'Phil Taylor boek', 'Het verhaal van de grootste darter aller tijden.', { type: 'Boek', player: 'Phil Taylor' }),
+  mk('boeken', 'Diverse merken', 'Darts trainingsboek', 'darts training boek', 'Oefeningen en tips om beter te worden.', { type: 'Training' }),
+  mk('boeken', 'Diverse merken', 'Oefenring voor de triple', 'darts oefenring', 'Ring die het bord verkleint: dwingt je om precies te gooien.', { type: 'Training', img: { t: 'led', off: true } }),
+
+  // ---------- Kinderen ----------
+  mk('kids', 'Diverse merken', 'Magnetisch dartbord', 'magnetisch dartbord kinderen', 'Veilig darten met magnetische pijlen.', { type: 'Magnetisch', tag: 'Veilig' }),
+  mk('kids', 'Diverse merken', 'Klittenband dartbord', 'klittenband dartbord', 'Ballen die blijven plakken: leuk voor de kleinsten.', { type: 'Klittenband', img: { t: 'kids', alt: true } }),
+  mk('kids', 'Diverse merken', 'Elektronisch dartbord voor kinderen', 'elektronisch dartbord kinderen', 'Softtip-bord met geluidjes en automatische score.', { type: 'Elektronisch', img: { t: 'eboard' } }),
+  mk('kids', 'Diverse merken', 'Dartpijlen voor kinderen', 'dartpijlen kinderen', 'Lichte sets voor jonge darters.', { type: 'Softtip', img: { t: 'softtip', c: '#F59E0B' } })
+].map(p => ({ ...p, id: p.id.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') }));

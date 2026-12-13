@@ -85,3 +85,142 @@ B180.wk = {
     'Jack Drayton verrast met 3-0 tegen reekshoofd Cameron Menzies.'
   ]
 };
+
+/* Alle 128 deelnemers met land (bron: kwalificatielijst Sporting Life) */
+B180.wk.players = `Luke Littler|England
+Gian van Veen|Netherlands
+Gerwyn Price|Wales
+Luke Humphries|England
+Jonny Clayton|Wales
+Michael van Gerwen|Netherlands
+Ross Smith|England
+James Wade|England
+Nathan Aspinall|England
+Stephen Bunting|England
+Wessel Nijman|Netherlands
+Martin Schindler|Germany
+Josh Rock|Northern Ireland
+Ryan Searle|England
+Danny Noppert|Netherlands
+Chris Dobey|England
+Kevin Doets|Netherlands
+Gary Anderson|Scotland
+Luke Woodhouse|England
+Jermaine Wattimena|Netherlands
+Krzysztof Ratajski|Poland
+Damon Heta|Australia
+Dirk van Duijvenbode|Netherlands
+Rob Cross|England
+Cameron Menzies|Scotland
+Niels Zonneveld|Netherlands
+Ryan Joyce|England
+Andrew Gilding|England
+William O'Connor|Ireland
+Niko Springer|Germany
+Daryl Gurney|Northern Ireland
+Joe Cullen|England
+Dave Chisnall|England
+Ricardo Pietreczko|Germany
+Mike De Decker|Belgium
+Peter Wright|Scotland
+Michael Smith|England
+Karel Sedlacek|Czechia
+Justin Hood|England
+Jeffrey de Graaf|Sweden
+Cristo Reyes|Spain
+Sebastian Bialecki|Poland
+Kim Huybrechts|Belgium
+Beau Greaves|England
+Maik Kuivenhoven|Netherlands
+Charlie Manby|England
+Richard Veenstra|Netherlands
+Tom Bissell|England
+Mickey Mansell|Ireland
+Brendan Dolan|Ireland
+Tom Sykes|England
+Mensur Suljovic|Austria
+Tommy Morris|England
+Rob Owen|Wales
+Gabriel Clemens|Germany
+Max Hopp|Germany
+Keane Barry|Ireland
+Bradley Brooks|England
+Callan Rydz|England
+James Hurrell|England
+Connor Scutt|England
+Joe Hunt|England
+Madars Razma|Latvia
+Alan Soutar|Scotland
+Darius Labanauskas|Lithuania
+Scott Williams|England
+Ritchie Edhouse|England
+Christian Kist|Netherlands
+Mario Vandenbogaerde|Belgium
+Darryl Pilgrim|England
+Jimmy van Schie|Netherlands
+Ian White|England
+Raymond van Barneveld|Netherlands
+Lukas Wenig|Germany
+Jim Long|Canada
+Adam Gawlas|Czechia
+Alexander Merkx|Netherlands
+Owen Bates|England
+Jurjen van der Velde|Netherlands
+Henry Coates|England
+Cam Crabtree|England
+Jamai van den Herik|Netherlands
+Jack Drayton|England
+Leon Weber|Germany
+Derek Coulson|Wales
+Daniel Klose|Germany
+Archie Self|England
+Lisa Ashton|England
+Fallon Sherrock|England
+Gemma Hayter|England
+Vicky Pruim|Sweden
+Motomu Sakai|Japan
+Lihao Wen|China
+Nitin Kumar|India
+Paolo Nebrida|Philippines
+Kam Weng Cheng|Macau
+Ryuta Arihara|Japan
+Christian Perez|Philippines
+Haruki Muramatsu|Japan
+Lok Yin Lee|Hong Kong
+Man Lok Leung|Hong Kong
+Stef Kosters|Netherlands
+Jose Marques|Portugal
+Kaya Baysal|Turkiye
+David Fidler|Czechia
+Dawid Herberg|Poland
+Paul Krohne|Germany
+Andras Borbely|Hungary
+Carl Wilson|England
+Gary Mawson|USA
+David Cameron|Canada
+Adam Sevada|USA
+Fred Krueger|USA
+Brayden Hall|Canada
+Jesus Salate|Argentina
+Anton Ostlund|Sweden
+Daniel Larsson|Sweden
+Cor Dekker|Norway
+Mal Cuming|Australia
+Raymond Smith|Australia
+Brody Klinge|Australia
+Ben Robb|New Zealand
+David Munyua|Kenya
+Rudie van Staden|South Africa
+Ricky Evans|England
+Jeffrey de Zwaan|Netherlands
+Rusty-Jake Rodriguez|Austria
+Greg Ritchie|`.split('\n').map(l => l.split('|'));
+
+B180.wk.countryNames = {
+  England: ['Engeland', '🏴󠁧󠁢󠁥󠁮󠁧󠁿'], Netherlands: ['Nederland', '🇳🇱'], Wales: ['Wales', '🏴󠁧󠁢󠁷󠁬󠁳󠁿'], Germany: ['Duitsland', '🇩🇪'], 'Northern Ireland': ['Noord-Ierland', '🇬🇧'],
+  Scotland: ['Schotland', '🏴󠁧󠁢󠁳󠁣󠁴󠁿'], Poland: ['Polen', '🇵🇱'], Australia: ['Australië', '🇦🇺'], Ireland: ['Ierland', '🇮🇪'], Belgium: ['België', '🇧🇪'], Czechia: ['Tsjechië', '🇨🇿'],
+  Sweden: ['Zweden', '🇸🇪'], Spain: ['Spanje', '🇪🇸'], Austria: ['Oostenrijk', '🇦🇹'], Latvia: ['Letland', '🇱🇻'], Lithuania: ['Litouwen', '🇱🇹'], Canada: ['Canada', '🇨🇦'],
+  Japan: ['Japan', '🇯🇵'], China: ['China', '🇨🇳'], India: ['India', '🇮🇳'], Philippines: ['Filipijnen', '🇵🇭'], Macau: ['Macau', '🇲🇴'], 'Hong Kong': ['Hongkong', '🇭🇰'],
+  Portugal: ['Portugal', '🇵🇹'], Turkiye: ['Turkije', '🇹🇷'], Hungary: ['Hongarije', '🇭🇺'], USA: ['Verenigde Staten', '🇺🇸'], Argentina: ['Argentinië', '🇦🇷'], Norway: ['Noorwegen', '🇳🇴'],
+  'New Zealand': ['Nieuw-Zeeland', '🇳🇿'], Kenya: ['Kenia', '🇰🇪'], 'South Africa': ['Zuid-Afrika', '🇿🇦'], '': ['Land onbekend', '🎯']
+};
