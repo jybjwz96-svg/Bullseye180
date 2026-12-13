@@ -56,7 +56,12 @@
     return `M${x1} ${y1}A${r2} ${r2} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 0 0 ${x4} ${y4}Z`;
   }
   /* Bord gecentreerd op 0,0 met straal 200 (incl. nummerring) */
+  const boardCache = {};
   B.boardG = function (opt = {}) {
+    const key = JSON.stringify(opt);
+    return boardCache[key] || (boardCache[key] = drawBoard(opt));
+  };
+  function drawBoard(opt) {
     const dark = opt.dark || '#16171A', cream = opt.cream || '#E9DCBF', red = opt.red || '#C81E1E', green = opt.green || '#0E7A3C';
     let s = `<circle r="200" fill="#0B0C0E"/><circle r="198" fill="none" stroke="#2A2D33" stroke-width="2"/>`;
     ORDER.forEach((n, i) => {
@@ -77,7 +82,7 @@
     s += `<path d="${w}" stroke="#C9CDD3" stroke-opacity=".55" stroke-width=".8"/>`;
     s += [170, 162, 107, 99, 16, 6.4].map(r => `<circle r="${r}" fill="none" stroke="#C9CDD3" stroke-opacity=".55" stroke-width=".8"/>`).join('');
     return s;
-  };
+  }
 
   /* ---------- Dartpijl (liggend, punt op x=-120) ---------- */
   B.dartG = function (o) {
