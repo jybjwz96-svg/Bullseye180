@@ -140,7 +140,7 @@ B180.products = [
   mk('kleding', 'Diverse merken', 'Teamshirts laten bedrukken', 'darts teamshirt bedrukken', 'Zet je teamnaam en bijnamen op de rug.', { type: 'Teamshirt', tag: 'Voor teams', img: { t: 'shirt', c: '#7F1D1D', a: '#F5B82E' } }),
   mk('kleding', 'Diverse merken', 'Grappig darts T-shirt', 'darts t-shirt grappig', 'Voor op de dartsavond of als cadeau.', { type: 'T-shirt', img: { t: 'shirt', c: '#F5B82E', a: '#111' } }),
   mk('kleding', 'Diverse merken', 'Darts hoodie', 'darts hoodie', 'Lekker warm in de kroeg of op de tribune.', { type: 'Hoodie', img: { t: 'shirt', c: '#1F2937', a: '#16A34A', hood: true } }),
-  mk('kleding', 'Diverse merken', 'Darts pet', 'darts pet', 'Petten met dartsprint.', { type: 'Pet', img: { t: 'cap' } }),
+  mk('kleding', 'Diverse merken', 'Darts pet', 'darts pet cap', 'Petten met dartsprint.', { type: 'Pet', img: { t: 'cap' } }),
 
   // ---------- Ally Pally-feest ----------
   mk('feest', 'Diverse merken', 'Opblaasbaar kostuum', 'opblaasbaar kostuum volwassenen', 'Het echte Ally Pally-gevoel: hoe gekker, hoe beter.', { type: 'Verkleden', tag: 'WK-sfeer' }),
