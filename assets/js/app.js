@@ -20,13 +20,45 @@
   const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   const S = { f: null, wq: '', hubTab: 0 };
 
+  /* ---------- Toast (feedback na acties) ---------- */
+  let toastT;
+  B.toast = (msg, link) => {
+    const t = $('#toast'); if (!t) return;
+    t.innerHTML = `${I('check')}<span>${esc(msg)}</span>${link ? `<a href="${link[0]}">${esc(link[1])}</a>` : ''}`;
+    t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3200);
+  };
+
+  /* ---------- Favorieten (producten en WK-spelers), bewaard op dit apparaat ---------- */
+  const FKEY = 'b180.fav';
+  const FAV = {
+    all() { try { const f = JSON.parse(localStorage.getItem(FKEY) || '{}'); return { p: f.p || [], s: f.s || [] }; } catch (e) { return { p: [], s: [] }; } },
+    has(t, id) { return this.all()[t].includes(id); },
+    toggle(t, id) {
+      const f = this.all(), on = !f[t].includes(id);
+      f[t] = on ? [id].concat(f[t]) : f[t].filter(x => x !== id);
+      try { localStorage.setItem(FKEY, JSON.stringify(f)); } catch (e) { }
+      favCount(); return on;
+    },
+    clear() { try { localStorage.removeItem(FKEY); } catch (e) { } favCount(); }
+  };
+  function favCount() { const b = $('#favBadge'); if (b) { const f = FAV.all(), n = f.p.length + f.s.length; b.textContent = n || ''; } }
+  const favBtn = (t, id, label) => `<button class="fav ${FAV.has(t, id) ? 'on' : ''}" data-a="fav" data-t="${t}" data-id="${esc(id)}" aria-pressed="${FAV.has(t, id)}" aria-label="${esc(label)} ${FAV.has(t, id) ? 'uit favorieten halen' : 'als favoriet bewaren'}">${I('heart')}</button>`;
+
+  /* ---------- WK-spelers: slug, land, plaatsing ---------- */
+  const pslug = n => n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const PLAYERS = W.players.map(([name, country], i) => ({ name, country, slug: pslug(name), oom: i < 40 ? i + 1 : 0 }));
+  const PBY = Object.fromEntries(PLAYERS.map(p => [p.slug, p]));
+  const PBYNAME = Object.fromEntries(PLAYERS.map(p => [p.name, p]));
+  const flagOf = c => (W.countryNames[c] || ['', '🎯'])[1];
+  const landOf = c => (W.countryNames[c] || ['Land onbekend'])[0];
+
   /* ======================================================
      HEADER / FOOTER
      ====================================================== */
   const NAV = [
     { h: 'home', l: 'Home', ic: 'home' },
     { h: 'webshop', l: 'Webshop', ic: 'cart', mega: true },
-    { h: 'wk', l: 'WK Darts', ic: 'trophy', dd: [['wk', 'Overzicht', 'Highlights & info', 'target'], ['wk-uitslagen', 'Uitslagen', 'Alle gespeelde partijen', 'chart'], ['wk-programma', 'Programma', 'Wie speelt wanneer', 'cal'], ['wk-landen', 'Spelers per land', 'Alle 128 deelnemers', 'users']] },
+    { h: 'wk', l: 'WK Darts', ic: 'trophy', dd: [['wk', 'Overzicht', 'Highlights & info', 'target'], ['wk-uitslagen', 'Uitslagen', 'Alle gespeelde partijen', 'chart'], ['wk-programma', 'Programma', 'Wie speelt wanneer', 'cal'], ['wk-ranglijst', 'Ranglijst', 'Plaatsing en status', 'trophy'], ['wk-landen', 'Spelers per land', 'Alle 128 deelnemers', 'users']] },
     { h: 'dartcounter', l: 'Dartcounter', ic: 'target' },
     { h: 'over-ons', l: 'Over ons', ic: 'info' },
     { h: 'contact', l: 'Contact', ic: 'mail' }
@@ -48,6 +80,7 @@
       <ul class="nav">${nav}</ul>
       <div class="hdr-tools">
         <button class="ibtn" data-a="msearch" aria-label="Zoeken">${I('search')}</button>
+        <a class="ibtn" href="#mijn" aria-label="Mijn Bullseye: favorieten en statistieken">${I('heart')}<span class="badge" id="favBadge"></span></a>
         <button class="ibtn only-m" data-a="menu" aria-label="Menu">${I('menu')}</button>
       </div></div>
       <div class="wrap msearch"><div class="search" role="search">${I('search')}<label class="sr" for="q">Zoeken</label>
@@ -56,8 +89,8 @@
     $('#mnavp').innerHTML = `<div class="panel-h"><a class="logo" href="#home">${B.logoHtml(false)}</a><button class="ibtn" data-a="close" aria-label="Sluiten">${I('x')}</button></div>
       <nav class="mnav"><a href="#home">Home</a>
       <details><summary>Webshop ${I('chev')}</summary><div class="sub"><a href="#webshop">Alle producten</a>${B.categories.map(c => `<a href="#webshop-${c.id}">${c.name}</a>`).join('')}</div></details>
-      <details open><summary>WK Darts 2027 ${I('chev')}</summary><div class="sub"><a href="#wk">Overzicht</a><a href="#wk-uitslagen">Uitslagen</a><a href="#wk-programma">Programma</a><a href="#wk-landen">Spelers per land</a></div></details>
-      <a href="#dartcounter">Dartcounter</a><a href="#over-ons">Over ons</a><a href="#contact">Contact</a></nav>`;
+      <details open><summary>WK Darts 2027 ${I('chev')}</summary><div class="sub"><a href="#wk">Overzicht</a><a href="#wk-uitslagen">Uitslagen</a><a href="#wk-programma">Programma</a><a href="#wk-ranglijst">Ranglijst</a><a href="#wk-landen">Spelers per land</a></div></details>
+      <a href="#dartcounter">Dartcounter</a><a href="#mijn">Mijn Bullseye</a><a href="#over-ons">Over ons</a><a href="#contact">Contact</a></nav>`;
   }
   function footer() {
     $('#ftr').innerHTML = `<div class="dr"></div><footer class="ftr"><div class="wrap">
@@ -65,8 +98,8 @@
         <div class="about"><a class="logo" href="#home">${B.logoHtml()}</a>
           <p>Dartartikelen van topmerken op één plek, plus alles over het WK Darts. Je bestelt direct bij bol.com of Amazon.</p></div>
         <div><h4>Webshop</h4><ul>${['dartpijlen', 'dartborden', 'score', 'kleding', 'feest', 'cadeaus'].map(id => `<li><a href="#webshop-${id}">${CAT[id].name}</a></li>`).join('')}<li><a href="#webshop">Alle categorieën</a></li></ul></div>
-        <div><h4>WK Darts</h4><ul><li><a href="#wk">Overzicht</a></li><li><a href="#wk-uitslagen">Uitslagen</a></li><li><a href="#wk-programma">Programma</a></li><li><a href="#wk-landen">Spelers per land</a></li></ul></div>
-        <div><h4>Bullseye180</h4><ul><li><a href="#dartcounter">Dartcounter</a></li><li><a href="#over-ons">Over ons</a></li><li><a href="#contact">Contact</a></li><li><a href="#faq">Veelgestelde vragen</a></li></ul></div>
+        <div><h4>WK Darts</h4><ul><li><a href="#wk">Overzicht</a></li><li><a href="#wk-uitslagen">Uitslagen</a></li><li><a href="#wk-programma">Programma</a></li><li><a href="#wk-ranglijst">Ranglijst</a></li><li><a href="#wk-landen">Spelers per land</a></li></ul></div>
+        <div><h4>Bullseye180</h4><ul><li><a href="#dartcounter">Dartcounter</a></li><li><a href="#mijn">Mijn Bullseye</a></li><li><a href="#over-ons">Over ons</a></li><li><a href="#contact">Contact</a></li><li><a href="#faq">Veelgestelde vragen</a></li></ul></div>
         <div class="news"><h4>Nieuwsbrief</h4><p class="mute" style="font-size:15px">Nieuwe producten en WK-updates als eerste in je inbox.</p>
           <form class="nl" data-form="news" novalidate><label class="sr" for="nlmail">E-mailadres</label><input id="nlmail" type="email" placeholder="jouw@email.nl" required><button class="btn btn-gold" type="submit">Aanmelden</button></form>
           <div class="nl-msg" aria-live="polite"></div></div>
@@ -86,12 +119,12 @@
       ${B.shops.extra(p.cat).map(x => `<a class="sb ex" style="background:${esc(x.color || '#374151')}" href="${esc(x.url(p.q))}" target="_blank" rel="noopener nofollow sponsored">${big ? 'Bekijk bij ' : ''}${esc(x.name)} ${I('arrow')}</a>`).join('')}</div>`;
   const chips = p => [p.type, p.player && 'Speler: ' + p.player].filter(Boolean);
   function pcard(p) {
-    return `<article class="pcard" data-q="${esc(p.q)}" data-name="${esc(p.name)}"><a class="pimg" href="#product-${p.id}" aria-label="${esc(p.brand + ' ' + p.name)}">${B.productArt(p)}${p.tag ? `<span class="ptag ${p.tag === 'WK-favoriet' ? '' : 'new'}">${esc(p.tag)}</span>` : ''}</a>
+    return `<article class="pcard" data-q="${esc(p.q)}" data-name="${esc(p.name)}">${favBtn('p', p.id, p.name)}<a class="pimg" href="#product-${p.id}" aria-label="${esc(p.brand + ' ' + p.name)}">${B.productArt(p)}${p.tag ? `<span class="ptag ${p.tag === 'WK-favoriet' ? '' : 'new'}">${esc(p.tag)}</span>` : ''}</a>
       <div class="pbody"><span class="pbrand">${esc(p.brand)}</span><a class="pname" href="#product-${p.id}">${esc(p.name)}</a>
       <div class="pspec">${chips(p).map(s => `<span>${esc(s)}</span>`).join('')}</div><span class="bolprice"></span>${shopBtns(p)}</div></article>`;
   }
   const seedSplit = n => { const m = /^\((\d+)\)\s*(.*)$/.exec(n); return m ? [m[2], m[1]] : [n, '']; };
-  const pname = n => { const [nm, sd] = seedSplit(n); return `${esc(nm)}${sd ? `<sup>${sd}</sup>` : ''}`; };
+  const pname = n => { const [nm, sd] = seedSplit(n); const pl = PBYNAME[nm]; const fav = FAV.has('s', pslug(nm)); return `${pl ? `<a class="pn${fav ? ' fv' : ''}" href="#wk-speler-${pl.slug}">` : ''}${esc(nm)}${pl ? '</a>' : ''}${sd ? `<sup>${sd}</sup>` : ''}`; };
   const played = m => m.length > 2;
   function mrow(m) {
     if (!played(m)) return `<div class="mrow up"><span class="t r">${pname(m[0])}</span><span class="sc vs">vs</span><span class="t">${pname(m[1])}</span></div>`;
@@ -109,7 +142,7 @@
   const playedSessions = () => W.sessions.filter(s => s.m.some(played)).slice().reverse();
   const upcomingSessions = () => W.sessions.filter(s => !sessPlayed(s));
   const updatedTxt = () => { const [d, t] = W.updated.split('T'); return `Bijgewerkt op ${fDate(d, true)} om ${t} uur. ${W.sources}.`; };
-  const wkNav = on => `<div class="subnav">${[['wk', 'Overzicht', 'target'], ['wk-uitslagen', 'Uitslagen', 'chart'], ['wk-programma', 'Programma', 'cal'], ['wk-landen', 'Landen', 'users']].map(([h, l, ic]) => `<a href="#${h}" class="${on === h ? 'on' : ''}">${I(ic)}${l}</a>`).join('')}</div>`;
+  const wkNav = on => `<div class="subnav">${[['wk', 'Overzicht', 'target'], ['wk-uitslagen', 'Uitslagen', 'chart'], ['wk-programma', 'Programma', 'cal'], ['wk-ranglijst', 'Ranglijst', 'trophy'], ['wk-landen', 'Landen', 'users']].map(([h, l, ic]) => `<a href="#${h}" class="${on === h ? 'on' : ''}">${I(ic)}${l}</a>`).join('')}</div>`;
   const wkFacts = () => `<div class="facts">${[['cal', 'Data', W.dates], ['pin', 'Locatie', W.venue], ['trophy', 'Titelverdediger', W.champion], ['euro', 'Prijzengeld', gbp(W.prizeTotal) + ' totaal']].map(([ic, k, v]) => `<div>${I(ic)}<span>${k}<b>${esc(v)}</b></span></div>`).join('')}</div>`;
 
   /* ======================================================
@@ -152,6 +185,7 @@
       <div class="p2"><div class="slg"><span class="st">Jouw darts.</span><span class="gt">Onze passie.</span></div>${B.promoBoard()}</div>
     </section>
 
+    ${favBanner()}
     <section class="sec hub"><div class="wrap">
       <div class="sec-head"><div><h2>WK Darts <span class="gr">live</span></h2><p>${esc(W.dates)} in ${esc(W.venue)}.</p></div><a class="link" href="#wk">Alles over het WK ${I('arrow')}</a></div>
       <div class="hub-tabs" role="tablist">${tabs.map((t, i) => `<button role="tab" class="${i === S.hubTab ? 'on' : ''}" data-a="hubtab" data-i="${i}">${t}</button>`).join('')}</div>
@@ -173,6 +207,14 @@
       <div class="sec-head"><div><h2>Populair</h2><p>De darts van de WK-sterren en de beste borden.</p></div><a class="link" href="#webshop">Bekijk alles ${I('arrow')}</a></div>
       <div class="pgrid four">${featured.map(pcard).join('')}</div>
     </div></section>`;
+  }
+
+  function favBanner() {
+    const favs = FAV.all().s.map(sl => PBY[sl]).filter(Boolean); if (!favs.length) return '';
+    const items = favs.map(p => { const ms = playerMatches(p.name); const nx = ms.find(x => !played(x.m)), last = ms.filter(x => played(x.m)).pop(); return { p, nx, last }; });
+    return `<section class="favband"><div class="wrap"><div class="favband-h">${I('heart')}<b>Jouw favorieten</b><a class="link" href="#mijn">Beheren ${I('arrow')}</a></div><div class="favband-row">${items.map(({ p, nx, last }) => {
+      const txt = nx ? `${nx.s.date === today ? '<em>Vandaag</em> ' : fDate(nx.s.date) + ' '}${nx.s.time} uur tegen ${esc(seedSplit(nx.m[1 - nx.i])[0])}` : last ? `${(last.i === 0 ? last.m[2] > last.m[3] : last.m[3] > last.m[2]) ? 'Won' : 'Verloor'} ${last.m[2 + last.i]}-${last.m[3 - last.i]} van ${esc(seedSplit(last.m[1 - last.i])[0])}` : 'Volgende ronde nog niet bekend';
+      return `<a class="fb" href="#wk-speler-${p.slug}"><span class="flag">${flagOf(p.country)}</span><span><b>${esc(p.name)}</b><small>${txt}</small></span></a>`; }).join('')}</div></div></section>`;
   }
 
   /* ======================================================
@@ -225,9 +267,9 @@
     return `<div class="wrap" style="padding-top:24px">${crumb([['home', 'Home'], ['webshop', 'Webshop'], ['webshop-' + c.id, c.name], ['', p.name]])}</div>
     <div class="wrap pdp" data-q="${esc(p.q)}" data-name="${esc(p.name)}"><div><div class="pdp-img">${B.productArt(p)}</div></div>
       <div class="pdp-info"><span class="pill">${esc(p.brand)}</span>${p.tag ? ` <span class="pill ${p.tag === 'WK-favoriet' ? 'live' : 'gold'}">${esc(p.tag)}</span>` : ''}
-        <h1>${esc(p.name)}</h1>
+        <div class="pdp-title"><h1>${esc(p.name)}</h1>${favBtn('p', p.id, p.name)}</div>
         <span class="bolprice big"></span>
-        <p class="pdp-desc">${esc(p.desc)}</p>
+        <p class="pdp-desc">${esc(p.desc)}</p>${p.player && PLAYERS.find(x => x.name === p.player) ? `<a class="player-link" href="#wk-speler-${pslug(p.player)}">${I('trophy')} ${esc(p.player)} op het WK Darts 2027 ${I('arrow')}</a>` : ''}
         ${shopBtns(p, true)}
         <p class="note" style="margin-top:12px">Je komt op de zoekresultaten van de winkel. Daar zie je de actuele prijs, de gewichten en de levertijd. Bullseye180 verkoopt zelf niet.</p>
         <table class="spec-t"><tbody>${rows.map(([k, v]) => `<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>
@@ -281,7 +323,7 @@
     for (const s of W.sessions) for (const m of s.m) {
       const i = [seedSplit(m[0])[0], seedSplit(m[1])[0]].indexOf(name);
       if (i < 0) continue;
-      if (!played(m)) return ['up', `Speelt ${fDate(s.date)}`];
+      if (!played(m)) return ['up', s.date === today ? `Speelt vandaag ${s.time}` : `Speelt ${fDate(s.date)}`];
       const won = i === 0 ? m[2] > m[3] : m[3] > m[2];
       return won ? ['in', 'Door naar ronde 2'] : ['out', 'Uitgeschakeld'];
     }
@@ -307,8 +349,116 @@
       <div class="countries" id="clist">${list.map(([c, ns]) => countryCard(c, ns)).join('')}</div>
       <p class="sample">Status na de laatst bijgewerkte uitslagen. ${updatedTxt()}</p></div>`;
   }
-  function chip(n) { const [k, t] = status(n); return `<a class="pl ${k}" href="#wk-uitslagen" data-wqset="${esc(n)}" title="${t}"><b>${esc(n)}</b><small>${t}</small></a>`; }
+  function chip(n) { const [k, t] = status(n); return `<a class="pl ${k}${FAV.has('s', pslug(n)) ? ' fv' : ''}" href="#wk-speler-${pslug(n)}" title="${t}"><b>${esc(n)}</b><small>${t}</small></a>`; }
   function countryCard(c, ns) { const [nm, fl] = CN[c] || [c, '🎯']; return `<article class="country" data-k="${esc((nm + ' ' + ns.join(' ')).toLowerCase())}"><div class="country-h"><span class="flag">${fl}</span><b>${esc(nm)}</b><span class="pill">${ns.length} ${ns.length === 1 ? 'speler' : 'spelers'}</span></div><div class="pl-chips">${ns.map(chip).join('')}</div></article>`; }
+
+  /* ---------- WK-spelersprofiel ---------- */
+  function playerMatches(name) {
+    const out = [];
+    W.sessions.forEach(sess => sess.m.forEach(m => { const i = [seedSplit(m[0])[0], seedSplit(m[1])[0]].indexOf(name); if (i >= 0) out.push({ s: sess, m, i }); }));
+    return out;
+  }
+  function pageWKPlayer(slug) {
+    const pl = PBY[slug]; if (!pl) return page404();
+    const ms = playerMatches(pl.name), [st, stTxt] = status(pl.name);
+    const seed = ms.length ? seedSplit(ms[0].m[ms[0].i])[1] : '';
+    const mates = PLAYERS.filter(x => x.country === pl.country && x.slug !== pl.slug);
+    const darts = B.products.filter(p => p.player === pl.name);
+    const facts = [['pin', 'Land', `${flagOf(pl.country)} ${landOf(pl.country)}`], ['trophy', 'Order of Merit', pl.oom ? '#' + pl.oom : 'Buiten de top 40'], ['target', 'Reekshoofd', seed ? '#' + seed : 'Niet geplaatst'], ['chart', 'Status', stTxt]];
+    return phead(`${esc(pl.name)}`, `Speler op het WK Darts 2027 · ${flagOf(pl.country)} ${landOf(pl.country)}`, [['home', 'Home'], ['wk', 'WK Darts'], ['wk-landen', 'Spelers'], ['', pl.name]],
+      `<div class="prof-act">${favBtn('s', pl.slug, pl.name).replace('class="fav', 'class="fav big')}<span class="pill ${st === 'in' ? 'green' : st === 'out' ? 'live' : 'gold'}">${stTxt}</span></div>
+      <div class="facts">${facts.map(([ic, k, v]) => `<div>${I(ic)}<span>${k}<b>${esc(v)}</b></span></div>`).join('')}</div>`)
+      + `<div class="wrap wk"><div class="wk-grid">
+        <section><div class="sec-head"><h2>Wedstrijden</h2></div>
+          ${ms.length ? ms.map(({ s: ss, m }) => `<article class="sess"><div class="sess-h"><div><b>${fDate(ss.date, true)}</b><span>${ss.time} uur · ${ss.round}</span></div>${sessLabel(ss)}</div>${mrow(m)}</article>`).join('') : '<div class="empty"><h3>Nog geen wedstrijden bekend</h3><p>Het programma van de volgende ronde volgt.</p></div>'}
+        </section>
+        <section>
+          ${darts.length ? `<div class="sec-head"><h2>Gooi met zijn pijlen</h2></div><div class="pgrid">${darts.map(pcard).join('')}</div>` : ''}
+          <div class="card" style="margin-top:${darts.length ? 18 : 0}px"><div class="card-h"><h3>${flagOf(pl.country)} Ook uit ${esc(landOf(pl.country))}</h3><span class="pill">${mates.length}</span></div>
+            <div class="pl-chips">${mates.length ? mates.map(m => chip(m.name)).join('') : '<p class="mute">Geen andere spelers uit dit land.</p>'}</div></div>
+        </section></div>
+        <p class="sample">${updatedTxt()}</p></div>`;
+  }
+
+  /* ---------- WK-ranglijst (Order of Merit top 40 bij de start) ---------- */
+  function pageWKRanking() {
+    const top = PLAYERS.filter(p => p.oom).sort((a, b) => a.oom - b.oom);
+    const counts = { in: 0, out: 0, up: 0 }; top.forEach(p => counts[status(p.name)[0]]++);
+    return phead('Rang<span class="gt">lijst</span>', 'De top 40 van de PDC Order of Merit bij de start van het WK, met hun status in het toernooi.', [['home', 'Home'], ['wk', 'WK Darts'], ['', 'Ranglijst']], wkNav('wk-ranglijst'))
+      + `<div class="wrap wk">
+      <div class="statrow">${[['Nog in de race', counts.in + counts.up, 'g'], ['Al door naar ronde 2', counts.in, 'g'], ['Uitgeschakeld', counts.out, 'r'], ['Nog te spelen', counts.up, '']].map(([k, v, c]) => `<div class="stat ${c}"><span>${k}</span><b>${v}</b><i style="width:${v / 40 * 100}%"></i></div>`).join('')}</div>
+      <div class="rank">${top.map(p => { const [k, t] = status(p.name); return `<a class="rk ${k}" href="#wk-speler-${p.slug}"><span class="rk-n">${p.oom}</span><span class="rk-f">${flagOf(p.country)}</span><span class="rk-name"><b>${esc(p.name)}</b><small>${esc(landOf(p.country))}</small></span><span class="rk-st">${t}</span>${FAV.has('s', p.slug) ? `<span class="rk-fav">${I('heart')}</span>` : ''}</a>`; }).join('')}</div>
+      <p class="sample">Volgorde volgens de kwalificatielijst (Order of Merit top 40) van Sporting Life. ${updatedTxt()}</p></div>`;
+  }
+
+  /* ======================================================
+     MIJN BULLSEYE: favorieten, dartcounter-statistieken, instellingen
+     Alles wordt alleen op dit apparaat bewaard (geen account nodig).
+     ====================================================== */
+  const nl2 = n => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',');
+  function counterStats() {
+    const by = {};
+    B.counterHistory().forEach(m => m.players.forEach(p => {
+      const k = p.name.trim().toLowerCase(); if (!k) return;
+      const a = by[k] = by[k] || { name: p.name.trim(), n: 0, w: 0, pts: 0, darts: 0, best: 0, n180: 0, n140: 0, n100: 0, hiCo: 0, bestLeg: 0, legs: 0, f9: [], avgs: [] };
+      a.n++; if (p.won) a.w++; a.pts += p.pts; a.darts += p.darts; a.best = Math.max(a.best, p.avg); a.n180 += p.n180; a.n140 += p.n140; a.n100 += p.n100;
+      a.hiCo = Math.max(a.hiCo, p.hiCo || 0); if (p.bestLeg) a.bestLeg = a.bestLeg ? Math.min(a.bestLeg, p.bestLeg) : p.bestLeg; a.legs += p.legsWon || 0;
+      if (p.f9) a.f9.push(p.f9); a.avgs.unshift({ v: p.avg, d: m.date });
+    }));
+    return Object.values(by).map(a => ({ ...a, avg: a.darts ? a.pts / a.darts * 3 : 0, f9avg: a.f9.length ? a.f9.reduce((x, y) => x + y, 0) / a.f9.length : 0 })).sort((x, y) => y.n - x.n);
+  }
+  function chartSvg(vals) {
+    if (vals.length < 2) return '<div class="empty small"><p>Speel minstens twee wedstrijden om je voortgang te zien.</p></div>';
+    const W2 = 600, H = 200, pad = 28, max = Math.ceil(Math.max(...vals) / 10) * 10, min = Math.max(0, Math.floor(Math.min(...vals) / 10) * 10 - 10);
+    const x = i => pad + i * (W2 - pad * 2) / (vals.length - 1), y = v => H - pad - (v - min) / (max - min || 1) * (H - pad * 2);
+    const pts = vals.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    const grid = [min, (min + max) / 2, max].map(g => `<line x1="${pad}" x2="${W2 - pad}" y1="${y(g)}" y2="${y(g)}" stroke="#26282D"/><text x="4" y="${y(g) + 4}" fill="#9AA1AD" font-size="11">${Math.round(g)}</text>`).join('');
+    return `<svg class="chart" viewBox="0 0 ${W2} ${H}" role="img" aria-label="Gemiddelde per wedstrijd, van ${nl2(vals[0])} naar ${nl2(vals[vals.length - 1])}">${grid}
+      <polyline points="${pad},${H - pad} ${pts} ${W2 - pad},${H - pad}" fill="rgba(14,122,60,.18)" stroke="none"/><polyline points="${pts}" fill="none" stroke="#22C55E" stroke-width="3" stroke-linejoin="round"/>
+      ${vals.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="${i === vals.length - 1 ? 6 : 3.5}" fill="${i === vals.length - 1 ? '#F5B82E' : '#22C55E'}"><title>${nl2(v)}</title></circle>`).join('')}</svg>`;
+  }
+  function pageMijn() {
+    const f = FAV.all(), favP = f.p.map(id => P[id]).filter(Boolean), favS = f.s.map(sl => PBY[sl]).filter(Boolean);
+    const st = counterStats(), hist = B.counterHistory();
+    S.mPlayer = S.mPlayer && st.find(x => x.name === S.mPlayer) ? S.mPlayer : (st[0] || {}).name;
+    const me = st.find(x => x.name === S.mPlayer);
+    const nextOf = name => { const m = playerMatches(name).find(x => !played(x.m)); return m ? `${fDate(m.s.date)} · ${m.s.time} uur tegen ${esc(seedSplit(m.m[1 - m.i])[0])}` : status(name)[1]; };
+    return phead('Mijn <span class="gt">Bullseye</span>', 'Je favorieten, je dartcounter-statistieken en je instellingen. Alles staat alleen op dit apparaat, je hebt geen account nodig.', [['home', 'Home'], ['', 'Mijn Bullseye']],
+      `<div class="subnav scrollx">${[['m-stats', 'Statistieken', 'chart'], ['m-spelers', 'Favoriete spelers', 'trophy'], ['m-producten', 'Favoriete producten', 'heart'], ['m-inst', 'Instellingen', 'filter']].map(([h, l, ic]) => `<a href="#${h}" data-keep>${I(ic)}${l}</a>`).join('')}</div>`)
+      + `<div class="wrap mijn">
+      <section id="m-stats"><div class="sec-head"><div><h2>Dartcounter-statistieken</h2><p>Na elke wedstrijd in de <a class="link" href="#dartcounter">dartcounter</a> verschijnen hier je cijfers.</p></div>
+        ${st.length ? `<label class="mselect"><span class="sr">Kies speler</span><select class="sel" data-mplayer>${st.map(x => `<option ${x.name === S.mPlayer ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>` : ''}</div>
+        ${me ? `<div class="statgrid">${[['Gemiddelde', nl2(me.avg), 'gold'], ['Beste gemiddelde', nl2(me.best), ''], ['First 9', me.f9avg ? nl2(me.f9avg) : '–', ''], ['Gewonnen', `${me.w} / ${me.n}`, 'green', me.n ? me.w / me.n * 100 : 0], ["180's", me.n180, 'red'], ['140+', me.n140, ''], ['Hoogste finish', me.hiCo || '–', 'gold'], ['Beste leg', me.bestLeg ? me.bestLeg + ' pijlen' : '–', '']]
+          .map(([k, v, c, pct]) => `<div class="scard ${c}"><span>${k}</span><b>${v}</b>${pct != null ? `<div class="prog"><i style="width:${pct}%"></i></div>` : ''}</div>`).join('')}</div>
+          <div class="card chart-card"><div class="card-h"><h3>${I('chart')}Voortgang: gemiddelde per wedstrijd</h3><span class="pill">laatste ${Math.min(20, me.avgs.length)}</span></div>${chartSvg(me.avgs.slice(-20).map(a => a.v))}</div>
+          ${st.length > 1 ? compareHtml(st) : ''}
+          <div class="card"><div class="card-h"><h3>${I('list')}Gespeelde wedstrijden</h3><span class="pill">${hist.length}</span></div>
+            <div class="hist">${hist.slice(0, 30).map(m => `<div class="hrow"><span class="hd">${new Date(m.date).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' })}<small>${m.start}</small></span><span class="hp">${m.players.map(p => `<b class="${p.won ? 'w' : ''}">${esc(p.name)} <small>${nl2(p.avg)}</small></b>`).join('<i>vs</i>')}</span><button class="ibtn" data-a="delmatch" data-id="${m.id}" aria-label="Wedstrijd verwijderen">${I('trash')}</button></div>`).join('')}</div></div>`
+        : `<div class="empty"><h3>Nog geen wedstrijden gespeeld</h3><p>Speel een potje in de dartcounter: je gemiddelden, 180's, finishes en voortgang verschijnen dan hier.</p><a class="btn btn-gold" href="#dartcounter">${I('target')} Start de dartcounter</a></div>`}
+      </section>
+      <section id="m-spelers"><div class="sec-head"><h2>Favoriete spelers</h2><a class="link" href="#wk-ranglijst">Spelers zoeken ${I('arrow')}</a></div>
+        ${favS.length ? `<div class="favs">${favS.map(p => { const [k] = status(p.name); return `<a class="favp ${k}" href="#wk-speler-${p.slug}"><span class="flag">${flagOf(p.country)}</span><span><b>${esc(p.name)}</b><small>${nextOf(p.name)}</small></span></a>`; }).join('')}</div>`
+        : `<div class="empty"><h3>Nog geen favoriete spelers</h3><p>Tik op het hartje bij een speler. Op de homepage zie je dan direct wanneer jouw favorieten spelen.</p><a class="btn btn-gold" href="#wk-ranglijst">Naar de ranglijst</a></div>`}</section>
+      <section id="m-producten"><div class="sec-head"><h2>Favoriete producten</h2><a class="link" href="#webshop">Naar de webshop ${I('arrow')}</a></div>
+        ${favP.length ? `<div class="pgrid four">${favP.map(pcard).join('')}</div>` : `<div class="empty"><h3>Nog geen favoriete producten</h3><p>Tik op het hartje bij een product om je verlanglijstje te maken.</p><a class="btn btn-gold" href="#webshop">Naar de webshop</a></div>`}</section>
+      <section id="m-inst"><div class="sec-head"><h2>Instellingen</h2></div>
+        <div class="card settings">
+          <div class="set"><div><b>Gegevens op dit apparaat</b><span>${hist.length} wedstrijden · ${f.p.length + f.s.length} favorieten</span></div><button class="btn btn-line btn-sm" data-a="export">Kopieer als back-up</button></div>
+          <div class="set"><div><b>Favorieten wissen</b><span>Haalt alle hartjes weg.</span></div><button class="btn btn-line btn-sm" data-a="clearfav" data-confirm="0">Wissen</button></div>
+          <div class="set"><div><b>Dartcounter-geschiedenis wissen</b><span>Verwijdert alle gespeelde wedstrijden en statistieken.</span></div><button class="btn btn-line btn-sm" data-a="clearhist" data-confirm="0">Wissen</button></div>
+        </div></section>
+      </div>`;
+  }
+  function compareHtml(st) {
+    S.cA = S.cA && st.find(x => x.name === S.cA) ? S.cA : st[0].name;
+    S.cB = S.cB && st.find(x => x.name === S.cB) && S.cB !== S.cA ? S.cB : (st.find(x => x.name !== S.cA) || {}).name;
+    const a = st.find(x => x.name === S.cA), b = st.find(x => x.name === S.cB);
+    const rows = [['Gemiddelde', a.avg, b.avg, nl2], ['Beste gemiddelde', a.best, b.best, nl2], ['Winstpercentage', a.n ? a.w / a.n * 100 : 0, b.n ? b.w / b.n * 100 : 0, v => Math.round(v) + '%'], ["180's", a.n180, b.n180, v => v], ['Hoogste finish', a.hiCo, b.hiCo, v => v || '–']];
+    const sel = (k, cur) => `<select class="sel" data-cmp="${k}">${st.map(x => `<option ${x.name === cur ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>`;
+    return `<div class="card cmp"><div class="card-h"><h3>${I('users')}Spelers vergelijken</h3></div>
+      <div class="cmp-sel">${sel('cA', S.cA)}<i>vs</i>${sel('cB', S.cB)}</div>
+      ${rows.map(([k, x, y, f]) => { const t = (x + y) || 1; return `<div class="cmp-r"><b class="${x > y ? 'w' : ''}">${f(x)}</b><div class="cmp-bar"><i class="a" style="width:${x / t * 100}%"></i><i class="b" style="width:${y / t * 100}%"></i></div><b class="${y > x ? 'w' : ''}">${f(y)}</b><span>${k}</span></div>`; }).join('')}</div>`;
+  }
 
   /* ======================================================
      OVERIGE PAGINA'S
@@ -380,22 +530,76 @@
   }
 
   /* ======================================================
+     ROUTER — echte paden (/webshop/dartborden) i.p.v. #-adressen.
+     Intern werken pagina's met een sleutel ('webshop-dartborden');
+     links in de HTML mogen nog als #sleutel geschreven worden:
+     fixLinks() zet ze om naar nette paden.
+     ====================================================== */
+  const NESTED = ['webshop', 'product', 'wk'];
+  function toPath(hash) {
+    const key = decodeURIComponent(hash.replace(/^#/, '')) || 'home';
+    if (key === 'home') return '/';
+    const [base, ...extras] = key.split('--');
+    let path;
+    const m = /^(webshop|product|wk)-(.+)$/.exec(base);
+    if (m) path = '/' + m[1] + '/' + m[2].replace(/^speler-/, 'speler/');
+    else path = '/' + base;
+    const merk = extras.find(x => x.startsWith('b-'));
+    return path + (merk ? '?merk=' + merk.slice(2) : '');
+  }
+  function fromPath(pathname, search) {
+    const parts = pathname.replace(/\/+$/, '').split('/').filter(Boolean).map(decodeURIComponent);
+    if (!parts.length) return 'home';
+    let key = NESTED.includes(parts[0]) && parts[1] ? parts[0] + '-' + parts.slice(1).join('-') : parts.join('-');
+    const merk = new URLSearchParams(search || '').get('merk');
+    return key + (merk ? '--b-' + merk : '');
+  }
+  B.path = toPath;
+  function fixLinks(root) {
+    (root.querySelectorAll ? [root, ...root.querySelectorAll('a[href^="#"]')] : []).forEach(a => {
+      if (a.tagName === 'A' && !a.hasAttribute('data-keep') && a.getAttribute('href') && a.getAttribute('href')[0] === '#' && a.getAttribute('href') !== '#main') a.setAttribute('href', toPath(a.getAttribute('href')));
+    });
+  }
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && fixLinks(n)))).observe(document.body, { childList: true, subtree: true });
+  let curKey = 'home';
+  function go(path, replace) {
+    if (path === location.pathname + location.search) { route(); return; }
+    history[replace ? 'replaceState' : 'pushState'](null, '', path); route();
+  }
+  B.go = go;
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href]');
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank') return;
+    const href = a.getAttribute('href');
+    if (a.hasAttribute('data-keep')) { e.preventDefault(); const t = document.getElementById(href.slice(1)); t && t.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    if (href[0] === '#' && href !== '#main') { e.preventDefault(); go(toPath(href)); return; }
+    if (href[0] === '/' && !/^\/(api|assets)\//.test(href) && !/\.(xml|txt|jpg|png)$/.test(href)) { e.preventDefault(); go(href); }
+  });
+  window.addEventListener('popstate', () => route());
+
+  /* ======================================================
      ROUTER
      ====================================================== */
   const OLD = { uitslagen: 'wk-uitslagen', standen: 'wk', toernooien: 'wk-programma', winkelwagen: 'webshop', afrekenen: 'webshop', bedankt: 'webshop', verzending: 'faq', retourneren: 'faq', voorwaarden: 'disclaimer' };
   function route() {
-    const h = decodeURIComponent(location.hash.slice(1)) || 'home';
-    if (OLD[h]) { location.replace('#' + OLD[h]); return; }
+    // Oude #-links (bijv. gedeeld vóór de overstap) netjes omzetten naar het nieuwe pad
+    if (location.hash && location.hash !== '#main' && /^#[a-z]/.test(location.hash)) { const k = location.hash.slice(1); history.replaceState(null, '', toPath('#' + (OLD[k] || k))); }
+    const h = fromPath(location.pathname, location.search);
+    if (OLD[h]) { history.replaceState(null, '', toPath('#' + OLD[h])); return route(); }
+    curKey = h;
     const [base, ...extras] = h.split('--');
-    let html, nav = base, title, after = null;
-    if (base === 'home') { html = pageHome(); title = 'Dartartikelen & WK Darts'; }
-    else if (base === 'webshop' || base.startsWith('webshop-')) { const cat = CAT[base.slice(8)] ? base.slice(8) : null; html = pageShop(cat, extras); nav = 'webshop'; title = cat ? CAT[cat].name : 'Webshop'; after = () => { $('#sort').value = S.f.sort; renderGrid(); }; }
-    else if (base.startsWith('product-')) { const p = P[base.slice(8)]; html = pageProduct(base.slice(8)); nav = 'webshop'; title = p ? p.brand + ' ' + p.name : 'Product'; }
-    else if (base === 'wk') { html = pageWK(); title = 'WK Darts 2027'; }
-    else if (base === 'wk-uitslagen') { html = pageWKResults(); nav = 'wk'; title = 'WK Darts uitslagen'; after = renderWKResults; }
-    else if (base === 'wk-programma') { html = pageWKProgram(); nav = 'wk'; title = 'WK Darts programma'; }
-    else if (base === 'wk-landen') { html = pageWKCountries(); nav = 'wk'; title = 'WK Darts spelers per land'; }
-    else if (base === 'dartcounter') { html = B.pageCounter(); title = 'Dartcounter'; }
+    let html, nav = base, title, after = null, desc = '';
+    if (base === 'home') { html = pageHome(); title = 'Dartartikelen, WK Darts & dartcounter'; desc = 'Dartartikelen van topmerken via bol.com en Amazon, alles over het WK Darts 2027 en een gratis dartcounter met streammodus.'; }
+    else if (base === 'webshop' || base.startsWith('webshop-')) { const cat = CAT[base.slice(8)] ? base.slice(8) : null; html = pageShop(cat, extras); nav = 'webshop'; title = cat ? CAT[cat].name : 'Webshop'; desc = cat ? `${CAT[cat].name}: ${CAT[cat].blurb.toLowerCase()}. Vergelijk en bestel direct via bol.com of Amazon.` : `${B.products.length} dartproducten van topmerken: pijlen, borden, shirts, scoreblokken en meer, via bol.com en Amazon.`; after = () => { $('#sort').value = S.f.sort; renderGrid(); }; }
+    else if (base.startsWith('product-')) { const p = P[base.slice(8)]; html = pageProduct(base.slice(8)); nav = 'webshop'; title = p ? (p.brand === 'Diverse merken' ? '' : p.brand + ' ') + p.name : 'Product'; desc = p ? p.desc + ' Bekijk prijs en levering bij bol.com of Amazon.' : ''; }
+    else if (base === 'wk') { html = pageWK(); title = 'WK Darts 2027'; desc = 'WK Darts 2027 in Alexandra Palace: laatste uitslagen, programma, opvallende momenten en prijzengeld.'; }
+    else if (base === 'wk-uitslagen') { html = pageWKResults(); nav = 'wk'; title = 'WK Darts uitslagen'; desc = 'Alle uitslagen van het WK Darts 2027, de nieuwste bovenaan. Zoek op speler.'; after = renderWKResults; }
+    else if (base === 'wk-programma') { html = pageWKProgram(); nav = 'wk'; title = 'WK Darts programma'; desc = 'Het programma van het WK Darts 2027: wie speelt wanneer, in Nederlandse tijd.'; }
+    else if (base.startsWith('wk-speler-')) { const pl = PBY[base.slice(10)]; html = pageWKPlayer(base.slice(10)); nav = 'wk'; title = pl ? pl.name + ' op het WK Darts 2027' : 'Speler'; desc = pl ? `${pl.name} (${landOf(pl.country)}) op het WK Darts 2027: wedstrijden, uitslagen, plaatsing en status.` : ''; }
+    else if (base === 'wk-ranglijst') { html = pageWKRanking(); nav = 'wk'; title = 'WK Darts ranglijst'; desc = 'De top 40 van de PDC Order of Merit op het WK Darts 2027, met wie nog in de race is.'; }
+    else if (base === 'mijn') { html = pageMijn(); title = 'Mijn Bullseye'; desc = 'Je favoriete spelers en producten en je dartcounter-statistieken.'; }
+    else if (base === 'wk-landen') { html = pageWKCountries(); nav = 'wk'; title = 'WK Darts spelers per land'; desc = 'Alle 128 spelers van het WK Darts 2027 per land, met Nederland en België voorop.'; }
+    else if (base === 'dartcounter') { html = B.pageCounter(); title = 'Dartcounter (501 scorer)'; desc = 'Gratis online dartcounter voor 301, 501 en 701 met checkout-tips, gemiddelden, 180-teller, caller-stem en streammodus met greenscreen.'; }
     else if (base === 'over-ons') { html = pageAbout(); title = 'Over ons'; }
     else if (base === 'contact') { html = pageContact(); title = 'Contact'; }
     else if (INFO[base]) { html = pageInfo(base); title = INFO[base][0]; }
@@ -403,13 +607,22 @@
     $('#main').innerHTML = html;
     after && after();
     enhance();
-    document.title = `${title} | Bullseye180.nl`;
+    setMeta(`${title} | Bullseye180`, desc || 'Bullseye180: dartartikelen, WK Darts en een gratis dartcounter.', html === page404() ? 'noindex' : '');
     $$('.nav-a').forEach(a => a.classList.toggle('on', a.dataset.nav === nav));
     closeAll(); $('#hdr').classList.remove('sopen');
     const ae = document.activeElement;
     if (ae && ae.closest && ae.closest('.nav')) $('#hdr').classList.add('nomega');
     if (ae && ae !== document.body) ae.blur();
     window.scrollTo(0, 0);
+    document.dispatchEvent(new CustomEvent('b180:route', { detail: base }));
+  }
+
+  function setMeta(title, desc, robots) {
+    document.title = title;
+    const set = (sel, attr, val) => { let el = document.head.querySelector(sel); if (!el) { el = document.createElement(sel.startsWith('link') ? 'link' : 'meta'); const m = /\[(\w+)="([^"]+)"\]/.exec(sel); el.setAttribute(m[1], m[2]); document.head.appendChild(el); } el.setAttribute(attr, val); };
+    const url = location.origin + location.pathname + location.search;
+    set('meta[name="description"]', 'content', desc); set('meta[property="og:title"]', 'content', title); set('meta[property="og:description"]', 'content', desc);
+    set('meta[property="og:url"]', 'content', url); set('link[rel="canonical"]', 'href', url); set('meta[name="robots"]', 'content', robots || 'index,follow');
   }
 
   /* ======================================================
@@ -429,9 +642,9 @@
   const INDEX = [
     ...B.products.map(p => ({ g: 'Producten', l: `${p.brand === 'Diverse merken' ? '' : p.brand + ' '}${p.name}`, s: CAT[p.cat].name, h: '#product-' + p.id, k: `${p.q} ${p.player || ''} ${p.type}`, th: B.productArt(p) })),
     ...B.categories.map(c => ({ g: 'Categorieën', l: c.name, s: c.blurb, h: '#webshop-' + c.id, k: c.name, th: B.catArt(c.id) })),
-    ...W.players.map(([n, c]) => ({ g: 'WK-spelers', l: n, s: (W.countryNames[c] || [c])[0], h: '#wk-uitslagen', k: n + ' ' + (W.countryNames[c] || [c])[0], th: `<span style="font-size:22px">${(W.countryNames[c] || ['', '🎯'])[1]}</span>`, wq: n })),
+    ...W.players.map(([n, c]) => ({ g: 'WK-spelers', l: n, s: (W.countryNames[c] || [c])[0], h: '#wk-speler-' + pslug(n), k: n + ' ' + (W.countryNames[c] || [c])[0], th: `<span style="font-size:22px">${(W.countryNames[c] || ['', '🎯'])[1]}</span>` })),
     ...[...new Set(W.players.map(p => p[1]))].filter(Boolean).map(c => ({ g: 'Landen', l: W.countryNames[c][0], s: W.players.filter(p => p[1] === c).length + ' spelers op het WK', h: '#wk-landen', k: c, th: `<span style="font-size:22px">${W.countryNames[c][1]}</span>` })),
-    ...[['Dartcounter', '#dartcounter', 'target'], ['WK spelers per land', '#wk-landen', 'users'], ['WK Darts overzicht', '#wk', 'target'], ['WK uitslagen', '#wk-uitslagen', 'chart'], ['WK programma', '#wk-programma', 'cal'], ['Contact', '#contact', 'mail'], ['Veelgestelde vragen', '#faq', 'info']].map(([l, h, ic]) => ({ g: 'Pagina\'s', l, s: '', h, k: l, th: I(ic) }))
+    ...[['Dartcounter', '#dartcounter', 'target'], ['Mijn Bullseye (favorieten & statistieken)', '#mijn', 'heart'], ['WK ranglijst', '#wk-ranglijst', 'trophy'], ['WK spelers per land', '#wk-landen', 'users'], ['WK Darts overzicht', '#wk', 'target'], ['WK uitslagen', '#wk-uitslagen', 'chart'], ['WK programma', '#wk-programma', 'cal'], ['Contact', '#contact', 'mail'], ['Veelgestelde vragen', '#faq', 'info']].map(([l, h, ic]) => ({ g: 'Pagina\'s', l, s: '', h, k: l, th: I(ic) }))
   ];
   const hl = (s, q) => { const i = s.toLowerCase().indexOf(q); return i < 0 ? esc(s) : esc(s.slice(0, i)) + '<mark>' + esc(s.slice(i, i + q.length)) + '</mark>' + esc(s.slice(i + q.length)); };
   function suggest(inp) {
@@ -461,7 +674,7 @@
   document.addEventListener('click', e => {
     const sg = e.target.closest('.sugg a');
     if (sg) {
-      if (sg.dataset.wq) { S.wq = sg.dataset.wq; if (location.hash === '#wk-uitslagen') { e.preventDefault(); route(); } }
+      if (sg.dataset.wq) { S.wq = sg.dataset.wq; if (curKey === 'wk-uitslagen') { e.preventDefault(); route(); } }
       $$('.sugg').forEach(s => s.classList.remove('open')); $('#q').value = ''; $('#hdr').classList.remove('sopen');
       return;
     }
@@ -469,6 +682,17 @@
     const pl = e.target.closest('[data-wqset]'); if (pl) { S.wq = pl.dataset.wqset; return; }
     const a = e.target.closest('[data-a]'); if (!a) return;
     switch (a.dataset.a) {
+      case 'fav': { e.preventDefault(); const on = FAV.toggle(a.dataset.t, a.dataset.id);
+        $$(`.fav[data-t="${a.dataset.t}"][data-id="${CSS.escape(a.dataset.id)}"]`).forEach(b => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+        B.toast(on ? (a.dataset.t === 's' ? 'Speler toegevoegd aan je favorieten' : 'Product op je verlanglijst gezet') : 'Uit je favorieten gehaald', on ? ['#mijn', 'Bekijk'] : null);
+        if (curKey === 'mijn') { const y = scrollY; route(); scrollTo(0, y); } break; }
+      case 'delmatch': B.saveCounterHistory(B.counterHistory().filter(m => String(m.id) !== a.dataset.id)); { const y = scrollY; route(); scrollTo(0, y); } B.toast('Wedstrijd verwijderd'); break;
+      case 'export': { const data = JSON.stringify({ favorieten: FAV.all(), wedstrijden: B.counterHistory() });
+        (navigator.clipboard ? navigator.clipboard.writeText(data) : Promise.reject()).then(() => B.toast('Back-up gekopieerd naar je klembord'), () => B.toast('Kopiëren lukt niet in deze browser')); break; }
+      case 'clearfav': case 'clearhist':
+        if (a.dataset.confirm !== '1') { a.dataset.confirm = '1'; a.textContent = 'Zeker weten? Tik nogmaals'; a.classList.add('danger'); setTimeout(() => { if (a.isConnected) { a.dataset.confirm = '0'; a.textContent = 'Wissen'; a.classList.remove('danger'); } }, 4000); break; }
+        if (a.dataset.a === 'clearfav') FAV.clear(); else B.saveCounterHistory([]);
+        { const y = scrollY; route(); scrollTo(0, y); } B.toast(a.dataset.a === 'clearfav' ? 'Favorieten gewist' : 'Geschiedenis gewist'); break;
       case 'menu': openDrawer('mnav'); break;
       case 'close': closeAll(); break;
       case 'msearch': $('#hdr').classList.toggle('sopen'); $('#hdr').classList.contains('sopen') && $('#q').focus(); break;
@@ -482,6 +706,8 @@
     const t = e.target;
     if (t.dataset.f) { const set = S.f[t.dataset.f]; t.checked ? set.add(t.value) : set.delete(t.value); $$(`[data-f="${t.dataset.f}"]`).forEach(x => { if (x.value === t.value) x.checked = t.checked; }); renderGrid(); }
     else if (t.dataset.sort !== undefined) { S.f.sort = t.value; renderGrid(); }
+    else if (t.dataset.mplayer !== undefined) { S.mPlayer = t.value; const y = scrollY; route(); scrollTo(0, y); }
+    else if (t.dataset.cmp) { S[t.dataset.cmp] = t.value; const y = scrollY; route(); scrollTo(0, y); }
   });
   document.addEventListener('input', e => {
     const t = e.target;
@@ -515,6 +741,7 @@
   document.addEventListener('mousemove', e => { const h = $('#hdr'); if (h.classList.contains('nomega') && !e.target.closest('.nav')) h.classList.remove('nomega'); });
 
   header(); footer();
-  window.addEventListener('hashchange', route);
+  fixLinks(document.body);
+  favCount();
   route();
 })();

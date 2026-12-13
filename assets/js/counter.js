@@ -7,7 +7,9 @@
   const B = window.B180, I = B.icon;
   const $ = (s, el = document) => el.querySelector(s);
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const KEY = 'b180.counter';
+  const KEY = 'b180.counter', HKEY = 'b180.history';
+  B.counterHistory = () => { try { return JSON.parse(localStorage.getItem(HKEY) || '[]'); } catch (e) { return []; } };
+  B.saveCounterHistory = h => { try { localStorage.setItem(HKEY, JSON.stringify(h)); } catch (e) { } };
   const store = {
     get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } },
     set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { } }
@@ -45,7 +47,7 @@
   function newGame(cfg) {
     G = {
       cfg, started: Date.now(), over: false, legStarter: 0, setStarter: 0, turn: 0,
-      p: cfg.names.map(n => ({ name: n, rem: cfg.start, legs: 0, sets: 0, pts: 0, darts: 0, n180: 0, n140: 0, n100: 0, hiCo: 0, last: [], legPts: 0, legDarts: 0 })),
+      p: cfg.names.map(n => ({ name: n, rem: cfg.start, legs: 0, sets: 0, pts: 0, darts: 0, n180: 0, n140: 0, n100: 0, hiCo: 0, last: [], legPts: 0, legDarts: 0, f9pts: 0, f9darts: 0, bestLeg: 0, legsWon: 0, coSum: 0 })),
       log: []
     };
     hist.length = 0; save();
@@ -75,16 +77,18 @@
     snap();
     if (left < 0 || (d && left === 1)) { bust(pl, score, true); return; }
     const darts = left === 0 ? dartsUsed : 3;
+    if (pl.legDarts < 9) { pl.f9pts = (pl.f9pts || 0) + score; pl.f9darts = (pl.f9darts || 0) + darts; }
     pl.rem = left; pl.pts += score; pl.darts += darts; pl.legPts += score; pl.legDarts += darts;
     if (score === 180) pl.n180++; else if (score >= 140) pl.n140++; else if (score >= 100) pl.n100++;
     pl.last = [score].concat(pl.last).slice(0, 6);
     G.log.push({ p: G.turn, s: score });
-    if (left === 0) { pl.hiCo = Math.max(pl.hiCo, score); call(G.cfg.callerLang === 'nl-NL' ? 'Game shot, en de leg!' : 'Game shot, and the leg!'); legWon(G.turn); }
+    if (left === 0) { pl.hiCo = Math.max(pl.hiCo, score); pl.legsWon = (pl.legsWon || 0) + 1; pl.coSum = (pl.coSum || 0) + score; pl.bestLeg = pl.bestLeg ? Math.min(pl.bestLeg, pl.legDarts) : pl.legDarts; call(G.cfg.callerLang === 'nl-NL' ? 'Game shot, en de leg!' : 'Game shot, and the leg!'); legWon(G.turn); }
     else { callScore(score); next(); }
     save(); render();
   }
   function bust(pl, score, snapped) {
     if (!snapped) snap();
+    if (pl.legDarts < 9) pl.f9darts = (pl.f9darts || 0) + 3;
     pl.darts += 3; pl.legDarts += 3; pl.last = ['BUST'].concat(pl.last).slice(0, 6);
     G.log.push({ p: G.turn, s: 0, bust: true });
     call(G.cfg.callerLang === 'nl-NL' ? 'Bust' : 'Bust'); flash('Bust! Geen score.');
@@ -104,8 +108,24 @@
     G.p.forEach(p => { p.rem = c.start; p.legPts = 0; p.legDarts = 0; });
     G.turn = G.legStarter; flash(msg + '!', true);
   }
-  function matchWon(i) { G.over = true; G.winner = i; save(); render(); }
-  function undo() { if (!hist.length) { flash('Niets om terug te zetten'); return; } G = JSON.parse(hist.pop()); pendingFinish = null; save(); render(); }
+  function matchWon(i) {
+    G.over = true; G.winner = i; save();
+    // Wedstrijd bewaren in de geschiedenis (alleen op dit apparaat)
+    try {
+      const h = B.counterHistory(); G.histId = Date.now();
+      h.unshift({ id: G.histId, date: new Date().toISOString(), start: G.cfg.start, sets: G.cfg.sets, legs: G.cfg.legs,
+        players: G.p.map((p, k) => ({ name: p.name, won: k === i, avg: p.darts ? p.pts / p.darts * 3 : 0, f9: p.f9darts ? p.f9pts / p.f9darts * 3 : 0, darts: p.darts, pts: p.pts,
+          n180: p.n180, n140: p.n140, n100: p.n100, hiCo: p.hiCo, bestLeg: p.bestLeg || 0, legsWon: p.legsWon || 0, sets: p.sets })) });
+      localStorage.setItem(HKEY, JSON.stringify(h.slice(0, 200)));
+    } catch (e) { }
+    render();
+    B.toast && B.toast(`${G.p[i].name} wint! De wedstrijd staat in Mijn Bullseye.`);
+  }
+  function undo() {
+    if (!hist.length) { flash('Niets om terug te zetten'); return; }
+    if (G.over && G.histId) B.saveCounterHistory(B.counterHistory().filter(x => x.id !== G.histId));
+    G = JSON.parse(hist.pop()); pendingFinish = null; save(); render();
+  }
 
   let flashT;
   function flash(msg, good) {
@@ -165,8 +185,8 @@
   function overHtml() {
     const w = G.p[G.winner];
     return `<div class="ctr-over card"><span class="pill gold">Wedstrijd voorbij</span><h2>${esc(w.name)} wint!</h2>
-      <div class="ctr-stats">${G.p.map((p, i) => `<div class="${i === G.winner ? 'win' : ''}"><b>${esc(p.name)}</b>${[['Gemiddelde', avg(p.pts, p.darts)], ['180\'s', p.n180], ['140+', p.n140], ['100+', p.n100], ['Hoogste finish', p.hiCo || '–'], [G.cfg.sets ? 'Sets' : 'Legs', G.cfg.sets ? p.sets : p.legs]].map(([k, v]) => `<span>${k}<i>${v}</i></span>`).join('')}</div>`).join('')}</div>
-      <div class="hero-cta" style="margin-top:18px"><button class="btn btn-gold" data-a="rematch">${I('ret')} Rematch</button><button class="btn btn-line" data-a="newgame">Nieuw spel</button><button class="btn btn-line" data-a="undo">Laatste beurt terug</button></div></div>`;
+      <div class="ctr-stats">${G.p.map((p, i) => `<div class="${i === G.winner ? 'win' : ''}"><b>${esc(p.name)}</b>${[['Gemiddelde', avg(p.pts, p.darts)], ['First 9', avg(p.f9pts || 0, p.f9darts || 0)], ['Beste leg', p.bestLeg ? p.bestLeg + ' pijlen' : '–'], ['180\'s', p.n180], ['140+', p.n140], ['100+', p.n100], ['Hoogste finish', p.hiCo || '–'], [G.cfg.sets ? 'Sets' : 'Legs', G.cfg.sets ? p.sets : p.legs]].map(([k, v]) => `<span>${k}<i>${v}</i></span>`).join('')}</div>`).join('')}</div>
+      <div class="hero-cta" style="margin-top:18px"><a class="btn btn-line" href="/mijn">Bekijk je statistieken</a><button class="btn btn-gold" data-a="rematch">${I('ret')} Rematch</button><button class="btn btn-line" data-a="newgame">Nieuw spel</button><button class="btn btn-line" data-a="undo">Laatste beurt terug</button></div></div>`;
   }
   function render() {
     const host = $('#ctr'); if (!host) return;
@@ -232,5 +252,5 @@
     else if (e.key === 'Enter') { if (pendingFinish) return; const v = +(input || 0); input = ''; submit(v); }
     else if (e.key.toLowerCase() === 'u') { input = ''; undo(); }
   });
-  window.addEventListener('hashchange', () => { if (location.hash !== '#dartcounter') document.body.classList.remove('stream', 'green', 'ctr-on', 'nopad'); });
+  document.addEventListener('b180:route', e => { if (e.detail !== 'dartcounter') document.body.classList.remove('stream', 'green', 'ctr-on', 'nopad'); });
 })();
