@@ -1111,3 +1111,61 @@ body.stream .imode,body.stream .tap-row{display:none}
   .adm-row [data-adm=feat]{grid-area:f;justify-self:start}.adm-row [data-adm=vis]{grid-area:v}.adm-row [data-adm=edit]{grid-area:e}
   .adm-top25 .mute{display:none}.adm-top25>div{grid-template-columns:28px minmax(0,1fr) 44px}
 }
+
+/* =========================================================
+   THEMA "PREMIUM SPORT" (dec 2026): rustig, strak, één accent
+   ========================================================= */
+:root{--gold:#E2AE45;--gold2:#F0C766;--gg:#E2AE45;--line:#202227;--line2:#30333A;--bg2:#0F1013;--bg3:#17181C}
+body{background:#0A0B0D}
+/* Koppen: rechtop en strak in plaats van schuin en glimmend */
+h1,h2{font-style:normal;letter-spacing:.4px;font-weight:700}
+.gt{background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;color:var(--gold)!important}
+.st{background:none;color:#fff}
+/* Logo */
+.logo{gap:11px}
+.logo svg{width:40px;height:40px}
+.logo b{font-style:normal;font-weight:700;font-size:25px;letter-spacing:1.6px;text-transform:uppercase;background:none;color:#fff;-webkit-background-clip:initial;background-clip:initial}
+.logo b span{background:none;color:var(--gold);-webkit-background-clip:initial;background-clip:initial}
+.logo i{display:none}
+@media(max-width:430px){.logo b{font-size:22px;letter-spacing:1.2px}.logo svg{width:34px;height:34px}}
+/* Header zonder kermis-streep */
+.dr,.hdr .dr{display:none!important}
+.hdr{background:rgba(10,11,13,.94);border-bottom:1px solid var(--line)}
+/* Knoppen */
+.btn-gold{background:var(--gold);color:#16110A;box-shadow:none}
+.btn-gold:hover{background:var(--gold2);filter:none}
+.btn-ghost{border-color:rgba(255,255,255,.35);color:#fff;background:rgba(0,0,0,.3)}
+.subnav a.on{background:#fff;color:#0A0B0D;border-color:#fff}
+.nav-a.on{background:rgba(255,255,255,.07);color:#fff}
+/* Productkaarten */
+.pcard{border-radius:14px;transition:border-color .2s}
+.pcard:hover{border-color:var(--line2)}
+.pimg{background:radial-gradient(circle at 50% 40%,#1E2026 0%,#121317 75%)}
+.pimg.photo{background:#F4F4F2;margin:8px 8px 0;border-radius:10px;padding:10%}
+.pimg.photo img{mix-blend-mode:multiply}
+.ptag,.ptag.new{background:rgba(10,11,13,.82);color:#fff;border:1px solid rgba(255,255,255,.18);font-weight:600;letter-spacing:.2px}
+.fav{background:rgba(10,11,13,.6)!important;backdrop-filter:blur(6px)}
+.pbrand{text-transform:uppercase;letter-spacing:1px;font-size:11px}
+.pcard .bolprice{font-size:18px}
+.sb.bol{background:#0000A4;border-radius:10px}
+/* Hero en blokken */
+.hero2 h1{letter-spacing:.5px}
+.hero2-img{opacity:.6}
+.start-i{background:rgba(15,16,19,.9);border-color:var(--line2)}
+.start-i .si{background:rgba(226,174,69,.1)}
+.box,.cat2-i,.ctr-band{border-radius:14px}
+.cat2-i{background:var(--bg2)}
+.cb-score{font-style:normal}
+.pill.gold{background:rgba(226,174,69,.12);color:var(--gold);border:0}
+.phead{background:linear-gradient(180deg,#111216,#0A0B0D)}
+.phead .wm{opacity:.18}
+/* Badge en tabbar */
+.badge{background:var(--gold);color:#16110A;border-color:#0A0B0D}
+#tabbar{background:rgba(10,11,13,.97)}
+/* Dartcounter: rustiger randen */
+.cp.on{box-shadow:0 0 0 1px var(--gold);border-color:var(--gold)}
+.cp::before{display:none}
+.party-t b{font-style:normal}
+.cp.on::before{display:none}.cp.on .cp-rem{text-shadow:none}
+.sess{border-left-color:var(--line2)!important}
+.sess:has(.live-wrap){border-left-color:var(--gold)!important}

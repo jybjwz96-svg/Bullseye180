@@ -119,12 +119,12 @@
   const crumb = items => `<nav class="crumb" aria-label="Kruimelpad">${items.map((it, i) => i < items.length - 1 ? `<a href="#${it[0]}">${esc(it[1])}</a>${I('chevR')}` : `<span>${esc(it[1])}</span>`).join('')}</nav>`;
   const phead = (title, sub, crumbs, extra = '') => `<section class="phead"><svg class="wm" viewBox="-210 -210 420 420" aria-hidden="true">${B.boardG({ nums: false })}</svg><div class="wrap">${crumbs ? crumb(crumbs) : ''}<h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}${extra}</div></section>`;
   const shopBtns = (p, big) => `<div class="shopb ${big ? 'big' : ''}">
-      <a class="sb bol" href="${B.shops.bol(p.q)}" target="_blank" rel="noopener nofollow sponsored" data-click="${esc(p.id)}|bol" aria-label="${esc(p.name)} bekijken op bol.com">Bekijk op bol.com ${I('arrow')}</a>
+      <a class="sb bol" href="${B.shops.bol(p.q)}" target="_blank" rel="noopener nofollow sponsored" data-click="${esc(p.id)}|bol" aria-label="${esc(p.name)} bekijken op bol.com">${big ? 'Bekijk op bol.com' : 'Naar bol.com'} ${I('arrow')}</a>
       <a class="sb amz" href="${B.shops.amazon(p.q)}" target="_blank" rel="noopener nofollow sponsored" data-click="${esc(p.id)}|amazon" aria-label="${esc(p.name)} bekijken op Amazon">${big ? 'Of bekijk op Amazon' : 'of bij Amazon'}</a>
       ${B.shops.extra(p.cat).map(x => `<a class="sb ex" href="${esc(x.url(p.q))}" target="_blank" rel="noopener nofollow sponsored" data-click="${esc(p.id)}|${esc(x.name)}">${big ? 'Bekijk bij ' : 'of bij '}${esc(x.name)}</a>`).join('')}</div>`;
   const chips = p => [p.type, p.player && 'Speler: ' + p.player].filter(Boolean);
   function pcard(p) {
-    return `<article class="pcard" data-q="${esc(p.q)}" data-name="${esc(p.name)}">${favBtn('p', p.id, p.name)}<a class="pimg" href="#product-${p.id}" aria-label="${esc(p.brand + ' ' + p.name)}">${B.productArt(p)}${p.tag ? `<span class="ptag ${p.tag === 'WK-favoriet' ? '' : 'new'}">${esc(p.tag)}</span>` : ''}</a>
+    return `<article class="pcard" ${p.nophoto ? '' : `data-q="${esc(p.q)}"`} data-name="${esc(p.name)}">${favBtn('p', p.id, p.name)}<a class="pimg" href="#product-${p.id}" aria-label="${esc(p.brand + ' ' + p.name)}">${B.productArt(p)}${p.tag ? `<span class="ptag ${p.tag === 'WK-favoriet' ? '' : 'new'}">${esc(p.tag)}</span>` : ''}</a>
       <div class="pbody"><span class="pbrand">${esc(p.brand)}</span><a class="pname" href="#product-${p.id}">${esc(p.name)}</a>
       <span class="bolprice"></span>${shopBtns(p)}</div></article>`;
   }
@@ -250,7 +250,7 @@
     const c = CAT[p.cat], rel = B.products.filter(x => x.cat === p.cat && x.id !== p.id).slice(0, 4);
     const rows = [['Merk', p.brand], ['Categorie', c.name], ['Type', p.type], ['Speler', p.player]].filter(r => r[1]);
     return `<div class="wrap" style="padding-top:24px">${crumb([['home', 'Home'], ['webshop', 'Webshop'], ['webshop-' + c.id, c.name], ['', p.name]])}</div>
-    <div class="wrap pdp" data-q="${esc(p.q)}" data-name="${esc(p.name)}"><div><div class="pdp-img">${B.productArt(p)}</div></div>
+    <div class="wrap pdp" ${p.nophoto ? '' : `data-q="${esc(p.q)}"`} data-name="${esc(p.name)}"><div><div class="pdp-img">${B.productArt(p)}</div></div>
       <div class="pdp-info"><span class="pill">${esc(p.brand)}</span>${p.tag ? ` <span class="pill ${p.tag === 'WK-favoriet' ? 'live' : 'gold'}">${esc(p.tag)}</span>` : ''}
         <div class="pdp-title"><h1>${esc(p.name)}</h1>${favBtn('p', p.id, p.name)}</div>
         <span class="bolprice big"></span>
@@ -734,7 +734,7 @@
     // producten opnieuw opbouwen vanaf de basislijst
     const list = JSON.parse(JSON.stringify(B.baseProducts));
     (pr.added || []).forEach(a => { if (a && OK_ID.test(a.id || '') && CAT[a.cat] && !list.some(x => x.id === a.id)) list.push({ id: a.id, cat: a.cat, brand: a.brand || 'Diverse merken', name: String(a.name || a.id), q: String(a.q || a.name || ''), desc: String(a.desc || ''), type: String(a.type || ''), tag: a.tag || '', added: true }); });
-    list.forEach(p => { const e = (pr.edit || {})[p.id]; if (!e) return; ['name', 'desc', 'q', 'tag', 'brand', 'type'].forEach(k => { if (typeof e[k] === 'string') p[k] = e[k]; }); p.hidden = !!e.hidden; });
+    list.forEach(p => { const e = (pr.edit || {})[p.id]; if (!e) return; ['name', 'desc', 'q', 'tag', 'brand', 'type'].forEach(k => { if (typeof e[k] === 'string') p[k] = e[k]; }); p.hidden = !!e.hidden; p.nophoto = !!e.nophoto; });
     B.products.length = 0; list.forEach(p => B.products.push(p));
     Object.keys(P).forEach(k => delete P[k]); B.products.forEach(p => { P[p.id] = p; });
     for (let i = B.products.length - 1; i >= 0; i--) if (B.products[i].hidden) B.products.splice(i, 1);
@@ -759,7 +759,7 @@
   function loadAdmin() {
     const go2 = () => B.admin && B.admin.mount($('#adm'), { P, CAT, route: () => route(), applyContent });
     if (B.admin) return go2();
-    const sc = document.createElement('script'); sc.src = '/assets/js/admin.js'; sc.onload = go2; document.head.appendChild(sc);
+    const sc = document.createElement('script'); sc.src = '/assets/js/admin.js?v=' + (document.querySelector('script[src*="app.js"]').src.split('v=')[1] || '1'); sc.onload = go2; document.head.appendChild(sc);
   }
 
   header(); footer();

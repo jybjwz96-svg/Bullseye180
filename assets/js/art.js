@@ -236,7 +236,7 @@
   B.logo = `<svg viewBox="-230 -230 460 460" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE9A8"/><stop offset=".5" stop-color="#D8961D"/><stop offset="1" stop-color="#FFE08A"/></linearGradient></defs>
     <circle r="222" fill="#000"/><circle r="214" fill="none" stroke="url(#lg)" stroke-width="18"/><g transform="scale(.96)">${B.boardG({ nums: false })}</g>
     <g transform="translate(-2 -4) rotate(-135) scale(1.55,1.25) translate(120 0)">${B.dartG({ barrel: '#E7B53C', ring: '#2A1E06', flight: '#F5B82E', shaft: '#111' })}</g></svg>`;
-  B.logoHtml = (tag = true) => `${B.logo}<span class="wm"><b>Bullseye<span>180</span><small>.nl</small></b>${tag ? '<i>SHOP • SPEEL • WIN</i>' : ''}</span>`;
+  B.logoHtml = () => `${B.logo}<span class="wm"><b>Bullseye<span>180</span></b></span>`;
 
   /* ---------- Gouden trofee voor de toernooibanner ---------- */
   B.trophy = `<svg class="cup" viewBox="0 0 92 110" aria-hidden="true"><defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#9A6A10"/><stop offset=".35" stop-color="#FFE39A"/><stop offset=".6" stop-color="#F2B530"/><stop offset="1" stop-color="#8A5C0C"/></linearGradient></defs>

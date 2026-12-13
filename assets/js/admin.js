@@ -84,6 +84,7 @@
       <p class="mute adm-note">Met deze zoekterm zoekt de site de foto, prijs en directe link op bol.com.</p>
       <div class="fld"><label>Korte omschrijving</label><textarea class="in" data-af="desc" maxlength="240">${esc(v.desc || '')}</textarea></div>
       <div class="frow">${f('type', 'Type (filter)', 'maxlength="30"')}${f('tag', 'Label (bijv. Nieuw)', 'maxlength="20"')}</div>
+      ${n ? '' : `<label class="adm-chk"><input type="checkbox" data-af="nophoto" ${v.nophoto ? 'checked' : ''}> Geen bol-foto tonen (gebruik de illustratie)</label>`}
       <div class="adm-fa">${!n && p.added ? `<button type="button" class="btn btn-line btn-sm danger" data-adm="del" data-id="${esc(p.id)}">Verwijderen</button>` : ''}${!n && !p.added && C().products.edit[p.id] ? `<button type="button" class="btn btn-line btn-sm" data-adm="reset" data-id="${esc(p.id)}">Terug naar origineel</button>` : ''}<span></span><button type="button" class="btn btn-line btn-sm" data-adm="close">Annuleren</button><button class="btn btn-gold btn-sm" type="submit">Klaar</button></div></form>`;
   }
 
@@ -151,7 +152,7 @@
       c.wk.extra.push({ date: fd.date, time: fd.time, round: fd.round, m }); mark(); refresh(); B.toast('Sessie toegevoegd. Vergeet niet op te slaan.'); return;
     }
     if (f.classList.contains('adm-edit')) {
-      const v = {}; $$('[data-af]', f).forEach(x => v[x.dataset.af] = x.value.trim());
+      const v = {}; $$('[data-af]', f).forEach(x => v[x.dataset.af] = x.type === 'checkbox' ? x.checked : x.value.trim());
       if (!v.name) { B.toast('Vul een naam in'); return; }
       const id = f.dataset.id;
       if (!id) {
@@ -161,9 +162,9 @@
         B.toast('Product toegevoegd. Vergeet niet op te slaan.');
       } else {
         const ad = c.products.added.find(x => x.id === id);
-        if (ad) Object.assign(ad, { brand: v.brand, name: v.name, q: v.q, desc: v.desc, type: v.type, tag: v.tag });
+        if (ad) { Object.assign(ad, { brand: v.brand, name: v.name, q: v.q, desc: v.desc, type: v.type, tag: v.tag }); const ed = c.products.edit[id] = c.products.edit[id] || {}; if (v.nophoto) ed.nophoto = true; else delete ed.nophoto; cleanup(id); }
         else { const base = B.baseProducts.find(x => x.id === id), ed = c.products.edit[id] = c.products.edit[id] || {};
-          ['brand', 'name', 'q', 'desc', 'type', 'tag'].forEach(k => { if ((base[k] || '') !== v[k]) ed[k] = v[k]; else delete ed[k]; }); cleanup(id); }
+          ['brand', 'name', 'q', 'desc', 'type', 'tag'].forEach(k => { if ((base[k] || '') !== v[k]) ed[k] = v[k]; else delete ed[k]; }); if (v.nophoto) ed.nophoto = true; else delete ed.nophoto; cleanup(id); }
       }
       openId = null; mark(); refresh();
     }

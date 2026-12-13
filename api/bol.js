@@ -22,19 +22,36 @@ async function getToken() {
   return token;
 }
 
-/* Kies uit de resultaten het product waarvan de titel het best bij de zoekterm past.
-   Resultaten zonder foto of zonder 'dart' in de titel (als de zoekterm over darts gaat) vallen af. */
-const STOP = new Set(['met', 'voor', 'van', 'de', 'het', 'een', 'en']);
+/* Kies uit de resultaten het product dat écht bij de zoekterm past.
+   Streng: de belangrijke woorden uit de zoekterm moeten in de titel staan (korte woorden en getallen
+   als heel woord), anders geen foto. Liever de eigen illustratie dan een verkeerd product. */
+const STOP = new Set(['met', 'voor', 'van', 'de', 'het', 'een', 'en', 'set', 'los', 'diverse']);
+const BAD = ['make-up', 'makeup', 'mascara', 'lipstick', 'oogschaduw', 'parfum', 'nagellak', 'telefoonhoes', 'hoesje', 'lingerie', 'sieraden', 'ketting', 'oorbellen', 'kinderwagen', 'hondenspeelgoed', 'puzzelboek', 'kleurboek', 'sticker'];
+const stem = w => w.replace(/(jes|tjes|en|s)$/, '');
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/steel\s*tip/g, 'steeltip').replace(/soft\s*tip/g, 'softtip').replace(/t-shirt/g, 'tshirt');
+function hit(t, w) {
+  if (/^\d+%?$/.test(w)) return new RegExp('(^|[^0-9])' + w.replace('%', '\\s?%') + '($|[^0-9])').test(t);
+  const st = stem(w);
+  if (st.length <= 4) return new RegExp('(^|[^a-z])' + st + '[a-z]{0,3}($|[^a-z])').test(t);
+  return t.includes(st);
+}
 function best(q, results) {
-  const words = q.toLowerCase().split(/[^a-z0-9à-ü%]+/).filter(w => w.length > 2 && !STOP.has(w));
-  const needDart = /dart/.test(q.toLowerCase());
+  const nq = norm(q);
+  const words = nq.split(/[^a-z0-9%]+/).filter(w => (w.length > 2 || /^\d+$/.test(w)) && !STOP.has(w));
+  const needDart = /dart/.test(nq);
+  const must = words.filter(w => w !== 'darts' && w !== 'dart');
   let top = null, topScore = -1;
   results.forEach((r, i) => {
-    const t = (r.title || '').toLowerCase();
+    const t = norm(r.title || '');
     if (!r.image || !r.image.url) return;
     if (needDart && !/dart/.test(t)) return;
-    const extra = ['dartbord', 'cabinet', 'kabinet', 'cadeau', 'surround', 'dobbel', 'poker'].filter(w => t.includes(w) && !q.toLowerCase().includes(w)).length;
-    const score = words.reduce((s, w) => s + (t.includes(w) ? 2 : 0), 0) - extra * 2.5 - i * 0.3 - t.length / 400;
+    if (BAD.some(b => t.includes(b) && !nq.includes(b))) return;
+    const got = must.filter(w => hit(t, w)).length;
+    const nums = must.filter(w => /^\d/.test(w));
+    if (nums.some(w => !hit(t, w))) return;                       // gewicht/aantal moet kloppen
+    if (must.length && got < (must.length >= 4 ? must.length - 1 : must.length)) return;
+    const extra = ['dartbord', 'cabinet', 'kabinet', 'surround', 'dobbel', 'poker', 'bundel', 'pakket'].filter(w => t.includes(w) && !nq.includes(w)).length;
+    const score = got * 3 - extra * 2.5 - i * 0.3 - t.length / 400;
     if (score > topScore) { top = r; topScore = score; }
   });
   return top;
@@ -45,7 +62,7 @@ module.exports = async (req, res) => {
   if (!q) { res.status(400).json({ error: 'zoekterm (q) ontbreekt' }); return; }
   try {
     const t = await getToken();
-    const params = new URLSearchParams({ 'search-term': q, 'country-code': 'NL', 'page-size': '12', 'include-image': 'true', 'include-offer': 'true' });
+    const params = new URLSearchParams({ 'search-term': q, 'country-code': 'NL', 'page-size': '24', 'include-image': 'true', 'include-offer': 'true' });
     const r = await fetch('https://api.bol.com/marketing/catalog/v1/products/search?' + params, {
       headers: { Authorization: 'Bearer ' + t, 'Accept-Language': 'nl' }
     });

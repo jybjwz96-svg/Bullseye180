@@ -60,3 +60,5 @@ Technisch: `api/admin.js` (beveiligd), `api/content.js` (openbaar, 15 s cache), 
 - Feest-animatie en geluid bij 180, ton+, finish en winst (uit te zetten).
 - Extra spellen: **Rond de klok, Cricket en Killer**.
 - Uitslagscherm met statistieken en **Deel uitslag** (plaatje voor WhatsApp/socials).
+
+**Na elke wijziging aan CSS/JS:** verhoog `?v=` in `index.html` (alle regels tegelijk), zodat telefoons direct de nieuwe versie laden.
