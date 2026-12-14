@@ -15,13 +15,16 @@ async def main():
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         pg = await b.new_page(viewport={'width': 1280, 'height': 900})
         n = 0
+        for path in paths:  # oude versies eerst weg, zodat we vanaf de lege app-shell renderen
+            f = os.path.join(ROOT, path.strip('/'), 'index.html')
+            if path != '/' and os.path.isfile(f): os.remove(f)
         for path in paths:
             await pg.goto(BASE + path); await pg.wait_for_timeout(250)
             html = await pg.evaluate("""() => { const d = document.documentElement.cloneNode(true);
               d.querySelectorAll('.party,#toast .x,.ctr-exit,#cmpbar,#tabbar').forEach(e => e.remove());
               d.querySelectorAll('[data-done]').forEach(e => e.removeAttribute('data-done'));
               return '<!DOCTYPE html>\\n' + d.outerHTML; }""")
-            html = html.replace('<html lang="nl"', '<html lang="nl" data-prerendered="1"', 1).replace(BASE, SITE)
+            html = re.sub(r'<html lang="nl"( data-prerendered="1")*', '<html lang="nl" data-prerendered="1"', html, 1).replace(BASE, SITE)
             out = os.path.join(ROOT, path.strip('/'), 'index.html')
             os.makedirs(os.path.dirname(out), exist_ok=True)
             open(out, 'w').write(html); n += 1

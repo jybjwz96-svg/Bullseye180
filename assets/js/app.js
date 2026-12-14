@@ -317,7 +317,7 @@
   /* ---------- Echte productdetails van bol.com (specificaties, uitvoeringen, foto's) ---------- */
   const INFO_C = {};
   const getInfo = ean => INFO_C[ean] || (INFO_C[ean] = fetch('/api/bolinfo?ean=' + encodeURIComponent(ean)).then(r => r.ok ? r.json() : {}).catch(() => ({})));
-  const KEYSPEC = /materiaal|gewicht|lengte|breedte|hoogte|diepte|diameter|afmeting|kleur|grip|vorm|aantal|inhoud|maat|type punt|soort/i;
+  const KEYSPEC = { test: n => /materiaal|gewicht|lengte|breedte|hoogte|diepte|diameter|afmeting|kleur|grip|vorm|inhoud|maat|type|soort/i.test(n) && !/^verpakking(?!sinhoud)|ean|mpn|accu|batterij|ewaste|taal|personage|geluid/i.test(n) };
   const euro = v => new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' }).format(v);
   async function fillDetails(el, ean) {
     const d = await getInfo(ean); if (!d || !d.ean || !el.isConnected) return;
