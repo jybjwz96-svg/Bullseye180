@@ -8,7 +8,7 @@
 window.B180 = window.B180 || {};
 
 B180.wk = {
-  updated: '2026-12-13T20:00',
+  updated: '2026-12-14T07:45',
   venue: 'Alexandra Palace (Great Hall), Londen',
   dates: '11 december 2026 – 3 januari 2027',
   champion: 'Luke Littler (2025 & 2026)',
@@ -29,8 +29,8 @@ B180.wk = {
       ['Ian White', 'Kam Weng Cheng', 3, 0], ['Connor Scutt', 'Carl Wilson', 3, 1],
       ['(28) Andrew Gilding', 'Lok Yin Lee', 3, 0], ['(16) Chris Dobey', 'Cor Dekker', 2, 3]] },
     { date: '2026-12-13', time: '20:00', round: 'Ronde 1', m: [
-      ['Madars Razma', 'Paolo Nebrida'], ['Lukas Wenig', 'Vicky Pruim'],
-      ['(2) Gian van Veen', 'Fred Krueger'], ['(18) Gary Anderson', 'Jurjen van der Velde']] },
+      ['Madars Razma', 'Paolo Nebrida', 1, 3], ['Lukas Wenig', 'Vicky Pruim', 3, 0],
+      ['(2) Gian van Veen', 'Fred Krueger', 3, 0], ['(18) Gary Anderson', 'Jurjen van der Velde', 3, 0]] },
     { date: '2026-12-14', time: '13:30', round: 'Ronde 1', m: [
       ['Kim Huybrechts', 'Haruki Muramatsu'], ['(24) Rob Cross', 'Derek Coulson'],
       ['(7) Ross Smith', 'Rusty-Jake Rodriguez'], ['Michael Smith', 'Brody Klinge']] },
@@ -83,7 +83,8 @@ B180.wk = {
     'Beau Greaves wint met 3-0 van achtste reekshoofd James Wade en is pas de tweede vrouw die een WK-wedstrijd wint.',
     'Cor Dekker schakelt zestiende reekshoofd Chris Dobey uit in een beslissende vijfde set.',
     'Titelverdediger Luke Littler opent met 3-0 tegen Christian Kist, met een gemiddelde van 102,10.',
-    'Jack Drayton verrast met 3-0 tegen reekshoofd Cameron Menzies.'
+    'Jack Drayton verrast met 3-0 tegen reekshoofd Cameron Menzies.',
+    'Gian van Veen en Gary Anderson winnen hun eerste partij allebei zonder een leg af te geven.'
   ]
 };
 
