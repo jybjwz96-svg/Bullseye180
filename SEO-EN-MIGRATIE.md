@@ -39,7 +39,9 @@ Interne links: elk gids-artikel linkt naar bijpassende webshopcategorieën ("In 
 
 ## 4. Migratieplan naar bullseye180.nl
 
-**Huidige stand (14 dec 2026):** `bullseye180.nl` en `www.bullseye180.nl` zijn in Vercel aan het project gekoppeld (www → 308-redirect naar bullseye180.nl). DNS bij Mijndomein is ingevuld (A: 216.198.79.1 en 64.29.17.1; CNAME www → Vercel), maar het domein gaf nog **NXDOMAIN** bij SIDN: de registratie is nog in verwerking. Er is daarom nog níets omgezet.
+**Klaargezet op 14 dec 2026 (branch `naar-nl`):** bullseye180.nl werkt met https (Vercel: geldige configuratie, certificaat uitgegeven). In de branch staan canonical, sitemap, robots.txt, structured data en prerender op `https://bullseye180.nl`, en stuurt `bullseye180.vercel.app` elk pad met een permanente redirect (308) door naar hetzelfde pad op .nl. Live na akkoord van de eigenaar.
+
+**Stand vóór de overstap (13 dec 2026):** `bullseye180.nl` en `www.bullseye180.nl` zijn in Vercel aan het project gekoppeld (www → 308-redirect naar bullseye180.nl). DNS bij Mijndomein is ingevuld (A: 216.198.79.1 en 64.29.17.1; CNAME www → Vercel), maar het domein gaf nog **NXDOMAIN** bij SIDN: de registratie is nog in verwerking. Er is daarom nog níets omgezet.
 
 **Zodra `https://bullseye180.nl` werkt (slotje aanwezig):**
 
