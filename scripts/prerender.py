@@ -7,6 +7,7 @@ import asyncio, os, re, sys, json
 from playwright.async_api import async_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = os.environ.get('BASE', 'http://localhost:8802')
+SITE = open(os.path.join(ROOT, 'scripts', 'SITE')).read().strip()
 locs = re.findall(r'<loc>https?://[^/]+(/[^<]*)</loc>', open(os.path.join(ROOT, 'sitemap.xml')).read())
 paths = [p for p in locs if p.startswith(('/webshop', '/gids')) or p in ('/dartcounter', '/over-ons', '/contact', '/faq', '/disclaimer', '/privacy')]
 async def main():
@@ -17,10 +18,10 @@ async def main():
         for path in paths:
             await pg.goto(BASE + path); await pg.wait_for_timeout(250)
             html = await pg.evaluate("""() => { const d = document.documentElement.cloneNode(true);
-              d.querySelectorAll('.party,#toast .x,.ctr-exit,#cmpbar').forEach(e => e.remove());
+              d.querySelectorAll('.party,#toast .x,.ctr-exit,#cmpbar,#tabbar').forEach(e => e.remove());
               d.querySelectorAll('[data-done]').forEach(e => e.removeAttribute('data-done'));
               return '<!DOCTYPE html>\\n' + d.outerHTML; }""")
-            html = html.replace('<html lang="nl"', '<html lang="nl" data-prerendered="1"', 1)
+            html = html.replace('<html lang="nl"', '<html lang="nl" data-prerendered="1"', 1).replace(BASE, SITE)
             out = os.path.join(ROOT, path.strip('/'), 'index.html')
             os.makedirs(os.path.dirname(out), exist_ok=True)
             open(out, 'w').write(html); n += 1
