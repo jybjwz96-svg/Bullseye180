@@ -40,5 +40,18 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "bullseye180.vercel.app"
+        }
+      ],
+      "destination": "https://bullseye180.nl/:path*",
+      "permanent": true
+    }
   ]
 }

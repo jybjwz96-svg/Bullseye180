@@ -3,4 +3,4 @@ Allow: /
 Disallow: /api/
 Disallow: /beheer
 
-Sitemap: https://bullseye180.vercel.app/sitemap.xml
+Sitemap: https://bullseye180.nl/sitemap.xml
