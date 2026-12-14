@@ -8,7 +8,7 @@
 window.B180 = window.B180 || {};
 
 B180.wk = {
-  updated: '2026-12-14T07:45',
+  updated: '2026-12-15T01:55',
   venue: 'Alexandra Palace (Great Hall), Londen',
   dates: '11 december 2026 – 3 januari 2027',
   champion: 'Luke Littler (2025 & 2026)',
@@ -31,22 +31,22 @@ B180.wk = {
     { date: '2026-12-13', time: '20:00', round: 'Ronde 1', m: [
       ['Madars Razma', 'Paolo Nebrida', 1, 3], ['Lukas Wenig', 'Vicky Pruim', 3, 0],
       ['(2) Gian van Veen', 'Fred Krueger', 3, 0], ['(18) Gary Anderson', 'Jurjen van der Velde', 3, 0]] },
-    { date: '2026-12-14', time: '13:30', round: 'Ronde 1', m: [
-      ['Kim Huybrechts', 'Haruki Muramatsu'], ['(24) Rob Cross', 'Derek Coulson'],
-      ['(7) Ross Smith', 'Rusty-Jake Rodriguez'], ['Michael Smith', 'Brody Klinge']] },
     { date: '2026-12-14', time: '20:00', round: 'Ronde 1', m: [
+      ['Kim Huybrechts', 'Haruki Muramatsu', 0, 3], ['(24) Rob Cross', 'Derek Coulson', 3, 0],
+      ['(7) Ross Smith', 'Rusty-Jake Rodriguez', 3, 1], ['Michael Smith', 'Brody Klinge', 3, 0]] },
+    { date: '2026-12-15', time: '13:30', round: 'Ronde 1', m: [
       ['Justin Hood', 'Daniel Larsson'], ['(31) Daryl Gurney', 'Andras Borbely'],
       ['Alan Soutar', 'Alexander Merkx'], ['(14) Ryan Searle', 'Tom Sykes']] },
-    { date: '2026-12-15', time: '13:30', round: 'Ronde 1', m: [
+    { date: '2026-12-15', time: '20:00', round: 'Ronde 1', m: [
       ['Cristo Reyes', 'Archie Self'], ['James Hurrell', 'Charlie Manby'],
       ['(5) Jonny Clayton', 'Joe Hunt'], ['(22) Damon Heta', 'Anton Ostlund']] },
-    { date: '2026-12-15', time: '20:00', round: 'Ronde 1', m: [
+    { date: '2026-12-16', time: '13:30', round: 'Ronde 1', m: [
       ['Sebastian Bialecki', 'Christian Perez'], ['Rob Owen', 'David Cameron'],
       ['(17) Kevin Doets', 'Dawid Herberg'], ['(13) Josh Rock', 'Adam Gawlas']] },
-    { date: '2026-12-16', time: '13:30', round: 'Ronde 1', m: [
+    { date: '2026-12-16', time: '20:00', round: 'Ronde 1', m: [
       ['Karel Sedlacek', 'David Munyua'], ['Raymond van Barneveld', 'Gemma Hayter'],
       ['(4) Luke Humphries', 'Owen Bates'], ['(30) Niko Springer', 'Tom Bissell']] },
-    { date: '2026-12-16', time: '20:00', round: 'Ronde 1', m: [
+    { date: '2026-12-17', time: '13:30', round: 'Ronde 1', m: [
       ['Mensur Suljovic', 'Stef Kosters'], ['Ritchie Edhouse', 'Darius Labanauskas'],
       ['(23) Dirk van Duijvenbode', 'Rudie van Staden'], ['(10) Stephen Bunting', 'Motomu Sakai']] },
     { date: '2026-12-17', time: '20:00', round: 'Ronde 1', m: [
@@ -82,9 +82,9 @@ B180.wk = {
   notes: [
     'Beau Greaves wint met 3-0 van achtste reekshoofd James Wade en is pas de tweede vrouw die een WK-wedstrijd wint.',
     'Cor Dekker schakelt zestiende reekshoofd Chris Dobey uit in een beslissende vijfde set.',
-    'Titelverdediger Luke Littler opent met 3-0 tegen Christian Kist, met een gemiddelde van 102,10.',
-    'Jack Drayton verrast met 3-0 tegen reekshoofd Cameron Menzies.',
-    'Gian van Veen en Gary Anderson winnen hun eerste partij allebei zonder een leg af te geven.'
+    'Michael Smith zet met 105,98 het hoogste gemiddelde van het toernooi tot nu toe neer en treft in ronde 2 Gary Anderson.',
+    'Kim Huybrechts is uitgeschakeld: de Japanner Haruki Muramatsu wint met 3-0 en boekt zijn eerste WK-zege in de openingsronde.',
+    'Titelverdediger Luke Littler opent met 3-0 tegen Christian Kist, met een gemiddelde van 102,10.'
   ]
 };
 
