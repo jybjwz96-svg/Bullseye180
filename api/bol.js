@@ -77,6 +77,7 @@ module.exports = async (req, res) => {
     const p = best(q, j.results || []);
     res.setHeader('Cache-Control', 'public, s-maxage=21600, stale-while-revalidate=86400');
     res.status(200).json(p ? {
+      ean: p.ean || '',
       title: p.title || '',
       url: p.url || '',
       image: (p.image && p.image.url) || '',
