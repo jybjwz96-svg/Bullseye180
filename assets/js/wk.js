@@ -8,7 +8,7 @@
 window.B180 = window.B180 || {};
 
 B180.wk = {
-  updated: '2026-12-15T01:55',
+  updated: '2026-12-15T17:50',
   venue: 'Alexandra Palace (Great Hall), Londen',
   dates: '11 december 2026 – 3 januari 2027',
   champion: 'Luke Littler (2025 & 2026)',
@@ -35,8 +35,8 @@ B180.wk = {
       ['Kim Huybrechts', 'Haruki Muramatsu', 0, 3], ['(24) Rob Cross', 'Derek Coulson', 3, 0],
       ['(7) Ross Smith', 'Rusty-Jake Rodriguez', 3, 1], ['Michael Smith', 'Brody Klinge', 3, 0]] },
     { date: '2026-12-15', time: '13:30', round: 'Ronde 1', m: [
-      ['Justin Hood', 'Daniel Larsson'], ['(31) Daryl Gurney', 'Andras Borbely'],
-      ['Alan Soutar', 'Alexander Merkx'], ['(14) Ryan Searle', 'Tom Sykes']] },
+      ['Justin Hood', 'Daniel Larsson', 3, 1], ['(31) Daryl Gurney', 'Andras Borbely', 3, 0],
+      ['Alan Soutar', 'Alexander Merkx', 3, 0], ['(14) Ryan Searle', 'Tom Sykes', 3, 2]] },
     { date: '2026-12-15', time: '20:00', round: 'Ronde 1', m: [
       ['Cristo Reyes', 'Archie Self'], ['James Hurrell', 'Charlie Manby'],
       ['(5) Jonny Clayton', 'Joe Hunt'], ['(22) Damon Heta', 'Anton Ostlund']] },
@@ -84,7 +84,7 @@ B180.wk = {
     'Cor Dekker schakelt zestiende reekshoofd Chris Dobey uit in een beslissende vijfde set.',
     'Michael Smith zet met 105,98 het hoogste gemiddelde van het toernooi tot nu toe neer en treft in ronde 2 Gary Anderson.',
     'Kim Huybrechts is uitgeschakeld: de Japanner Haruki Muramatsu wint met 3-0 en boekt zijn eerste WK-zege in de openingsronde.',
-    'Titelverdediger Luke Littler opent met 3-0 tegen Christian Kist, met een gemiddelde van 102,10.'
+    'Alexander Merkx is uitgeschakeld: hij verliest met 3-0 van Alan Soutar, hoewel alle drie de sets pas in de beslissende leg werden beslist.'
   ]
 };
 
