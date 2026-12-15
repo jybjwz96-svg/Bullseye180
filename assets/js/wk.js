@@ -8,7 +8,7 @@
 window.B180 = window.B180 || {};
 
 B180.wk = {
-  updated: '2026-12-15T17:50',
+  updated: '2026-12-16T00:55',
   venue: 'Alexandra Palace (Great Hall), Londen',
   dates: '11 december 2026 – 3 januari 2027',
   champion: 'Luke Littler (2025 & 2026)',
@@ -38,8 +38,8 @@ B180.wk = {
       ['Justin Hood', 'Daniel Larsson', 3, 1], ['(31) Daryl Gurney', 'Andras Borbely', 3, 0],
       ['Alan Soutar', 'Alexander Merkx', 3, 0], ['(14) Ryan Searle', 'Tom Sykes', 3, 2]] },
     { date: '2026-12-15', time: '20:00', round: 'Ronde 1', m: [
-      ['Cristo Reyes', 'Archie Self'], ['James Hurrell', 'Charlie Manby'],
-      ['(5) Jonny Clayton', 'Joe Hunt'], ['(22) Damon Heta', 'Anton Ostlund']] },
+      ['Cristo Reyes', 'Archie Self', 1, 3], ['James Hurrell', 'Charlie Manby', 2, 3],
+      ['(5) Jonny Clayton', 'Joe Hunt', 2, 3], ['(22) Damon Heta', 'Anton Ostlund', 3, 2]] },
     { date: '2026-12-16', time: '13:30', round: 'Ronde 1', m: [
       ['Sebastian Bialecki', 'Christian Perez'], ['Rob Owen', 'David Cameron'],
       ['(17) Kevin Doets', 'Dawid Herberg'], ['(13) Josh Rock', 'Adam Gawlas']] },
@@ -81,8 +81,8 @@ B180.wk = {
 
   notes: [
     'Beau Greaves wint met 3-0 van achtste reekshoofd James Wade en is pas de tweede vrouw die een WK-wedstrijd wint.',
-    'Cor Dekker schakelt zestiende reekshoofd Chris Dobey uit in een beslissende vijfde set.',
-    'Michael Smith zet met 105,98 het hoogste gemiddelde van het toernooi tot nu toe neer en treft in ronde 2 Gary Anderson.',
+    'Vijfde reekshoofd Jonny Clayton ligt eruit: Joe Hunt wint met 3-2 in een beslissende vijfde set.',
+    'De 17-jarige Archie Self wint bij zijn WK-debuut met 3-1 van Cristo Reyes.',
     'Kim Huybrechts is uitgeschakeld: de Japanner Haruki Muramatsu wint met 3-0 en boekt zijn eerste WK-zege in de openingsronde.',
     'Alexander Merkx is uitgeschakeld: hij verliest met 3-0 van Alan Soutar, hoewel alle drie de sets pas in de beslissende leg werden beslist.'
   ]
