@@ -8,7 +8,7 @@
 window.B180 = window.B180 || {};
 
 B180.wk = {
-  updated: '2026-12-16T17:55',
+  updated: '2026-12-17T00:50',
   venue: 'Alexandra Palace (Great Hall), Londen',
   dates: '11 december 2026 – 3 januari 2027',
   champion: 'Luke Littler (2025 & 2026)',
@@ -44,8 +44,8 @@ B180.wk = {
       ['Sebastian Bialecki', 'Christian Perez', 1, 3], ['Rob Owen', 'David Cameron', 3, 0],
       ['(17) Kevin Doets', 'Dawid Herberg', 3, 0], ['(13) Josh Rock', 'Adam Gawlas', 1, 3]] },
     { date: '2026-12-16', time: '20:00', round: 'Ronde 1', m: [
-      ['Karel Sedlacek', 'David Munyua'], ['Raymond van Barneveld', 'Gemma Hayter'],
-      ['(4) Luke Humphries', 'Owen Bates'], ['(30) Niko Springer', 'Tom Bissell']] },
+      ['Karel Sedlacek', 'David Munyua', 3, 0], ['Raymond van Barneveld', 'Gemma Hayter', 3, 1],
+      ['(4) Luke Humphries', 'Owen Bates', 3, 0], ['(30) Niko Springer', 'Tom Bissell', 3, 2]] },
     { date: '2026-12-17', time: '13:30', round: 'Ronde 1', m: [
       ['Mensur Suljovic', 'Stef Kosters'], ['Ritchie Edhouse', 'Darius Labanauskas'],
       ['(23) Dirk van Duijvenbode', 'Rudie van Staden'], ['(10) Stephen Bunting', 'Motomu Sakai']] },
@@ -83,8 +83,8 @@ B180.wk = {
     'Beau Greaves wint met 3-0 van achtste reekshoofd James Wade en is pas de tweede vrouw die een WK-wedstrijd wint.',
     'Vijfde reekshoofd Jonny Clayton ligt eruit: Joe Hunt wint met 3-2 in een beslissende vijfde set.',
     'Dertiende reekshoofd Josh Rock is al in de eerste ronde klaar: de Tsjech Adam Gawlas wint met 3-1.',
-    'Kevin Doets wint ondanks veel gemiste dubbels met 3-0 van de Poolse debutant Dawid Herberg en staat in ronde 2.',
-    'Kim Huybrechts is uitgeschakeld: de Japanner Haruki Muramatsu wint met 3-0 en boekt zijn eerste WK-zege in de openingsronde.'
+    'Kim Huybrechts is uitgeschakeld: de Japanner Haruki Muramatsu wint met 3-0 en boekt zijn eerste WK-zege in de openingsronde.',
+    'Raymond van Barneveld verslaat Gemma Hayter met 3-1 en doorbreekt daarmee een reeks van zeven verloren tv-wedstrijden; Niko Springer pakt via een beslissende vijfde set tegen Tom Bissell zijn eerste zege op Ally Pally.'
   ]
 };
 
