@@ -8,7 +8,7 @@
 window.B180 = window.B180 || {};
 
 B180.wk = {
-  updated: '2026-12-16T00:55',
+  updated: '2026-12-16T17:55',
   venue: 'Alexandra Palace (Great Hall), Londen',
   dates: '11 december 2026 – 3 januari 2027',
   champion: 'Luke Littler (2025 & 2026)',
@@ -41,8 +41,8 @@ B180.wk = {
       ['Cristo Reyes', 'Archie Self', 1, 3], ['James Hurrell', 'Charlie Manby', 2, 3],
       ['(5) Jonny Clayton', 'Joe Hunt', 2, 3], ['(22) Damon Heta', 'Anton Ostlund', 3, 2]] },
     { date: '2026-12-16', time: '13:30', round: 'Ronde 1', m: [
-      ['Sebastian Bialecki', 'Christian Perez'], ['Rob Owen', 'David Cameron'],
-      ['(17) Kevin Doets', 'Dawid Herberg'], ['(13) Josh Rock', 'Adam Gawlas']] },
+      ['Sebastian Bialecki', 'Christian Perez', 1, 3], ['Rob Owen', 'David Cameron', 3, 0],
+      ['(17) Kevin Doets', 'Dawid Herberg', 3, 0], ['(13) Josh Rock', 'Adam Gawlas', 1, 3]] },
     { date: '2026-12-16', time: '20:00', round: 'Ronde 1', m: [
       ['Karel Sedlacek', 'David Munyua'], ['Raymond van Barneveld', 'Gemma Hayter'],
       ['(4) Luke Humphries', 'Owen Bates'], ['(30) Niko Springer', 'Tom Bissell']] },
@@ -82,9 +82,9 @@ B180.wk = {
   notes: [
     'Beau Greaves wint met 3-0 van achtste reekshoofd James Wade en is pas de tweede vrouw die een WK-wedstrijd wint.',
     'Vijfde reekshoofd Jonny Clayton ligt eruit: Joe Hunt wint met 3-2 in een beslissende vijfde set.',
-    'De 17-jarige Archie Self wint bij zijn WK-debuut met 3-1 van Cristo Reyes.',
-    'Kim Huybrechts is uitgeschakeld: de Japanner Haruki Muramatsu wint met 3-0 en boekt zijn eerste WK-zege in de openingsronde.',
-    'Alexander Merkx is uitgeschakeld: hij verliest met 3-0 van Alan Soutar, hoewel alle drie de sets pas in de beslissende leg werden beslist.'
+    'Dertiende reekshoofd Josh Rock is al in de eerste ronde klaar: de Tsjech Adam Gawlas wint met 3-1.',
+    'Kevin Doets wint ondanks veel gemiste dubbels met 3-0 van de Poolse debutant Dawid Herberg en staat in ronde 2.',
+    'Kim Huybrechts is uitgeschakeld: de Japanner Haruki Muramatsu wint met 3-0 en boekt zijn eerste WK-zege in de openingsronde.'
   ]
 };
 
