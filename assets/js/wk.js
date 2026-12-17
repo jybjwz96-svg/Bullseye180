@@ -8,7 +8,7 @@
 window.B180 = window.B180 || {};
 
 B180.wk = {
-  updated: '2026-12-17T00:50',
+  updated: '2026-12-17T17:50',
   venue: 'Alexandra Palace (Great Hall), Londen',
   dates: '11 december 2026 – 3 januari 2027',
   champion: 'Luke Littler (2025 & 2026)',
@@ -47,8 +47,8 @@ B180.wk = {
       ['Karel Sedlacek', 'David Munyua', 3, 0], ['Raymond van Barneveld', 'Gemma Hayter', 3, 1],
       ['(4) Luke Humphries', 'Owen Bates', 3, 0], ['(30) Niko Springer', 'Tom Bissell', 3, 2]] },
     { date: '2026-12-17', time: '13:30', round: 'Ronde 1', m: [
-      ['Mensur Suljovic', 'Stef Kosters'], ['Ritchie Edhouse', 'Darius Labanauskas'],
-      ['(23) Dirk van Duijvenbode', 'Rudie van Staden'], ['(10) Stephen Bunting', 'Motomu Sakai']] },
+      ['Mensur Suljovic', 'Stef Kosters', 3, 0], ['Ritchie Edhouse', 'Darius Labanauskas', 3, 1],
+      ['(23) Dirk van Duijvenbode', 'Rudie van Staden', 3, 1], ['(10) Stephen Bunting', 'Motomu Sakai', 3, 0]] },
     { date: '2026-12-17', time: '20:00', round: 'Ronde 1', m: [
       ['Bradley Brooks', 'Paul Krohne'], ['(20) Jermaine Wattimena', 'Jesus Salate'],
       ['(3) Gerwyn Price', 'Raymond Smith'], ['Ricky Evans', 'Darryl Pilgrim']] },
@@ -82,8 +82,8 @@ B180.wk = {
   notes: [
     'Beau Greaves wint met 3-0 van achtste reekshoofd James Wade en is pas de tweede vrouw die een WK-wedstrijd wint.',
     'Vijfde reekshoofd Jonny Clayton ligt eruit: Joe Hunt wint met 3-2 in een beslissende vijfde set.',
-    'Dertiende reekshoofd Josh Rock is al in de eerste ronde klaar: de Tsjech Adam Gawlas wint met 3-1.',
     'Kim Huybrechts is uitgeschakeld: de Japanner Haruki Muramatsu wint met 3-0 en boekt zijn eerste WK-zege in de openingsronde.',
+    'Debutant Stef Kosters verliest met 3-0 van Mensur Suljovic; Dirk van Duijvenbode komt na setverlies tegen Rudie van Staden met 3-1 door en treft in ronde 2 Raymond van Barneveld.',
     'Raymond van Barneveld verslaat Gemma Hayter met 3-1 en doorbreekt daarmee een reeks van zeven verloren tv-wedstrijden; Niko Springer pakt via een beslissende vijfde set tegen Tom Bissell zijn eerste zege op Ally Pally.'
   ]
 };
